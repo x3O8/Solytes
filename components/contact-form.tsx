@@ -1,27 +1,56 @@
 'use client';
-import { ArrowRight } from 'lucide-react';
+
+import { ArrowRight, CheckCircle2, MessageCircle } from 'lucide-react';
 import { useSearchParams } from 'next/navigation';
 import { type SyntheticEvent, useRef, useState } from 'react';
+import { buildWhatsAppHref } from '@/lib/contact';
 import { products } from '@/lib/products';
+
+const NEED_TILES = [
+  { id: 'Rooftop solar', label: 'Rooftop solar' },
+  { id: 'EPC solar project', label: 'EPC / project' },
+  { id: 'Solar lights', label: 'Solar lights' },
+  { id: 'General enquiry', label: 'Not sure yet' },
+] as const;
+
+const CALLBACK_TIMES = [
+  'Now',
+  'Today evening',
+  'Tomorrow morning',
+] as const;
+
 export function ContactForm({ landing = false }: { landing?: boolean }) {
   const query = useSearchParams();
   const product = products.find((item) => item.slug === query.get('product'));
-  const initialInterest =
-    product?.name ??
-    (query.get('service') === 'epc'
+  const capacity = query.get('capacity');
+
+  const initialNeed = product
+    ? 'Solar lights'
+    : query.get('service') === 'epc'
       ? 'EPC solar project'
       : query.get('service') === 'solar'
-        ? query.get('capacity')
-          ? `Rooftop solar - ${query.get('capacity')} kW estimate`
-          : 'Rooftop solar'
-        : 'General enquiry');
-  const [interest, setInterest] = useState(initialInterest);
+        ? 'Rooftop solar'
+        : 'Rooftop solar';
+
+  const [selectedNeed, setSelectedNeed] = useState<string>(initialNeed);
+  const [selectedProduct, setSelectedProduct] = useState<string>(
+    product?.name ?? products[0]?.name ?? 'Solar street lights',
+  );
+  const [callbackTime, setCallbackTime] = useState<string>(CALLBACK_TIMES[0]);
   const [error, setError] = useState('');
   const [invalidField, setInvalidField] = useState('');
   const [sending, setSending] = useState(false);
   const [success, setSuccess] = useState('');
   const pending = useRef<{ payload: string; id: string } | null>(null);
   const submitting = useRef(false);
+
+  const computedInterest =
+    selectedNeed === 'Solar lights'
+      ? selectedProduct
+      : selectedNeed === 'Rooftop solar' && capacity
+        ? `Rooftop solar - ${capacity} kW estimate`
+        : selectedNeed;
+
   async function submit(event: SyntheticEvent<HTMLFormElement>) {
     event.preventDefault();
     if (submitting.current) return;
@@ -35,39 +64,40 @@ export function ContactForm({ landing = false }: { landing?: boolean }) {
     const name = field('name');
     const phone = field('phone');
     const email = field('email');
-    const message = field('message');
-    if (!name || !phone || !email || !message) {
-      const missing = !name
-        ? 'name'
-        : !phone
-          ? 'phone'
-          : !email
-            ? 'email'
-            : 'message';
+    const note = field('message');
+
+    if (!name || !phone) {
+      const missing = !name ? 'name' : 'phone';
       setInvalidField(missing);
-      setError('Complete every field before submitting the enquiry.');
+      setError('Please enter your name and phone number so we can call you.');
       (event.currentTarget.elements.namedItem(missing) as HTMLElement)?.focus();
       return;
     }
-    if (!/^\S+@\S+\.\S+$/.test(email)) {
+    if (email && !/^\S+@\S+\.\S+$/.test(email)) {
       setInvalidField('email');
-      setError('Enter a valid email address.');
+      setError('Enter a valid email address or leave it blank.');
       (event.currentTarget.elements.namedItem('email') as HTMLElement)?.focus();
       return;
     }
+
     setError('');
     setInvalidField('');
+    const message = note
+      ? `${note}\nPreferred callback: ${callbackTime}`
+      : `Preferred callback: ${callbackTime}`;
+
     const payload = {
       name,
       phone,
       email,
-      interest,
+      interest: computedInterest,
       message,
       source: window.location.pathname,
     };
     const serialized = JSON.stringify(payload);
-    if (pending.current?.payload !== serialized)
+    if (pending.current?.payload !== serialized) {
       pending.current = { payload: serialized, id: crypto.randomUUID() };
+    }
     submitting.current = true;
     setSending(true);
     try {
@@ -81,15 +111,15 @@ export function ContactForm({ landing = false }: { landing?: boolean }) {
         ok?: boolean;
         error?: string;
       };
-      if (!response.ok || result.ok !== true)
+      if (!response.ok || result.ok !== true) {
         throw new Error(
-          result.error || 'Your enquiry could not be saved. Please try again.',
+          result.error || 'Your request could not be saved. Please try again.',
         );
+      }
       form.reset();
-      setInterest(initialInterest);
       pending.current = null;
       setSuccess(
-        'Thank you. Your enquiry has been saved. The SOLYTES team will contact you.',
+        `Thank you, ${name}! We've received your request for ${computedInterest} (preferred callback: ${callbackTime}).`,
       );
     } catch (failure) {
       setError(
@@ -97,13 +127,18 @@ export function ContactForm({ landing = false }: { landing?: boolean }) {
           failure.name !== 'TimeoutError' &&
           failure.name !== 'TypeError'
           ? failure.message
-          : 'We could not confirm your enquiry was saved. Your details are still here; please try again.',
+          : 'We could not confirm your request was saved. Your details are still here; please try again or message us on WhatsApp.',
       );
     } finally {
       submitting.current = false;
       setSending(false);
     }
   }
+
+  const waHref = buildWhatsAppHref(
+    `Hi Solytes, I'd like a free quote for ${computedInterest}. Preferred callback: ${callbackTime}.`,
+  );
+
   return (
     <form
       className={`contact-form ${landing ? 'contact-form-landing' : ''}`}
@@ -112,7 +147,7 @@ export function ContactForm({ landing = false }: { landing?: boolean }) {
       noValidate
       aria-describedby="contact-form-note contact-form-error"
     >
-      <h3 className="contact-form-title">Contact us</h3>
+      <h3 className="contact-form-title">Get my free quote</h3>
       <div className="form-row">
         <label>
           Name
@@ -136,18 +171,70 @@ export function ContactForm({ landing = false }: { landing?: boolean }) {
             name="phone"
             maxLength={40}
             type="tel"
+            inputMode="tel"
             aria-invalid={invalidField === 'phone' || undefined}
             aria-describedby={
               invalidField === 'phone' ? 'contact-form-error' : undefined
             }
             required
             autoComplete="tel"
-            placeholder="Phone number"
+            placeholder="10-digit mobile number"
           />
         </label>
       </div>
+
+      <fieldset className="form-need-fieldset" disabled={sending}>
+        <legend>What do you need?</legend>
+        <div className="form-need-grid">
+          {NEED_TILES.map((tile) => (
+            <button
+              key={tile.id}
+              type="button"
+              className={selectedNeed === tile.id ? 'is-active' : undefined}
+              aria-pressed={selectedNeed === tile.id}
+              onClick={() => setSelectedNeed(tile.id)}
+            >
+              {tile.label}
+            </button>
+          ))}
+        </div>
+      </fieldset>
+
+      {selectedNeed === 'Solar lights' ? (
+        <label>
+          Which light? <small>(optional)</small>
+          <select
+            disabled={sending}
+            value={selectedProduct}
+            onChange={(event) => setSelectedProduct(event.target.value)}
+          >
+            <option>Not sure — help me choose</option>
+            {products.map((item) => (
+              <option key={item.slug}>{item.name}</option>
+            ))}
+          </select>
+        </label>
+      ) : null}
+
+      <fieldset className="form-need-fieldset" disabled={sending}>
+        <legend>Preferred callback time</legend>
+        <div className="form-callback-row">
+          {CALLBACK_TIMES.map((slot) => (
+            <button
+              key={slot}
+              type="button"
+              className={callbackTime === slot ? 'is-active' : undefined}
+              aria-pressed={callbackTime === slot}
+              onClick={() => setCallbackTime(slot)}
+            >
+              {slot}
+            </button>
+          ))}
+        </div>
+      </fieldset>
+
       <label>
-        Email
+        Email <small>(optional)</small>
         <input
           disabled={sending}
           name="email"
@@ -157,54 +244,53 @@ export function ContactForm({ landing = false }: { landing?: boolean }) {
             invalidField === 'email' ? 'contact-form-error' : undefined
           }
           type="email"
-          required
           autoComplete="email"
           placeholder="Email address"
         />
       </label>
+
       <label>
-        What can we help with?
-        <select
-          disabled={sending}
-          value={interest}
-          onChange={(event) => setInterest(event.target.value)}
-        >
-          {initialInterest.startsWith('Rooftop solar -') ? (
-            <option>{initialInterest}</option>
-          ) : null}
-          <option>General enquiry</option>
-          <option>Rooftop solar</option>
-          <option>EPC solar project</option>
-          <option>Garden lighting</option>
-          <option>Street lighting</option>
-          {products.map((product) => (
-            <option key={product.slug}>{product.name}</option>
-          ))}
-        </select>
-      </label>
-      <label>
-        Tell us about the site
+        Site details <small>(optional)</small>
         <textarea
           disabled={sending}
           name="message"
           maxLength={5000}
-          aria-invalid={invalidField === 'message' || undefined}
-          aria-describedby={
-            invalidField === 'message' ? 'contact-form-error' : undefined
-          }
-          rows={5}
-          required
-          placeholder="Location, application, approximate quantity or monthly consumption."
+          rows={3}
+          placeholder="Location, quantity or monthly electricity bill."
         />
       </label>
-      <button className="button button-dark" type="submit" disabled={sending}>
-        {sending ? 'Saving enquiry...' : 'Submit enquiry'}{' '}
-        <ArrowRight size={17} />
-      </button>
+
+      <div className="form-submit-row">
+        <button className="button" type="submit" disabled={sending}>
+          {sending ? 'Sending request...' : 'Get my free quote'}{' '}
+          <ArrowRight size={17} />
+        </button>
+        <a
+          href={waHref}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="form-wa-link"
+        >
+          <MessageCircle size={16} aria-hidden="true" /> Chat on WhatsApp
+        </a>
+      </div>
+
       <p id="contact-form-note">
         Your submitted details are stored by SOLYTES to respond to your enquiry.
       </p>
-      <output aria-live="polite">{success}</output>
+
+      {success ? (
+        <output aria-live="polite" className="form-success-card">
+          <CheckCircle2 size={18} aria-hidden="true" />
+          <div>
+            <strong>{success}</strong>
+            <a href={waHref} target="_blank" rel="noopener noreferrer">
+              Need a faster answer? Chat on WhatsApp →
+            </a>
+          </div>
+        </output>
+      ) : null}
+
       <output aria-live="polite" id="contact-form-error" className="form-error">
         {error}
       </output>

@@ -255,15 +255,77 @@
   padding: 13px 18px;
   border: 0;
   border-radius: 10px;
-  background: var(--primary, #ccff66);
-  color: var(--primary-foreground);
+  background: var(--primary, #f05a1a);
+  color: var(--primary-foreground, #ffffff);
   font-size: 13px;
   font-weight: 700;
   text-decoration: none;
   cursor: pointer;
 }
 .primaryButton:hover {
-  background: var(--primary-hover, #baef50);
+  background: var(--primary-hover, #d84a0e);
+}
+.steps {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  margin: 0 26px 14px;
+  padding: 0;
+  list-style: none;
+}
+.steps li {
+  padding: 6px 8px;
+  border-radius: 8px;
+  background: var(--stone);
+  color: var(--muted);
+  font-size: 10.5px;
+  font-weight: 600;
+  text-align: center;
+}
+.stepDone {
+  background: #eaf4ec;
+  color: var(--forest);
+}
+.stepActive {
+  background: var(--forest);
+  color: #fff;
+}
+.whatsappButton {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 48px;
+  margin-bottom: 8px;
+  border: 0;
+  border-radius: 10px;
+  background: #25d366;
+  color: #0b2414;
+  font-size: 13px;
+  font-weight: 700;
+  text-decoration: none;
+}
+.whatsappButton:hover {
+  filter: brightness(0.95);
+}
+.emailButton {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 100%;
+  min-height: 42px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: #fff;
+  color: var(--foreground);
+  font-size: 12.5px;
+  font-weight: 600;
+  text-decoration: none;
+}
+.emailButton:hover {
+  border-color: var(--forest);
 }
 .primaryButton svg {
   flex-shrink: 0;

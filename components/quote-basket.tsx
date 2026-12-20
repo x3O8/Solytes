@@ -1,9 +1,10 @@
 'use client';
 
 import { useEffect, useId, useRef } from 'react';
-import { ArrowUpRight, Minus, Plus, ShoppingBag, X } from 'lucide-react';
+import { ArrowUpRight, MessageCircle, Minus, Plus, ShoppingBag, X } from 'lucide-react';
 import Image from '@/components/optimized-image';
 import Link from '@/components/site-link';
+import { buildWhatsAppHref } from '@/lib/contact';
 import { formatPrice, type Product } from '@/lib/products';
 import styles from './quote-basket.module.css';
 
@@ -69,6 +70,18 @@ export function QuoteBasket({
     return `mailto:info@solytes.com?subject=${encodeURIComponent('Solar lighting quote request')}&body=${encodeURIComponent(body)}`;
   };
 
+  const whatsappMessage = [
+    'Hi Solytes, I would like a quote for:',
+    ...items.map(
+      ({ product, quantity }) =>
+        `• ${product.name} × ${quantity} (${formatPrice(product.price * quantity)})`,
+    ),
+    '',
+    `Subtotal: ${formatPrice(subtotal)}`,
+    'Please confirm availability and delivery.',
+  ].join('\n');
+  const whatsappHref = buildWhatsAppHref(whatsappMessage);
+
   return (
     <dialog
       ref={dialogRef}
@@ -110,9 +123,15 @@ export function QuoteBasket({
       </header>
       <p id={descriptionId} className={styles.description}>
         {items.length
-          ? `${units} ${units === 1 ? 'unit' : 'units'} selected. Review your basket and request advice for your site.`
+          ? `${units} ${units === 1 ? 'unit' : 'units'} selected. Review your basket and send your quote request.`
           : 'Save the lights you like and request a quote when you are ready.'}
       </p>
+
+      <ol className={styles.steps} aria-label="Quote progress">
+        <li className={styles.stepDone}>1. Add lights</li>
+        <li className={items.length ? styles.stepActive : undefined}>2. Review</li>
+        <li>3. Send quote</li>
+      </ol>
 
       <div className={styles.content}>
         {items.length ? (
@@ -230,16 +249,24 @@ export function QuoteBasket({
           </div>
           <p>Shipping and final pricing are confirmed with your quote.</p>
           <a
-            className={styles.primaryButton}
+            className={styles.whatsappButton}
+            href={whatsappHref}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <MessageCircle size={17} aria-hidden="true" /> Send quote on WhatsApp
+          </a>
+          <a
+            className={styles.emailButton}
             href="mailto:info@solytes.com"
             onClick={(event) => {
               event.currentTarget.href = quoteHref(window.location.origin);
             }}
           >
-            Request a quote <ArrowUpRight size={18} aria-hidden="true" />
+            Request via email <ArrowUpRight size={16} aria-hidden="true" />
           </a>
           <small>
-            Opens your email app with this basket for you to review and send.
+            WhatsApp sends your itemized basket directly to our team.
           </small>
           <button
             type="button"

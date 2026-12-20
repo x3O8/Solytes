@@ -2,7 +2,7 @@ import type { MetadataRoute } from 'next';
 import { products } from '@/lib/products';
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const origin = 'https://solytes-solar.kprasadkodoth.chatgpt.site';
+  const origin = 'https://www.solytes.com';
   const routes = [
     '',
     '/products',

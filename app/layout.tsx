@@ -4,6 +4,7 @@ import { SpeedInsights } from '@vercel/speed-insights/next';
 import { SiteFooter } from '@/components/site-footer';
 import { SiteHeader } from '@/components/site-header';
 import { SiteReveal } from '@/components/site-reveal';
+import { WhatsAppFab } from '@/components/whatsapp-fab';
 import './globals.css';
 
 const manrope = Manrope({
@@ -28,7 +29,7 @@ const roboto = Roboto({
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL('https://solytes-solar.kprasadkodoth.chatgpt.site'),
+  metadataBase: new URL('https://www.solytes.com'),
   title: {
     default: 'Solytes | Solar lighting and EPC projects',
     template: '%s | Solytes',
@@ -76,6 +77,7 @@ export default function RootLayout({
         <SiteHeader />
         <div id="main-content">{children}</div>
         <SiteFooter />
+        <WhatsAppFab />
         <SiteReveal />
         <SpeedInsights />
       </body>

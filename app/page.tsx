@@ -10,63 +10,85 @@ import {
   ChevronLeft,
   ChevronRight,
   Clock3,
+  FileCheck2,
   Mail,
+  MapPin,
+  MessageCircle,
   Phone,
+  ShieldCheck,
+  Sun,
 } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { ContactForm } from '@/components/contact-form';
+import { buildWhatsAppHref } from '@/lib/contact';
 import { formatPrice, products } from '@/lib/products';
 
-const limitedOfferProducts = [
+const featuredBannerProducts = [
   {
     name: 'Solytes 120W Multi-Window Solar Street Light',
-    category: 'Limited offer · Street lighting',
+    category: 'Street lighting',
     description:
       '600 LEDs, 20000mAh LiFePO4 battery and 15m radar motion sensing in a weatherproof IP66 housing.',
     price: 3675,
-    originalPrice: 4499,
-    badge: 'Save 18% · Limited offer',
+    badge: 'Featured · 120W Multi-Window',
     image: '/banner-offer-120w-street.jpg',
     objectPosition: '68% 30%',
     href: '/products/solytes-multi-window-street-light-120w',
   },
   {
     name: 'Solytes 200W Aluminium Solar Flood Light',
-    category: 'Limited offer · Flood lighting',
+    category: 'Flood lighting',
     description:
       'Die-cast aluminium body with double-layer condensing reflector cup, 222 bright 5730 LEDs and 12+ hrs backup.',
     price: 5460,
-    originalPrice: 6499,
-    badge: 'Save 16% · Limited offer',
+    badge: 'Featured · 200W Aluminium',
     image: '/banner-offer-200w-alu-flood.jpg',
     objectPosition: '66% 46%',
     href: '/products/solytes-aluminium-flood-light-200w',
   },
   {
     name: 'Solytes 300W Lens Solar Street Light',
-    category: 'Limited offer · High-output street lighting',
+    category: 'High-output street lighting',
     description:
       '244 high-efficiency 5050 lens LEDs, 5V–38W Monoperc panel and 30000mAh LiFePO4 battery for wide roads.',
     price: 5985,
-    originalPrice: 7199,
-    badge: 'Save 17% · Limited offer',
+    badge: 'Featured · 300W Lens',
     image: '/banner-offer-300w-lens-street.jpg',
     objectPosition: '68% 34%',
     href: '/products/solytes-5050-lens-street-light-300w',
   },
   {
     name: 'Solytes 100W Solar Flood Light',
-    category: 'Limited offer · Flood lighting',
+    category: 'Flood lighting',
     description:
       '196 SMD5730 LEDs with upgraded 36W polycrystalline panel, tempered glass and IP66/IP67 weather sealing.',
     price: 3990,
-    originalPrice: 4799,
-    badge: 'Save 17% · Limited offer',
+    badge: 'Featured · 100W Flood',
     image: '/banner-offer-100w-abs-flood.jpg',
     objectPosition: '68% 48%',
     href: '/products/solytes-abs-solar-flood-light-100w',
   },
 ];
+
+function getCardSpecs(specs: { label: string; value: string }[]) {
+  const priorityLabels = [
+    'Power / LEDs',
+    'Power rating',
+    'Battery',
+    'IP rating',
+    'Backup time',
+    'Control',
+    'Light character',
+  ];
+  const picked: string[] = [];
+  for (const label of priorityLabels) {
+    const found = specs.find((spec) => spec.label === label);
+    if (found && picked.length < 2) {
+      picked.push(found.value);
+    }
+  }
+  return picked;
+}
 
 const frequentlyAskedQuestions = [
   {
@@ -146,7 +168,7 @@ export default function Home() {
         )
           return;
         setActiveOffer(
-          (current) => (current + 1) % limitedOfferProducts.length,
+          (current) => (current + 1) % featuredBannerProducts.length,
         );
       }, 5500);
     };
@@ -163,25 +185,27 @@ export default function Home() {
     };
   }, []);
 
-  const offer = limitedOfferProducts[activeOffer];
+  const offer = featuredBannerProducts[activeOffer];
   const quickEstimate = Math.ceil((monthlyUnits / 30 / 3.51) * 1.1 * 2) / 2;
+  const estMonthlySavings = Math.round((monthlyUnits * 7.2) / 100) * 100;
+  const estAnnualSavings = estMonthlySavings * 12;
   const showPreviousOffer = () =>
     setActiveOffer(
       (current) =>
-        (current - 1 + limitedOfferProducts.length) %
-        limitedOfferProducts.length,
+        (current - 1 + featuredBannerProducts.length) %
+        featuredBannerProducts.length,
     );
   const showNextOffer = () =>
-    setActiveOffer((current) => (current + 1) % limitedOfferProducts.length);
+    setActiveOffer((current) => (current + 1) % featuredBannerProducts.length);
 
   return (
     <main className="home-page home-wireframe">
-      <section className="home-offer-section" aria-label="Limited offer products">
+      <section className="home-offer-section" aria-label="Featured solar products">
         <article
           className="home-offer-banner"
           ref={bannerRef}
           aria-roledescription="carousel"
-          aria-label="Limited offer solar products"
+          aria-label="Featured solar lighting products"
           onTouchStart={(event) => {
             bannerTouchStartX.current = event.touches[0]?.clientX ?? null;
           }}
@@ -196,7 +220,7 @@ export default function Home() {
             else showPreviousOffer();
           }}
         >
-          {limitedOfferProducts.map((item, index) => (
+          {featuredBannerProducts.map((item, index) => (
             <Image
               key={item.href}
               src={item.image}
@@ -218,30 +242,63 @@ export default function Home() {
               <p>{offer.description}</p>
               <div className="home-offer-pricing">
                 <strong>{formatPrice(offer.price)}</strong>
-                <s>{formatPrice(offer.originalPrice)}</s>
+                <span className="home-offer-unit">Per light · GST invoice</span>
               </div>
-              <Link href={offer.href} className="home-offer-cta">
-                Shop now <ArrowRight size={16} aria-hidden="true" />
-              </Link>
+              <div className="home-offer-cta-row">
+                <Link href={offer.href} className="home-offer-cta">
+                  View product <ArrowRight size={16} aria-hidden="true" />
+                </Link>
+                <a
+                  href={buildWhatsAppHref(
+                    `Hi Solytes, I'm interested in the ${offer.name}. Please share availability and pricing.`,
+                  )}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="home-offer-wa"
+                >
+                  <MessageCircle size={15} aria-hidden="true" /> WhatsApp us
+                </a>
+              </div>
             </div>
             <div className="home-offer-arrows" aria-label="Banner controls">
               <button
                 type="button"
                 onClick={showPreviousOffer}
-                aria-label="Show previous offer"
+                aria-label="Show previous product"
               >
                 <ChevronLeft size={18} strokeWidth={2.2} />
               </button>
               <button
                 type="button"
                 onClick={showNextOffer}
-                aria-label="Show next offer"
+                aria-label="Show next product"
               >
                 <ChevronRight size={18} strokeWidth={2.2} />
               </button>
             </div>
           </div>
         </article>
+      </section>
+
+      <section className="home-trust-strip" aria-label="Why choose Solytes">
+        <div className="home-trust-inner">
+          <div>
+            <ShieldCheck size={16} aria-hidden="true" />
+            <span>Established 2018 · Calicut</span>
+          </div>
+          <div>
+            <MapPin size={16} aria-hidden="true" />
+            <span>Serving 7 cities across Kerala</span>
+          </div>
+          <div>
+            <Sun size={16} aria-hidden="true" />
+            <span>{products.length} solar lighting models</span>
+          </div>
+          <div>
+            <FileCheck2 size={16} aria-hidden="true" />
+            <span>GST invoice · Free site visit</span>
+          </div>
+        </div>
       </section>
 
       <section
@@ -301,13 +358,14 @@ export default function Home() {
             const isStreetLight = item.category
               .toLowerCase()
               .includes('street');
+            const cardSpecs = getCardSpecs(item.specifications);
             return (
-              <Link
-                key={item.slug}
-                href={`/products/${item.slug}`}
-                className="home-more-card"
-              >
-                <div className="home-more-card-media">
+              <article key={item.slug} className="home-more-card">
+                <Link
+                  href={`/products/${item.slug}`}
+                  className="home-more-card-media"
+                  aria-label={`View ${item.name}`}
+                >
                   <Image
                     src={item.image}
                     alt={item.name}
@@ -315,21 +373,44 @@ export default function Home() {
                     sizes="(max-width: 640px) 50vw, (max-width: 1180px) 25vw, 20vw"
                     className={isStreetLight ? 'is-street-light' : undefined}
                   />
-                </div>
+                </Link>
                 <div className="home-more-card-body">
                   <span className="home-more-card-category">
                     {item.category}
                   </span>
-                  <h3>{item.name}</h3>
-                  <p>{item.summary}</p>
+                  <h3>
+                    <Link href={`/products/${item.slug}`}>{item.name}</Link>
+                  </h3>
+                  {cardSpecs.length > 0 ? (
+                    <div className="home-more-card-specs">
+                      {cardSpecs.map((spec) => (
+                        <span key={spec}>{spec}</span>
+                      ))}
+                    </div>
+                  ) : (
+                    <p>{item.summary}</p>
+                  )}
                   <div className="home-more-card-meta">
                     <strong>{formatPrice(item.price)}</strong>
-                    <span>
-                      View <ArrowUpRight size={13} aria-hidden="true" />
-                    </span>
+                    <div className="home-more-card-actions">
+                      <a
+                        href={buildWhatsAppHref(
+                          `Hi Solytes, I'd like a quote for ${item.name} (${formatPrice(item.price)}).`,
+                        )}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="home-more-card-wa"
+                        aria-label={`Ask about ${item.name} on WhatsApp`}
+                      >
+                        <MessageCircle size={14} aria-hidden="true" />
+                      </a>
+                      <Link href={`/products/${item.slug}`}>
+                        View <ArrowUpRight size={13} aria-hidden="true" />
+                      </Link>
+                    </div>
                   </div>
                 </div>
-              </Link>
+              </article>
             );
           })}
         </div>
@@ -478,11 +559,39 @@ export default function Home() {
             <output htmlFor="home-monthly-units" aria-live="polite">
               <span>Early system estimate</span>
               <strong>{quickEstimate} kW</strong>
-              <small>Based on typical Kerala sun and light roof shading.</small>
+              <div className="quick-calc-savings">
+                <div>
+                  <small>Est. monthly saving</small>
+                  <b>{formatPrice(estMonthlySavings)}</b>
+                </div>
+                <div>
+                  <small>Est. yearly saving</small>
+                  <b>{formatPrice(estAnnualSavings)}</b>
+                </div>
+              </div>
+              <small>
+                Indicative estimate based on typical Kerala sun and residential
+                tariff. Actual results depend on site and usage.
+              </small>
             </output>
-            <Link href={`/calculator?units=${monthlyUnits}`} className="button button-dark">
-              Open advanced calculator <ArrowRight size={17} />
-            </Link>
+            <div className="quick-calc-actions">
+              <Link
+                href={`/calculator?units=${monthlyUnits}`}
+                className="button"
+              >
+                Get my detailed estimate <ArrowRight size={17} />
+              </Link>
+              <a
+                href={buildWhatsAppHref(
+                  `Hi Solytes, my monthly usage is ~${monthlyUnits} units (calculator suggested ${quickEstimate} kW). Can you share a rooftop solar quote?`,
+                )}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="quick-calc-wa"
+              >
+                <MessageCircle size={15} aria-hidden="true" /> Send on WhatsApp
+              </a>
+            </div>
           </aside>
         </div>
       </section>
@@ -505,7 +614,7 @@ export default function Home() {
                 <h3>Ready to make a start?</h3>
                 <p>Tell us what you want to power, light or improve.</p>
                 <Link href="/contact" className="home-faq-card-link">
-                  Start a project assessment <ArrowRight size={14} />
+                  Book a free site visit <ArrowRight size={14} />
                 </Link>
               </div>
             </div>

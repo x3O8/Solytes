@@ -2,13 +2,17 @@
 
 import Image from '@/components/optimized-image';
 import Link from '@/components/site-link';
-import { usePathname } from 'next/navigation';
-import { ArrowUpRight, X } from 'lucide-react';
-import { useEffect, useRef, useState } from 'react';
+import { usePathname, useRouter } from 'next/navigation';
+import { ArrowUpRight, Search, ShoppingBag, X } from 'lucide-react';
+import { type SyntheticEvent, useCallback, useEffect, useRef, useState } from 'react';
+import { QuoteBasket } from '@/components/quote-basket';
+import { products } from '@/lib/products';
+import { useQuoteBasket } from '@/lib/quote-basket-store';
 
 const navItems = [
-  ['Gallery', '/gallery'],
+  ['Products', '/products'],
   ['Projects', '/projects'],
+  ['Gallery', '/gallery'],
   ['About', '/about'],
 ];
 const menuGroups = [
@@ -26,9 +30,50 @@ const menuGroups = [
 
 export function SiteHeader() {
   const pathname = usePathname();
+  const router = useRouter();
   const [open, setOpen] = useState(false);
+  const [basketOpen, setBasketOpen] = useState(false);
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [searchQuery, setSearchQuery] = useState('');
   const [scrolled, setScrolled] = useState(false);
   const dialogRef = useRef<HTMLDialogElement>(null);
+  const searchInputRef = useRef<HTMLInputElement>(null);
+  const [basket, setBasket] = useQuoteBasket();
+  const basketCount = Object.values(basket).reduce((sum, qty) => sum + qty, 0);
+  const quoteItems = products
+    .filter((product) => basket[product.slug])
+    .map((product) => ({ product, quantity: basket[product.slug] }));
+  const closeBasket = useCallback(() => setBasketOpen(false), []);
+  const changeQuantity = useCallback(
+    (slug: string, quantity: number) => {
+      setBasket((current) => ({
+        ...current,
+        [slug]: Math.min(999, Math.max(1, Math.round(quantity))),
+      }));
+    },
+    [setBasket],
+  );
+  const removeItem = useCallback(
+    (slug: string) => {
+      setBasket((current) => {
+        const next = { ...current };
+        delete next[slug];
+        return next;
+      });
+    },
+    [setBasket],
+  );
+
+  useEffect(() => {
+    if (searchOpen) searchInputRef.current?.focus();
+  }, [searchOpen]);
+
+  function handleSearch(event: SyntheticEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const trimmed = searchQuery.trim();
+    setSearchOpen(false);
+    router.push(trimmed ? `/products?q=${encodeURIComponent(trimmed)}` : '/products');
+  }
 
   useEffect(() => {
     const update = () => setScrolled(window.scrollY > 50);
@@ -73,7 +118,52 @@ export function SiteHeader() {
             <Image src="/solytes_logo.png" alt="" width={1825} height={327} sizes="210px" priority />
           </Link>
           <div className="cinematic-actions">
-            <Link href="/contact" className="cinematic-enquire">Enquire</Link>
+            <search className={`cinematic-inline-search ${searchOpen ? 'is-open' : ''}`}>
+              {searchOpen ? (
+                <form onSubmit={handleSearch}>
+                  <Search size={15} aria-hidden="true" />
+                  <input
+                    ref={searchInputRef}
+                    type="search"
+                    value={searchQuery}
+                    onChange={(event) => setSearchQuery(event.target.value)}
+                    placeholder="Search lights…"
+                    aria-label="Search solar products"
+                  />
+                  <button
+                    type="button"
+                    className="cinematic-search-close"
+                    aria-label="Close search"
+                    onClick={() => {
+                      setSearchOpen(false);
+                      setSearchQuery('');
+                    }}
+                  >
+                    <X size={15} aria-hidden="true" />
+                  </button>
+                </form>
+              ) : (
+                <button
+                  type="button"
+                  className="cinematic-search-btn"
+                  aria-label="Search solar products"
+                  aria-expanded={searchOpen}
+                  onClick={() => setSearchOpen(true)}
+                >
+                  <Search size={17} aria-hidden="true" />
+                </button>
+              )}
+            </search>
+            <button
+              type="button"
+              className="cinematic-basket"
+              onClick={() => setBasketOpen(true)}
+              aria-label={`Open quote basket, ${basketCount} items`}
+            >
+              <ShoppingBag size={18} aria-hidden="true" />
+              {basketCount > 0 ? <b>{basketCount}</b> : null}
+            </button>
+            <Link href="/contact" className="cinematic-enquire">Enquire now</Link>
             <button type="button" className="cinematic-menu-button" aria-label="Open navigation" aria-expanded={open} aria-controls="site-navigation-menu" onClick={() => setOpen(true)}>
               <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true">
                 {[5, 12, 19].flatMap((cx) => [5, 12, 19].map((cy) => <circle key={`${cx}-${cy}`} cx={cx} cy={cy} r="1.6" />))}
@@ -82,6 +172,13 @@ export function SiteHeader() {
           </div>
         </div>
       </header>
+      <QuoteBasket
+        open={basketOpen}
+        items={quoteItems}
+        onClose={closeBasket}
+        onQuantityChange={changeQuantity}
+        onRemove={removeItem}
+      />
       <dialog ref={dialogRef} id="site-navigation-menu" className="site-navigation-menu" aria-labelledby="site-menu-title" onCancel={() => setOpen(false)} onClose={() => setOpen(false)}>
         <div className="site-menu-top">
           <h2 id="site-menu-title">Menu</h2>

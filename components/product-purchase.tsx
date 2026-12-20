@@ -36,7 +36,7 @@ export function ProductPurchase({ product }: { product: Product }) {
     <>
       <button
         type="button"
-        className="button button-dark"
+        className="button"
         disabled={basket[product.slug] >= 999}
         onClick={() => {
           setBasket((current) => ({

@@ -49,23 +49,21 @@ export async function saveEnquiry(
     message: 5000,
     source: 500,
   };
+  const optionalKeys = new Set(['email', 'message']);
   const values: Record<string, string> = {};
   for (const [key, limit] of Object.entries(limits)) {
-    if (
-      typeof data[key] !== 'string' ||
-      !data[key].trim() ||
-      data[key].trim().length > limit
-    )
+    const raw = typeof data[key] === 'string' ? data[key].trim() : '';
+    if ((!raw && !optionalKeys.has(key)) || raw.length > limit)
       return reply(400, { error: `Please check the ${key} field.` });
-    values[key] = data[key].trim();
+    values[key] = raw;
   }
   if (
-    !/^\S+@\S+\.\S+$/.test(values.email) ||
+    (values.email && !/^\S+@\S+\.\S+$/.test(values.email)) ||
     !/^[+\d\s().-]{7,40}$/.test(values.phone) ||
     values.phone.replace(/\D/g, '').length < 7
   )
     return reply(400, {
-      error: 'Enter a valid email address and phone number.',
+      error: 'Enter a valid phone number (and email address if provided).',
     });
   if (
     typeof data.id !== 'string' ||

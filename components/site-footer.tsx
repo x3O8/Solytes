@@ -1,6 +1,7 @@
 import Image from '@/components/optimized-image';
 import Link from '@/components/site-link';
-import { Camera, Mail, Phone } from 'lucide-react';
+import { Camera, Mail, MessageCircle, Phone } from 'lucide-react';
+import { buildWhatsAppHref } from '@/lib/contact';
 import { SiteLogo } from './site-logo';
 
 export function SiteFooter() {
@@ -21,7 +22,7 @@ export function SiteFooter() {
             <SiteLogo variant="footer" />
             <p>
               Solar lighting, rooftop systems and EPC execution shaped around
-              real sites.
+              real sites. Calicut, Kerala · Est. 2018.
             </p>
           </div>
           <nav aria-label="Explore Solytes">
@@ -34,18 +35,39 @@ export function SiteFooter() {
           <nav aria-label="Company">
             <span>Company</span>
             <Link href="/about">About us</Link>
+            <Link href="/#home-faq-title">FAQ</Link>
             <Link href="/contact">Contact</Link>
           </nav>
           <nav aria-label="Connect with Solytes">
             <span>Connect</span>
+            <a
+              href={buildWhatsAppHref(
+                "Hi Solytes, I'd like help with solar lighting or rooftop solar.",
+              )}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              WhatsApp us
+            </a>
             <a href="mailto:info@solytes.com">info@solytes.com</a>
             <a href="tel:+917561028248">+91 7561028248</a>
-            <a href="tel:+917902977017">+91 7902977017</a>
+            <a href="tel:+918547368348">+91 85473 68348</a>
           </nav>
         </div>
         <div className="footer-meta">
           <span>© 2026 Solytes. All rights reserved.</span>
           <div className="footer-socials" aria-label="Solytes contact links">
+            <a
+              href={buildWhatsAppHref(
+                "Hi Solytes, I'm reaching out from your website.",
+              )}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="WhatsApp Solytes"
+              title="WhatsApp"
+            >
+              <MessageCircle size={15} aria-hidden="true" />
+            </a>
             <a
               href="https://instagram.com/solytes"
               target="_blank"

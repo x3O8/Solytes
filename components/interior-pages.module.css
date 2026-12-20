@@ -89,7 +89,8 @@
 }
 .tabs button[aria-selected="true"],
 .tabs button[aria-pressed="true"] {
-  background: #ccff66;
+  background: var(--primary, #f05a1a);
+  color: var(--primary-foreground, #ffffff);
 }
 .tabs button:active,
 .galleryImage:active {
