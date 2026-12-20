@@ -27,11 +27,12 @@ import styles from './product-catalog.module.css';
 const collections = [
   'All products',
   'Street lighting',
+  'Flood lighting',
   'Wall & security',
   'Garden & landscape',
   'Architectural',
 ] as const;
-const categoryIcons = [LayoutGrid, Lightbulb, ShieldCheck, Flower2, Sun];
+const categoryIcons = [LayoutGrid, Lightbulb, Sun, ShieldCheck, Flower2, Sun];
 const installations = [
   'All installations',
   'Pole mounted',
@@ -51,6 +52,7 @@ type SortOption =
 function getCollection(product: Product): Collection {
   const text = `${product.name} ${product.category}`.toLowerCase();
   if (text.includes('street')) return 'Street lighting';
+  if (text.includes('flood')) return 'Flood lighting';
   if (text.includes('wall') || text.includes('security'))
     return 'Wall & security';
   if (text.includes('garden') || text.includes('landscape'))
@@ -71,9 +73,10 @@ function getInstallation(product: Product): Installation {
 }
 
 function hasMotionSensor(product: Product) {
-  return product.highlights.some((highlight) =>
-    highlight.toLowerCase().includes('motion'),
-  );
+  return product.highlights.some((highlight) => {
+    const lower = highlight.toLowerCase();
+    return lower.includes('motion') || lower.includes('radar');
+  });
 }
 
 export function ProductCatalog({ products }: { products: Product[] }) {

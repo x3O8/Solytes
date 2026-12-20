@@ -7,9 +7,8 @@ import { ArrowUpRight, X } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 
 const navItems = [
-  ['Products', '/products'],
-  ['Projects', '/projects'],
   ['Gallery', '/gallery'],
+  ['Projects', '/projects'],
   ['About', '/about'],
 ];
 const menuGroups = [
@@ -71,11 +70,10 @@ export function SiteHeader() {
             ))}
           </nav>
           <Link href="/" className="cinematic-brand" aria-label="Solytes home">
-            <Image src="/solytes-official-wordmark-v3.png" alt="" width={763} height={374} sizes="180px" priority />
+            <Image src="/solytes_logo.png" alt="" width={1825} height={327} sizes="210px" priority />
           </Link>
           <div className="cinematic-actions">
             <Link href="/contact" className="cinematic-enquire">Enquire</Link>
-            <Link href="/products" className="cinematic-cta">Shop Now</Link>
             <button type="button" className="cinematic-menu-button" aria-label="Open navigation" aria-expanded={open} aria-controls="site-navigation-menu" onClick={() => setOpen(true)}>
               <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true">
                 {[5, 12, 19].flatMap((cx) => [5, 12, 19].map((cy) => <circle key={`${cx}-${cy}`} cx={cx} cy={cy} r="1.6" />))}

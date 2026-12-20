@@ -12,60 +12,59 @@ import {
   Clock3,
   Mail,
   Phone,
-  Moon,
-  SunMedium,
 } from 'lucide-react';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { ContactForm } from '@/components/contact-form';
+import { formatPrice, products } from '@/lib/products';
 
-const featuredProducts = [
+const limitedOfferProducts = [
   {
-    name: 'Nova Integrated Street Light',
-    category: 'Street lighting',
+    name: 'Solytes 120W Multi-Window Solar Street Light',
+    category: 'Limited offer · Street lighting',
     description:
-      'A compact all-in-one solar luminaire for internal roads, compounds and shared outdoor spaces.',
-    image: '/home-product-nova-v2.png',
-    href: '/products/nova-integrated-street-light',
+      '600 LEDs, 20000mAh LiFePO4 battery and 15m radar motion sensing in a weatherproof IP66 housing.',
+    price: 3675,
+    originalPrice: 4499,
+    badge: 'Save 18% · Limited offer',
+    image: '/banner-offer-120w-street.jpg',
+    objectPosition: '68% 30%',
+    href: '/products/solytes-multi-window-street-light-120w',
   },
   {
-    name: 'Halo Garden Light',
-    category: 'Garden lighting',
+    name: 'Solytes 200W Aluminium Solar Flood Light',
+    category: 'Limited offer · Flood lighting',
     description:
-      'Comfortable area lighting for garden paths, lawns and landscape edges in a considered low-profile form.',
-    image: '/home-product-halo.png',
-    href: '/products/halo-garden-light',
+      'Die-cast aluminium body with double-layer condensing reflector cup, 222 bright 5730 LEDs and 12+ hrs backup.',
+    price: 5460,
+    originalPrice: 6499,
+    badge: 'Save 16% · Limited offer',
+    image: '/banner-offer-200w-alu-flood.jpg',
+    objectPosition: '66% 46%',
+    href: '/products/solytes-aluminium-flood-light-200w',
   },
   {
-    name: 'Arc Solar Wall Light',
-    category: 'Architectural lighting',
+    name: 'Solytes 300W Lens Solar Street Light',
+    category: 'Limited offer · High-output street lighting',
     description:
-      'A clean curved wall fixture that gives entrances, balconies and exterior walls a soft downward glow.',
-    image: '/home-product-arc.png',
-    href: '/products/arc-solar-wall-light',
+      '244 high-efficiency 5050 lens LEDs, 5V–38W Monoperc panel and 30000mAh LiFePO4 battery for wide roads.',
+    price: 5985,
+    originalPrice: 7199,
+    badge: 'Save 17% · Limited offer',
+    image: '/banner-offer-300w-lens-street.jpg',
+    objectPosition: '68% 34%',
+    href: '/products/solytes-5050-lens-street-light-300w',
   },
   {
-    name: 'Shield Motion Wall Light',
-    category: 'Security lighting',
+    name: 'Solytes 100W Solar Flood Light',
+    category: 'Limited offer · Flood lighting',
     description:
-      'A wire-free motion light for entrances, side passages and utility areas where dependable illumination matters.',
-    image: '/home-product-shield.png',
-    href: '/products/shield-motion-wall-light',
-  },
-  {
-    name: 'Solytes Solar Brick Light',
-    category: 'Architectural lighting',
-    description:
-      'A luminous solar paver that creates clear, distinctive markers along pathways, entrances and landscape edges.',
-    image: '/home-product-brick.png',
-    href: '/products/solytes-solar-brick-light',
-  },
-  {
-    name: 'Focus Landscape Spotlight',
-    category: 'Landscape lighting',
-    description:
-      'An adjustable cable-free spotlight for bringing trees, facades, signage and garden features into focus.',
-    image: '/home-product-focus-v3.png',
-    href: '/products/focus-landscape-spotlight',
+      '196 SMD5730 LEDs with upgraded 36W polycrystalline panel, tempered glass and IP66/IP67 weather sealing.',
+    price: 3990,
+    originalPrice: 4799,
+    badge: 'Save 17% · Limited offer',
+    image: '/banner-offer-100w-abs-flood.jpg',
+    objectPosition: '68% 48%',
+    href: '/products/solytes-abs-solar-flood-light-100w',
   },
 ];
 
@@ -103,34 +102,59 @@ const frequentlyAskedQuestions = [
 ];
 
 export default function Home() {
-  const [isNight, setIsNight] = useState(false);
-  const [nightRequested, setNightRequested] = useState(false);
-  const [nightReady, setNightReady] = useState(false);
-  const [activeProduct, setActiveProduct] = useState(0);
+  const [activeOffer, setActiveOffer] = useState(0);
+  const [exploreFilter, setExploreFilter] = useState<
+    'All' | 'Street lighting' | 'Flood lighting' | 'Garden & architectural'
+  >('All');
   const [monthlyUnits, setMonthlyUnits] = useState(450);
-  const touchStartX = useRef<number | null>(null);
-  const carouselRef = useRef<HTMLElement>(null);
+  const bannerTouchStartX = useRef<number | null>(null);
+  const bannerRef = useRef<HTMLElement>(null);
+
+  const visibleProducts = useMemo(() => {
+    if (exploreFilter === 'All') return products;
+    if (exploreFilter === 'Flood lighting') {
+      return products.filter((item) =>
+        item.category.toLowerCase().includes('flood'),
+      );
+    }
+    if (exploreFilter === 'Street lighting') {
+      return products.filter((item) =>
+        item.category.toLowerCase().includes('street'),
+      );
+    }
+    return products.filter(
+      (item) =>
+        !item.category.toLowerCase().includes('street') &&
+        !item.category.toLowerCase().includes('flood'),
+    );
+  }, [exploreFilter]);
 
   useEffect(() => {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
       return;
     }
 
-    let visible = false;
+    let visible = true;
     let timer: number | undefined;
     const update = () => {
       window.clearInterval(timer);
       if (!visible || document.hidden) return;
       timer = window.setInterval(() => {
-        if (carouselRef.current?.contains(document.activeElement) || carouselRef.current?.matches(':hover')) return;
-        setActiveProduct((current) => (current + 1) % featuredProducts.length);
+        if (
+          bannerRef.current?.contains(document.activeElement) ||
+          bannerRef.current?.matches(':hover')
+        )
+          return;
+        setActiveOffer(
+          (current) => (current + 1) % limitedOfferProducts.length,
+        );
       }, 5500);
     };
     const observer = new IntersectionObserver(([entry]) => {
       visible = entry.isIntersecting;
       update();
     });
-    if (carouselRef.current) observer.observe(carouselRef.current);
+    if (bannerRef.current) observer.observe(bannerRef.current);
     document.addEventListener('visibilitychange', update);
     return () => {
       window.clearInterval(timer);
@@ -139,179 +163,184 @@ export default function Home() {
     };
   }, []);
 
-  const product = featuredProducts[activeProduct];
+  const offer = limitedOfferProducts[activeOffer];
   const quickEstimate = Math.ceil((monthlyUnits / 30 / 3.51) * 1.1 * 2) / 2;
-  const showPreviousProduct = () =>
-    setActiveProduct(
+  const showPreviousOffer = () =>
+    setActiveOffer(
       (current) =>
-        (current - 1 + featuredProducts.length) % featuredProducts.length,
+        (current - 1 + limitedOfferProducts.length) %
+        limitedOfferProducts.length,
     );
-  const showNextProduct = () =>
-    setActiveProduct((current) => (current + 1) % featuredProducts.length);
+  const showNextOffer = () =>
+    setActiveOffer((current) => (current + 1) % limitedOfferProducts.length);
 
   return (
-    <main className="home-page">
-      <section className={`hero ${isNight && nightReady ? 'is-night' : 'is-day'}`}>
-        <Image
-          src="/solytes-field-home-day-v3.png"
-          alt="Clean contemporary solar-powered home in daylight"
-          fill
-          priority
-          className="hero-image hero-image-day"
-          sizes="100vw"
-        />
-        {nightRequested && <Image
-          src="/solytes-field-home-night-v3.png"
-          alt="The same solar-powered home illuminated at night"
-          fill
-          loading="eager"
-          onLoad={() => setNightReady(true)}
-          className="hero-image hero-image-night"
-          sizes="100vw"
-        />}
-        <div className="hero-shade" />
-        <div className="hero-content shell">
-          <h1>Power Your Future with Smarter Solar</h1>
-          <p>
-            Thoughtful solar systems and lighting, planned around the way you
-            live.
-          </p>
-        </div>
-        <fieldset className={`time-switch ${isNight ? 'is-night' : 'is-day'}`}>
-          <legend className="sr-only">Choose time of day</legend>
-          <button
-            type="button"
-            className={!isNight ? 'active' : ''}
-            aria-pressed={!isNight}
-            onClick={() => setIsNight(false)}
-          >
-            <SunMedium size={16} />
-            <span>
-              <strong>Morning</strong>
-              <small>Solar generating</small>
-            </span>
-          </button>
-          <button
-            type="button"
-            className={isNight ? 'active' : ''}
-            aria-pressed={isNight}
-            onClick={() => { setNightRequested(true); setIsNight(true); }}
-          >
-            <Moon size={15} />
-            <span>
-              <strong>Night</strong>
-              <small>Home illuminated</small>
-            </span>
-          </button>
-        </fieldset>
-      </section>
-
-      <section className="home-kerala" aria-labelledby="kerala-heading">
-        <div className="shell home-kerala-inner">
-          <figure
-            className="kerala-map"
-            aria-label="Kerala map marking Kasaragod, Kannur, Calicut, Thrissur, Kochi, Kottayam and Thiruvananthapuram"
-          >
-            <Image
-              src="/solytes-kerala-dotted-cities-accurate-v2.png"
-              alt="Dotted map of Kerala with markers for Kasaragod, Kannur, Calicut, Thrissur, Kochi, Kottayam and Thiruvananthapuram"
-              fill
-              sizes="(max-width: 780px) calc(100vw - 32px), 54vw"
-              className="kerala-map-image"
-            />
-          </figure>
-          <div className="home-kerala-copy">
-            <span className="home-kerala-label">Who are we?</span>
-            <h2 id="kerala-heading">Solar expertise, rooted across Kerala.</h2>
-            <p>
-              Established in Calicut in 2018, Solytes Energy Solution is an
-              engineering-led team serving major cities across Kerala. We plan
-              rooftop systems, solar lighting and EPC projects with close
-              attention to the details that matter on site: performance,
-              installation quality and long-term value.
-            </p>
-          </div>
-        </div>
-      </section>
-
-      <section
-        className="home-products shell"
-        ref={carouselRef}
-        aria-labelledby="home-products-title"
-      >
-        <header className="home-products-heading">
-          <h2 id="home-products-title">Explore Our Products</h2>
-        </header>
+    <main className="home-page home-wireframe">
+      <section className="home-offer-section" aria-label="Limited offer products">
         <article
-          className="home-product-carousel"
+          className="home-offer-banner"
+          ref={bannerRef}
           aria-roledescription="carousel"
-          aria-label="Products in use"
+          aria-label="Limited offer solar products"
           onTouchStart={(event) => {
-            touchStartX.current = event.touches[0]?.clientX ?? null;
+            bannerTouchStartX.current = event.touches[0]?.clientX ?? null;
           }}
           onTouchEnd={(event) => {
-            const startX = touchStartX.current;
+            const startX = bannerTouchStartX.current;
             const endX = event.changedTouches[0]?.clientX;
-            touchStartX.current = null;
+            bannerTouchStartX.current = null;
             if (startX === null || endX === undefined) return;
             const delta = endX - startX;
             if (Math.abs(delta) < 42) return;
-            if (delta < 0) showNextProduct();
-            else showPreviousProduct();
+            if (delta < 0) showNextOffer();
+            else showPreviousOffer();
           }}
         >
-          <div className="home-product-media">
+          {limitedOfferProducts.map((item, index) => (
             <Image
-              key={product.image}
-              src={product.image}
-              alt={`${product.name} installed in a real outdoor setting`}
+              key={item.href}
+              src={item.image}
+              alt={item.name}
               fill
-              sizes="(max-width: 760px) 100vw, 60vw"
-              className={`home-product-image ${product.image.includes('brick') ? 'is-brick' : ''}`}
+              priority={index === 0}
+              loading={index === 0 ? 'eager' : 'lazy'}
+              className={`home-offer-slide ${index === activeOffer ? 'is-active' : ''}`}
+              style={{ objectPosition: item.objectPosition }}
+              sizes="100vw"
+              aria-hidden={index !== activeOffer}
             />
-          </div>
-          <div className="home-product-copy" aria-live="polite">
-            <span className="kicker">{product.category}</span>
-            <p className="home-product-index">
-              {String(activeProduct + 1).padStart(2, '0')} /{' '}
-              {String(featuredProducts.length).padStart(2, '0')}
-            </p>
-            <h2>{product.name}</h2>
-            <p>{product.description}</p>
-            <Link href={product.href} className="button button-dark">
-              View Products
-            </Link>
-          </div>
-          <div className="home-product-controls" aria-label="Carousel controls">
-            <button
-              type="button"
-              onClick={showPreviousProduct}
-              aria-label="Show previous product"
-            >
-              <ChevronLeft size={18} />
-            </button>
-            <div className="home-product-dots" aria-label="Choose a product">
-              {featuredProducts.map((item, index) => (
-                <button
-                  key={item.name}
-                  type="button"
-                  className={index === activeProduct ? 'active' : ''}
-                  onClick={() => setActiveProduct(index)}
-                  aria-label={`Show ${item.name}`}
-                  aria-current={index === activeProduct ? 'true' : undefined}
-                />
-              ))}
+          ))}
+          <div className="home-offer-scrim" aria-hidden="true" />
+          <div className="home-offer-inner">
+            <div className="home-offer-copy" aria-live="polite">
+              <span className="home-offer-badge">{offer.badge}</span>
+              <h1>{offer.name}</h1>
+              <p>{offer.description}</p>
+              <div className="home-offer-pricing">
+                <strong>{formatPrice(offer.price)}</strong>
+                <s>{formatPrice(offer.originalPrice)}</s>
+              </div>
+              <Link href={offer.href} className="home-offer-cta">
+                Shop now <ArrowRight size={16} aria-hidden="true" />
+              </Link>
             </div>
-            <button
-              type="button"
-              onClick={showNextProduct}
-              aria-label="Show next product"
-            >
-              <ChevronRight size={18} />
-            </button>
+            <div className="home-offer-arrows" aria-label="Banner controls">
+              <button
+                type="button"
+                onClick={showPreviousOffer}
+                aria-label="Show previous offer"
+              >
+                <ChevronLeft size={18} strokeWidth={2.2} />
+              </button>
+              <button
+                type="button"
+                onClick={showNextOffer}
+                aria-label="Show next offer"
+              >
+                <ChevronRight size={18} strokeWidth={2.2} />
+              </button>
+            </div>
           </div>
         </article>
       </section>
+
+      <section
+        id="explore-products"
+        className="home-more-products shell"
+        aria-labelledby="home-explore-products-title"
+      >
+        <header className="home-more-products-header">
+          <div>
+            <h2 id="home-explore-products-title">Explore products</h2>
+          </div>
+          <fieldset
+            className="home-more-filters"
+            aria-label="Filter products by category"
+          >
+            {(
+              [
+                'All',
+                'Street lighting',
+                'Flood lighting',
+                'Garden & architectural',
+              ] as const
+            ).map((tab) => {
+              const count =
+                tab === 'All'
+                  ? products.length
+                  : tab === 'Flood lighting'
+                    ? products.filter((item) =>
+                        item.category.toLowerCase().includes('flood'),
+                      ).length
+                    : tab === 'Street lighting'
+                      ? products.filter((item) =>
+                          item.category.toLowerCase().includes('street'),
+                        ).length
+                      : products.filter(
+                          (item) =>
+                            !item.category.toLowerCase().includes('street') &&
+                            !item.category.toLowerCase().includes('flood'),
+                        ).length;
+              return (
+                <button
+                  key={tab}
+                  type="button"
+                  className={exploreFilter === tab ? 'is-active' : undefined}
+                  aria-pressed={exploreFilter === tab}
+                  onClick={() => setExploreFilter(tab)}
+                >
+                  {tab} <span>{count}</span>
+                </button>
+              );
+            })}
+          </fieldset>
+        </header>
+
+        <div className="home-more-grid">
+          {visibleProducts.slice(0, 5).map((item) => {
+            const isStreetLight = item.category
+              .toLowerCase()
+              .includes('street');
+            return (
+              <Link
+                key={item.slug}
+                href={`/products/${item.slug}`}
+                className="home-more-card"
+              >
+                <div className="home-more-card-media">
+                  <Image
+                    src={item.image}
+                    alt={item.name}
+                    fill
+                    sizes="(max-width: 640px) 50vw, (max-width: 1180px) 25vw, 20vw"
+                    className={isStreetLight ? 'is-street-light' : undefined}
+                  />
+                </div>
+                <div className="home-more-card-body">
+                  <span className="home-more-card-category">
+                    {item.category}
+                  </span>
+                  <h3>{item.name}</h3>
+                  <p>{item.summary}</p>
+                  <div className="home-more-card-meta">
+                    <strong>{formatPrice(item.price)}</strong>
+                    <span>
+                      View <ArrowUpRight size={13} aria-hidden="true" />
+                    </span>
+                  </div>
+                </div>
+              </Link>
+            );
+          })}
+        </div>
+
+        <div className="home-products-footer">
+          <Link href="/products" className="button button-dark">
+            View Products <ArrowRight size={17} aria-hidden="true" />
+          </Link>
+        </div>
+      </section>
+
       <section
         id="services"
         className="service-studio shell"
@@ -380,6 +409,34 @@ export default function Home() {
               </div>
             </Link>
           </div>
+      </section>
+
+      <section className="home-kerala" aria-labelledby="kerala-heading">
+        <div className="shell home-kerala-inner">
+          <figure
+            className="kerala-map"
+            aria-label="Kerala map marking Kasaragod, Kannur, Calicut, Thrissur, Kochi, Kottayam and Thiruvananthapuram"
+          >
+            <Image
+              src="/solytes-kerala-dotted-cities-accurate-v2.png"
+              alt="Dotted map of Kerala with markers for Kasaragod, Kannur, Calicut, Thrissur, Kochi, Kottayam and Thiruvananthapuram"
+              fill
+              sizes="(max-width: 780px) calc(100vw - 32px), 54vw"
+              className="kerala-map-image"
+            />
+          </figure>
+          <div className="home-kerala-copy">
+            <span className="home-kerala-label">Who are we?</span>
+            <h2 id="kerala-heading">Solar expertise, rooted across Kerala.</h2>
+            <p>
+              Established in Calicut in 2018, Solytes Energy Solution is an
+              engineering-led team serving major cities across Kerala. We plan
+              rooftop systems, solar lighting and EPC projects with close
+              attention to the details that matter on site: performance,
+              installation quality and long-term value.
+            </p>
+          </div>
+        </div>
       </section>
 
       <section className="home-planning shell">

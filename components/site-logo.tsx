@@ -19,11 +19,11 @@ export function SiteLogo({
       aria-label="Solytes home"
     >
       <Image
-        src="/solytes-official-wordmark-v3.png"
+        src="/solytes_logo.png"
         alt=""
-        width={763}
+        width={1825}
         height={327}
-        sizes="180px"
+        sizes="240px"
       />
     </Link>
   );
