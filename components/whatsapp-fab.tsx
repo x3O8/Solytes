@@ -12,9 +12,16 @@ export function WhatsAppFab() {
   const slugLabel = isProduct
     ? pathname.replace('/products/', '').replaceAll('-', ' ')
     : '';
+  const service = pathname === '/panel-cleaning'
+    ? 'solar panel cleaning'
+    : pathname === '/solar-installation'
+      ? 'home solar installation'
+      : '';
   const message = isProduct
     ? `Hi Solytes, I'm interested in ${slugLabel}. Please share details and pricing.`
-    : "Hi Solytes, I'm interested in solar lighting or rooftop solar. Please help me choose.";
+    : service
+      ? `Hi Solytes, I'm interested in ${service}. Please contact me.`
+      : "Hi Solytes, I'm interested in solar lighting or rooftop solar. Please help me choose.";
   const href = buildWhatsAppHref(message);
 
   return (
@@ -44,7 +51,7 @@ export function WhatsAppFab() {
           <MessageCircle size={17} aria-hidden="true" />
           <span>WhatsApp</span>
         </a>
-        <Link href="/contact" className="mobile-action-quote">
+        <Link href={service ? '#request' : '/contact'} className="mobile-action-quote">
           <span>Get quote</span>
         </Link>
       </nav>

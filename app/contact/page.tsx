@@ -5,7 +5,7 @@ import { ContactForm } from '@/components/contact-form';
 export const metadata: Metadata = {
   title: 'Contact Us',
   description:
-    'Contact Solytes about solar lighting products, rooftop systems and EPC solar projects.',
+    'Contact Solytes about solar lighting, rooftop installation and panel cleaning.',
 };
 
 export default function ContactPage() {
@@ -14,11 +14,9 @@ export default function ContactPage() {
       <section className="shell contact-layout">
         <div className="contact-copy">
           <span className="kicker">Contact Solytes</span>
-          <h1>Tell us what needs to be lit—or powered.</h1>
+          <h1>How can we help?</h1>
           <p>
-            Share the site, application and scale. We will help frame the right
-            next step, whether that is a product recommendation, a capacity
-            estimate or an EPC conversation.
+            Tell us about your site and what you need. We can help with solar lighting, installation and panel cleaning.
           </p>
           <div className="contact-details">
             <div>

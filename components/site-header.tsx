@@ -11,6 +11,8 @@ import { useQuoteBasket } from '@/lib/quote-basket-store';
 
 const navItems = [
   ['Products', '/products'],
+  ['Installation', '/solar-installation'],
+  ['Cleaning', '/panel-cleaning'],
   ['Projects', '/projects'],
   ['Gallery', '/gallery'],
   ['About', '/about'],
@@ -18,6 +20,8 @@ const navItems = [
 const menuGroups = [
   { title: 'Explore', links: [
     ['Solar lighting', '/products'],
+    ['Home installation & EPC', '/solar-installation'],
+    ['Panel cleaning', '/panel-cleaning'],
     ['EPC projects', '/projects'],
     ['Solar calculator', '/calculator'],
     ['Applications gallery', '/gallery'],

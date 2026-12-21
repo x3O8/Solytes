@@ -19,6 +19,7 @@ import {
   Sun,
 } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { SolarTour } from '@/components/solar-tour';
 import { ContactForm } from '@/components/contact-form';
 import { buildWhatsAppHref } from '@/lib/contact';
 import { formatPrice, products } from '@/lib/products';
@@ -200,7 +201,8 @@ export default function Home() {
 
   return (
     <main className="home-page home-wireframe">
-      <section className="home-offer-section" aria-label="Featured solar products">
+      <SolarTour />
+      <section id="featured" tabIndex={-1} className="home-offer-section" aria-label="Featured solar products">
         <article
           className="home-offer-banner"
           ref={bannerRef}
@@ -226,8 +228,7 @@ export default function Home() {
               src={item.image}
               alt={item.name}
               fill
-              priority={index === 0}
-              loading={index === 0 ? 'eager' : 'lazy'}
+              loading="lazy"
               className={`home-offer-slide ${index === activeOffer ? 'is-active' : ''}`}
               style={{ objectPosition: item.objectPosition }}
               sizes="100vw"
@@ -238,7 +239,7 @@ export default function Home() {
           <div className="home-offer-inner">
             <div className="home-offer-copy" aria-live="polite">
               <span className="home-offer-badge">{offer.badge}</span>
-              <h1>{offer.name}</h1>
+              <h2>{offer.name}</h2>
               <p>{offer.description}</p>
               <div className="home-offer-pricing">
                 <strong>{formatPrice(offer.price)}</strong>
@@ -433,42 +434,41 @@ export default function Home() {
               <h2 id="home-services-title">Your space.<br />Powered by the sun.</h2>
             </div>
             <p>
-              Generate on your rooftop. Bring a project to life. Light the way
-              home. We plan every detail around the place and the people using it.
+              Choose solar lights, plan a rooftop installation or request a visit to clean your panels.
             </p>
           </header>
           <div className="service-studio-grid">
-            <Link href="/calculator" className="service-feature">
+            <Link href="/solar-installation" className="service-feature">
                 <Image
                   src="/solytes-clean-home-day.png"
                   alt="A modern home with rooftop solar panels in daylight"
                   fill
                   sizes="(max-width: 900px) 100vw, 55vw"
                 />
-              <span className="service-tag">For homes &amp; businesses</span>
+              <span className="service-tag">Home installation &amp; EPC</span>
               <div className="service-feature-copy">
                 <h3>Rooftop solar</h3>
                 <p>
                   Turn your roof into a source of everyday energy, with a system
                   designed around your electricity use.
                 </p>
-                <span className="service-action">Find your system size <ArrowUpRight size={18} aria-hidden="true" /></span>
+                <span className="service-action">Explore installation <ArrowUpRight size={18} aria-hidden="true" /></span>
               </div>
             </Link>
-            <Link href="/projects" className="service-panel">
+            <Link href="/panel-cleaning" className="service-panel">
               <div className="service-panel-media">
                 <Image
-                  src="/home-process-deliver.png"
-                  alt="Solar installers completing a rooftop energy project"
+                  src="/solar-tour/cleaning.webp"
+                  alt="Dust and dry leaves on a rooftop solar panel"
                   fill
                   sizes="(max-width: 600px) 40vw, (max-width: 900px) 45vw, 22vw"
                 />
               </div>
               <div className="service-panel-copy">
-                <span className="service-caption">From plan to handover</span>
-                <h3>EPC project delivery</h3>
-                <p>Engineering, procurement and installation. One team for the whole project.</p>
-                <span className="service-panel-action">Explore projects <ArrowUpRight size={17} aria-hidden="true" /></span>
+                <span className="service-caption">Rooftop care</span>
+                <h3>Solar panel cleaning</h3>
+                <p>Tell us where your panels are and when to call about a cleaning visit.</p>
+                <span className="service-panel-action">Request cleaning <ArrowUpRight size={17} aria-hidden="true" /></span>
               </div>
             </Link>
             <Link href="/products" className="service-panel service-panel-lighting">
@@ -649,9 +649,7 @@ export default function Home() {
           <span className="kicker">Start a conversation</span>
           <h2>Get in touch with our team</h2>
           <p>
-            Tell us about the site, the goal and the scale. We’ll help you find
-            the right next step—product, capacity estimate or complete EPC
-            delivery.
+            Tell us where you need lighting, what you want to power or which panels need cleaning.
           </p>
           <div className="contact-details">
             <div>

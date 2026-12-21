@@ -36,6 +36,7 @@ next-env.d.ts
 /.wrangler/
 /.wrangler-local/
 /outputs/
+/generated_images/
 /work/
 *.tsbuildinfo
 *-audit.json

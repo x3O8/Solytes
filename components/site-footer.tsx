@@ -21,13 +21,14 @@ export function SiteFooter() {
           <div className="footer-brand">
             <SiteLogo variant="footer" />
             <p>
-              Solar lighting, rooftop systems and EPC execution shaped around
-              real sites. Calicut, Kerala · Est. 2018.
+              Solar lighting, rooftop installation and panel cleaning. Calicut, Kerala · Est. 2018.
             </p>
           </div>
           <nav aria-label="Explore Solytes">
             <span>Explore</span>
             <Link href="/products">Products</Link>
+            <Link href="/solar-installation">Home installation</Link>
+            <Link href="/panel-cleaning">Panel cleaning</Link>
             <Link href="/projects">EPC projects</Link>
             <Link href="/calculator">Solar calculator</Link>
             <Link href="/gallery">Gallery</Link>

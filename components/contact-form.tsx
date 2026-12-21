@@ -10,6 +10,7 @@ const NEED_TILES = [
   { id: 'Rooftop solar', label: 'Rooftop solar' },
   { id: 'EPC solar project', label: 'EPC / project' },
   { id: 'Solar lights', label: 'Solar lights' },
+  { id: 'Solar panel cleaning', label: 'Panel cleaning' },
   { id: 'General enquiry', label: 'Not sure yet' },
 ] as const;
 
@@ -19,7 +20,12 @@ const CALLBACK_TIMES = [
   'Tomorrow morning',
 ] as const;
 
-export function ContactForm({ landing = false }: { landing?: boolean }) {
+type ContactFormProps = {
+  landing?: boolean;
+  service?: 'installation' | 'cleaning';
+};
+
+export function ContactForm({ landing = false, service }: ContactFormProps) {
   const query = useSearchParams();
   const product = products.find((item) => item.slug === query.get('product'));
   const capacity = query.get('capacity');
@@ -28,8 +34,8 @@ export function ContactForm({ landing = false }: { landing?: boolean }) {
     ? 'Solar lights'
     : query.get('service') === 'epc'
       ? 'EPC solar project'
-      : query.get('service') === 'solar'
-        ? 'Rooftop solar'
+      : query.get('service') === 'cleaning'
+        ? 'Solar panel cleaning'
         : 'Rooftop solar';
 
   const [selectedNeed, setSelectedNeed] = useState<string>(initialNeed);
@@ -44,12 +50,21 @@ export function ContactForm({ landing = false }: { landing?: boolean }) {
   const pending = useRef<{ payload: string; id: string } | null>(null);
   const submitting = useRef(false);
 
-  const computedInterest =
-    selectedNeed === 'Solar lights'
-      ? selectedProduct
-      : selectedNeed === 'Rooftop solar' && capacity
-        ? `Rooftop solar - ${capacity} kW estimate`
-        : selectedNeed;
+  const cleaning = service === 'cleaning' || (!service && selectedNeed === 'Solar panel cleaning');
+  const action = cleaning
+    ? 'Request cleaning'
+    : service
+      ? 'Request a site assessment'
+      : 'Get my free quote';
+  const computedInterest = cleaning
+    ? 'Solar panel cleaning'
+    : service === 'installation'
+      ? 'Home solar installation / EPC'
+      : selectedNeed === 'Solar lights'
+        ? selectedProduct
+        : selectedNeed === 'Rooftop solar' && capacity
+          ? `Rooftop solar - ${capacity} kW estimate`
+          : selectedNeed;
 
   async function submit(event: SyntheticEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -65,12 +80,19 @@ export function ContactForm({ landing = false }: { landing?: boolean }) {
     const phone = field('phone');
     const email = field('email');
     const note = field('message');
+    const location = field('location');
 
     if (!name || !phone) {
       const missing = !name ? 'name' : 'phone';
       setInvalidField(missing);
       setError('Please enter your name and phone number so we can call you.');
       (event.currentTarget.elements.namedItem(missing) as HTMLElement)?.focus();
+      return;
+    }
+    if ((service || cleaning) && !location) {
+      setInvalidField('location');
+      setError('Enter the town or locality for your visit.');
+      (form.elements.namedItem('location') as HTMLElement)?.focus();
       return;
     }
     if (email && !/^\S+@\S+\.\S+$/.test(email)) {
@@ -82,9 +104,11 @@ export function ContactForm({ landing = false }: { landing?: boolean }) {
 
     setError('');
     setInvalidField('');
-    const message = note
-      ? `${note}\nPreferred callback: ${callbackTime}`
-      : `Preferred callback: ${callbackTime}`;
+    const message = [
+      location && `Location: ${location}`,
+      note,
+      `Preferred callback: ${callbackTime}`,
+    ].filter(Boolean).join('\n');
 
     const payload = {
       name,
@@ -147,7 +171,11 @@ export function ContactForm({ landing = false }: { landing?: boolean }) {
       noValidate
       aria-describedby="contact-form-note contact-form-error"
     >
-      <h3 className="contact-form-title">Get my free quote</h3>
+      {service ? (
+        <h2 className="contact-form-title">{action}</h2>
+      ) : (
+        <h3 className="contact-form-title">{action}</h3>
+      )}
       <div className="form-row">
         <label>
           Name
@@ -183,24 +211,42 @@ export function ContactForm({ landing = false }: { landing?: boolean }) {
         </label>
       </div>
 
-      <fieldset className="form-need-fieldset" disabled={sending}>
-        <legend>What do you need?</legend>
-        <div className="form-need-grid">
-          {NEED_TILES.map((tile) => (
-            <button
-              key={tile.id}
-              type="button"
-              className={selectedNeed === tile.id ? 'is-active' : undefined}
-              aria-pressed={selectedNeed === tile.id}
-              onClick={() => setSelectedNeed(tile.id)}
-            >
-              {tile.label}
-            </button>
-          ))}
-        </div>
-      </fieldset>
+      {!service && (
+        <fieldset className="form-need-fieldset" disabled={sending}>
+          <legend>What do you need?</legend>
+          <div className="form-need-grid">
+            {NEED_TILES.map((tile) => (
+              <button
+                key={tile.id}
+                type="button"
+                className={selectedNeed === tile.id ? 'is-active' : undefined}
+                aria-pressed={selectedNeed === tile.id}
+                onClick={() => setSelectedNeed(tile.id)}
+              >
+                {tile.label}
+              </button>
+            ))}
+          </div>
+        </fieldset>
+      )}
 
-      {selectedNeed === 'Solar lights' ? (
+      {service || cleaning ? (
+        <label>
+          Site location
+          <input
+            name="location"
+            disabled={sending}
+            required
+            maxLength={120}
+            placeholder="Town or locality"
+            autoComplete="address-level2"
+            aria-invalid={invalidField === 'location' || undefined}
+            aria-describedby={invalidField === 'location' ? 'contact-form-error' : undefined}
+          />
+        </label>
+      ) : null}
+
+      {!service && selectedNeed === 'Solar lights' ? (
         <label>
           Which light? <small>(optional)</small>
           <select
@@ -254,15 +300,21 @@ export function ContactForm({ landing = false }: { landing?: boolean }) {
         <textarea
           disabled={sending}
           name="message"
-          maxLength={5000}
+          maxLength={4800}
           rows={3}
-          placeholder="Location, quantity or monthly electricity bill."
+          placeholder={
+            cleaning
+              ? 'Number of panels, roof access and preferred visit date.'
+              : service
+                ? 'Monthly electricity use or bill amount, roof type and available space.'
+                : 'Location, quantity or monthly electricity bill.'
+          }
         />
       </label>
 
       <div className="form-submit-row">
-        <button className="button" type="submit" disabled={sending}>
-          {sending ? 'Sending request...' : 'Get my free quote'}{' '}
+        <button className="button button-dark" type="submit" disabled={sending}>
+          {sending ? 'Sending request...' : action}{' '}
           <ArrowRight size={17} />
         </button>
         <a

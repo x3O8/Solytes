@@ -31,17 +31,18 @@ const roboto = Roboto({
 export const metadata: Metadata = {
   metadataBase: new URL('https://www.solytes.com'),
   title: {
-    default: 'Solytes | Solar lighting and EPC projects',
+    default: 'Solytes | Solar lighting, installation and panel cleaning',
     template: '%s | Solytes',
   },
   description:
-    'Browse solar garden, brick, wall and street lights, or plan a rooftop and EPC solar project with Solytes.',
+    'Shop solar lights, plan a home rooftop solar installation or request solar panel cleaning in Kerala.',
   keywords: [
     'solar lights',
     'solar street lights',
     'solar garden lights',
     'solar EPC',
     'rooftop solar',
+    'solar panel cleaning',
   ],
   icons: {
     icon: '/solytes-y-favicon-v2.png',
@@ -49,9 +50,9 @@ export const metadata: Metadata = {
     apple: '/solytes-y-favicon-v2.png',
   },
   openGraph: {
-    title: 'Solytes | Solar lighting and EPC projects',
+    title: 'Solytes | Solar lighting, installation and panel cleaning',
     description:
-      'Solar products and project execution shaped around real sites.',
+      'Solar lights, rooftop EPC and solar panel cleaning in Kerala.',
     images: ['/solytes-field-home-day-v3.png'],
     type: 'website',
   },

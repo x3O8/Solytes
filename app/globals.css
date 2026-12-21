@@ -7444,7 +7444,7 @@ body::after {
   letter-spacing: 0.05em;
   text-transform: uppercase;
 }
-.home-offer-copy h1 {
+.home-offer-copy h2 {
   margin: 0;
   font-size: clamp(22px, 2.5vw, 34px);
   line-height: 1.08;
@@ -7626,9 +7626,6 @@ body::after {
 @media (max-width: 760px) {
   .cinematic-header {
     min-height: 62px;
-  }
-  .home-page.home-wireframe {
-    padding-top: 62px;
   }
   .home-wireframe .home-offer-section {
     padding-top: 0;
@@ -8324,3 +8321,19 @@ body::after {
     animation: none;
   }
 }
+
+/* Keep the centred wordmark clear of the expanded service navigation. */
+@media (max-width: 1220px) {
+  .cinematic-links a:nth-last-child(-n + 2) { display: none; }
+}
+@media (max-width: 600px) {
+  .cinematic-header-inner {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 8px;
+  }
+  .cinematic-brand { width: min(148px, 48vw); }
+  .cinematic-actions { grid-column: 2; }
+}
+
+.form-need-grid > button:last-child:nth-child(odd) { grid-column: 1 / -1; }
+body:has(.home-wireframe) { overflow-x: clip; }
