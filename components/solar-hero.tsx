@@ -55,7 +55,7 @@ export function SolarHero({ modelCount }: { modelCount: number }) {
           <g className={styles.field}><svg viewBox="0 0 1559 1009" preserveAspectRatio="none">
             <use href="#field" />
           </svg></g>
-          <g className={styles.name}><svg viewBox="0 0 1559 1009" preserveAspectRatio="none">
+          <g className={styles.name}><svg viewBox="0 0 1559 1009" preserveAspectRatio="xMidYMid meet">
             <text x="12" y="604" textLength="1510" lengthAdjust="spacingAndGlyphs"
               fontFamily="Helvetica Neue, Arial, sans-serif" fontSize="533" letterSpacing="-19" fill="white">Solytes</text>
           </svg></g>

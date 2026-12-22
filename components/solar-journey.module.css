@@ -1,0 +1,116 @@
+.track {
+  margin-top: calc(-1 * var(--drawer-height));
+  height: 300svh;
+  background: #030303;
+  color: #f5f2eb;
+}
+.stage {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8svh;
+  padding-top: 8svh;
+  overflow: clip;
+  background: radial-gradient(#ffffff0d 1px, transparent 2px) center / 24px 24px;
+}
+.stage h2 {
+  margin: 0;
+  font: 400 clamp(34px, 4.9svh, 54px)/1 Georgia, serif !important;
+  text-align: center;
+  text-shadow: 0 0 13px #fff6;
+  color: inherit;
+}
+.deck {
+  display: flex;
+  width: min(72vw, 119svh, 1240px);
+  aspect-ratio: 2.15;
+  transform: scale(1.13);
+  transition: transform .75s cubic-bezier(.2,.75,.2,1);
+}
+.card {
+  flex: 1;
+  position: relative;
+  transform-style: preserve-3d;
+  transition: transform .8s cubic-bezier(.2,.75,.22,1);
+  color: inherit;
+  --side: 0;
+  --tilt: 4deg;
+  --slice: 50%;
+}
+.card:first-child { --side: -1; --tilt: -4deg; --slice: 0%; }
+.card:last-child { --side: 1; --tilt: -4deg; --slice: 100%; }
+.front, .back {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  border-radius: 11px;
+}
+.front {
+  background: url('/solar-tour/rooftop-wide.webp') var(--slice) center / 300% auto no-repeat;
+  transition: border-radius .45s;
+}
+.track[data-phase='joined'] .front { border-radius: 0; }
+.track[data-phase='joined'] .card:first-child .front { border-radius: 11px 0 0 11px; }
+.track[data-phase='joined'] .card:last-child .front { border-radius: 0 11px 11px 0; }
+.back {
+  font-family: "Helvetica Neue", Arial, sans-serif;
+  transform: rotateY(180deg);
+  display: flex;
+  flex-direction: column;
+  padding: 9%;
+  background: linear-gradient(165deg,#f8f7f4,#acaeae);
+  color: #161818;
+  border: 1px solid #fff3;
+  box-shadow: 0 14px 36px #0006;
+  font-size: clamp(14px,1.8svh,18px);
+  line-height: 1.3;
+}
+.card:nth-child(2) .back {
+  background: linear-gradient(165deg,#f23835,#c60020 35%,#4a000d);
+  color: white;
+}
+.card:last-child .back { background: linear-gradient(165deg,#242424,#101010); color: white; }
+.back strong {
+  font-size: 2.1em;
+  line-height: 1.02;
+  font-weight: 400;
+  letter-spacing: -.045em;
+  margin: auto 0;
+  max-width: 9em;
+}
+.back b { display:flex; align-items:center; gap:6px; margin-top: 1.2em; font-weight:500; }
+.card:hover b { text-decoration: underline; }
+@media (min-width:1280px) {
+  .track:is([data-phase='split'],[data-phase='flip']) .deck, .deck:focus-within { transform: none; }
+  .track[data-phase='split'] .card { transform: translateX(calc(var(--side) * 6%)); }
+  .track[data-phase='flip'] .card, .track .deck:focus-within .card {
+    transform: translateX(calc(var(--side) * 6%)) perspective(1050px) rotateY(-180deg);
+  }
+  .track:not([data-phase='flip']) .deck:not(:focus-within) .card { pointer-events:none; }
+}
+@media (max-width:1279px) {
+  .stage { gap: 7svh; padding-top: 9svh; background: black; }
+  .stage h2 { max-width: 10em; font-size: clamp(28px,5svh,42px) !important; }
+  .deck { width: min(78vw,40svh,360px); aspect-ratio: .7; transform:none; }
+  .front { display:none; }
+  .back { transform:none; font-size: clamp(14px,1.95svh,17px); }
+  .card {
+    position:absolute;
+    inset:0;
+    transform: translateY(calc(var(--travel, 0) * 125%)) rotate(calc(var(--tilt) * (1 + var(--travel, 0) * 2)));
+    transition: transform .18s ease-out;
+  }
+  .card:focus-visible { transform:none; z-index: 5; }
+}
+@media (prefers-reduced-motion:reduce), (max-height:610px) {
+  .track { height:auto; margin:0; }
+  .stage { height:auto; padding:100px 4vw; }
+  .deck { width:100%; flex-wrap:wrap; justify-content:center; gap:22px; aspect-ratio:auto; }
+  .track .stage .deck, .track .stage .deck .card, .back { transform:none; transition:none; }
+  .track .stage .deck .card { position:relative; flex:0 1 315px; height:400px; pointer-events:auto !important; }
+  .front { display:none; }
+}

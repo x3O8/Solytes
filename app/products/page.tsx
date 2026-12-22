@@ -1,3 +1,4 @@
+import { ProductShowcase } from '@/components/product-showcase';
 import type { Metadata } from 'next';
 import Link from '@/components/site-link';
 import { ArrowRight, Lightbulb } from 'lucide-react';
@@ -16,6 +17,7 @@ export const metadata: Metadata = {
 export default function ProductsPage() {
   return (
     <main className={`page-main ${styles.page}`}>
+      <ProductShowcase />
       <ProductCatalog products={products} />
       <InteriorReveal>
         <ApplicationExplorer kind="lighting" />
