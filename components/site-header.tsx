@@ -14,8 +14,6 @@ const navItems = [
   ['Installation', '/solar-installation'],
   ['Cleaning', '/panel-cleaning'],
   ['Projects', '/projects'],
-  ['Gallery', '/gallery'],
-  ['About', '/about'],
 ];
 const menuGroups = [
   { title: 'Explore', links: [
@@ -24,10 +22,8 @@ const menuGroups = [
     ['Panel cleaning', '/panel-cleaning'],
     ['EPC projects', '/projects'],
     ['Solar calculator', '/calculator'],
-    ['Applications gallery', '/gallery'],
   ] },
   { title: 'Company', links: [
-    ['About Solytes', '/about'],
     ['Get in touch', '/contact'],
   ] },
 ];

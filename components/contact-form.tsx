@@ -1,22 +1,24 @@
 'use client';
 
-import { ArrowRight, CheckCircle2, MessageCircle } from 'lucide-react';
+import { ArrowRight, CheckCircle2, ChevronDown, Mail, MessageCircle, Phone } from 'lucide-react';
 import { useSearchParams } from 'next/navigation';
 import { type SyntheticEvent, useRef, useState } from 'react';
 import { buildWhatsAppHref } from '@/lib/contact';
 import { products } from '@/lib/products';
+import { CleaningLocation } from '@/components/cleaning-location';
+import styles from './contact-form.module.css';
 
-const NEED_TILES = [
+const TOPICS = [
   { id: 'Rooftop solar', label: 'Rooftop solar' },
-  { id: 'EPC solar project', label: 'EPC / project' },
+  { id: 'EPC solar project', label: 'Solar EPC projects' },
   { id: 'Solar lights', label: 'Solar lights' },
   { id: 'Solar panel cleaning', label: 'Panel cleaning' },
-  { id: 'General enquiry', label: 'Not sure yet' },
+  { id: 'General enquiry', label: 'General enquiry' },
 ] as const;
 
 const CALLBACK_TIMES = [
-  'Now',
-  'Today evening',
+  'Any time',
+  'This evening',
   'Tomorrow morning',
 ] as const;
 
@@ -25,7 +27,7 @@ type ContactFormProps = {
   service?: 'installation' | 'cleaning';
 };
 
-export function ContactForm({ landing = false, service }: ContactFormProps) {
+export function ContactForm({ landing, service }: ContactFormProps) {
   const query = useSearchParams();
   const product = products.find((item) => item.slug === query.get('product'));
   const capacity = query.get('capacity');
@@ -36,11 +38,13 @@ export function ContactForm({ landing = false, service }: ContactFormProps) {
       ? 'EPC solar project'
       : query.get('service') === 'cleaning'
         ? 'Solar panel cleaning'
-        : 'Rooftop solar';
+        : capacity || query.get('service') === 'solar'
+          ? 'Rooftop solar'
+          : 'General enquiry';
 
   const [selectedNeed, setSelectedNeed] = useState<string>(initialNeed);
   const [selectedProduct, setSelectedProduct] = useState<string>(
-    product?.name ?? products[0]?.name ?? 'Solar street lights',
+    product?.name ?? '',
   );
   const [callbackTime, setCallbackTime] = useState<string>(CALLBACK_TIMES[0]);
   const [error, setError] = useState('');
@@ -55,13 +59,13 @@ export function ContactForm({ landing = false, service }: ContactFormProps) {
     ? 'Request cleaning'
     : service
       ? 'Request a site assessment'
-      : 'Get my free quote';
+      : selectedNeed === 'General enquiry' ? 'Send enquiry' : 'Get a free quote';
   const computedInterest = cleaning
     ? 'Solar panel cleaning'
     : service === 'installation'
       ? 'Home solar installation / EPC'
       : selectedNeed === 'Solar lights'
-        ? selectedProduct
+        ? selectedProduct || 'Solar lights'
         : selectedNeed === 'Rooftop solar' && capacity
           ? `Rooftop solar - ${capacity} kW estimate`
           : selectedNeed;
@@ -96,6 +100,8 @@ export function ContactForm({ landing = false, service }: ContactFormProps) {
       return;
     }
     if (email && !/^\S+@\S+\.\S+$/.test(email)) {
+      const details = form.querySelector('details');
+      if (details) details.open = true;
       setInvalidField('email');
       setError('Enter a valid email address or leave it blank.');
       (event.currentTarget.elements.namedItem('email') as HTMLElement)?.focus();
@@ -104,8 +110,11 @@ export function ContactForm({ landing = false, service }: ContactFormProps) {
 
     setError('');
     setInvalidField('');
+    const site = cleaning && /^-?\d{1,2}\.\d{6}, -?\d{1,3}\.\d{6}$/.test(location)
+      ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(location)}`
+      : location;
     const message = [
-      location && `Location: ${location}`,
+      site && `Location: ${site}`,
       note,
       `Preferred callback: ${callbackTime}`,
     ].filter(Boolean).join('\n');
@@ -143,7 +152,7 @@ export function ContactForm({ landing = false, service }: ContactFormProps) {
       form.reset();
       pending.current = null;
       setSuccess(
-        `Thank you, ${name}! We've received your request for ${computedInterest} (preferred callback: ${callbackTime}).`,
+        `Thanks, ${name}. We’ve received your enquiry and will call you back.`,
       );
     } catch (failure) {
       setError(
@@ -151,7 +160,7 @@ export function ContactForm({ landing = false, service }: ContactFormProps) {
           failure.name !== 'TimeoutError' &&
           failure.name !== 'TypeError'
           ? failure.message
-          : 'We could not confirm your request was saved. Your details are still here; please try again or message us on WhatsApp.',
+          : 'We could not confirm your request was saved. Your details are still here. Please try again or message us on WhatsApp.',
       );
     } finally {
       submitting.current = false;
@@ -160,23 +169,21 @@ export function ContactForm({ landing = false, service }: ContactFormProps) {
   }
 
   const waHref = buildWhatsAppHref(
-    `Hi Solytes, I'd like a free quote for ${computedInterest}. Preferred callback: ${callbackTime}.`,
+    computedInterest === 'General enquiry'
+      ? 'Hi Solytes, I have a question about solar.'
+      : `Hi Solytes, I’d like to discuss ${computedInterest}. Please call me back (${callbackTime}).`,
   );
 
   return (
     <form
-      className={`contact-form ${landing ? 'contact-form-landing' : ''}`}
+      className={styles.form}
       onSubmit={submit}
       aria-busy={sending}
       noValidate
       aria-describedby="contact-form-note contact-form-error"
     >
-      {service ? (
-        <h2 className="contact-form-title">{action}</h2>
-      ) : (
-        <h3 className="contact-form-title">{action}</h3>
-      )}
-      <div className="form-row">
+      {landing ? <h3>Request a call</h3> : <h2>{service ? action : 'Request a call'}</h2>}
+      <div className={styles.row}>
         <label>
           Name
           <input
@@ -206,31 +213,29 @@ export function ContactForm({ landing = false, service }: ContactFormProps) {
             }
             required
             autoComplete="tel"
-            placeholder="10-digit mobile number"
+            placeholder="Mobile no."
           />
         </label>
       </div>
 
       {!service && (
-        <fieldset className="form-need-fieldset" disabled={sending}>
-          <legend>What do you need?</legend>
-          <div className="form-need-grid">
-            {NEED_TILES.map((tile) => (
-              <button
-                key={tile.id}
-                type="button"
-                className={selectedNeed === tile.id ? 'is-active' : undefined}
-                aria-pressed={selectedNeed === tile.id}
-                onClick={() => setSelectedNeed(tile.id)}
-              >
-                {tile.label}
-              </button>
+        <label>
+          How can we help?
+          <select
+            disabled={sending}
+            value={selectedNeed}
+            onChange={(event) => setSelectedNeed(event.target.value)}
+          >
+            {TOPICS.map(({ id, label }) => (
+              <option key={id} value={id}>{label}</option>
             ))}
-          </div>
-        </fieldset>
+          </select>
+        </label>
       )}
 
-      {service || cleaning ? (
+      {cleaning ? (
+        <CleaningLocation disabled={sending} invalid={invalidField === 'location'} />
+      ) : service ? (
         <label>
           Site location
           <input
@@ -248,13 +253,13 @@ export function ContactForm({ landing = false, service }: ContactFormProps) {
 
       {!service && selectedNeed === 'Solar lights' ? (
         <label>
-          Which light? <small>(optional)</small>
+          Light model (optional)
           <select
             disabled={sending}
             value={selectedProduct}
             onChange={(event) => setSelectedProduct(event.target.value)}
           >
-            <option>Not sure — help me choose</option>
+            <option value="">Help me choose a light</option>
             {products.map((item) => (
               <option key={item.slug}>{item.name}</option>
             ))}
@@ -262,58 +267,57 @@ export function ContactForm({ landing = false, service }: ContactFormProps) {
         </label>
       ) : null}
 
-      <fieldset className="form-need-fieldset" disabled={sending}>
-        <legend>Preferred callback time</legend>
-        <div className="form-callback-row">
-          {CALLBACK_TIMES.map((slot) => (
-            <button
-              key={slot}
-              type="button"
-              className={callbackTime === slot ? 'is-active' : undefined}
-              aria-pressed={callbackTime === slot}
-              onClick={() => setCallbackTime(slot)}
-            >
-              {slot}
-            </button>
-          ))}
-        </div>
-      </fieldset>
-
       <label>
-        Email <small>(optional)</small>
-        <input
-          disabled={sending}
-          name="email"
-          maxLength={254}
-          aria-invalid={invalidField === 'email' || undefined}
-          aria-describedby={
-            invalidField === 'email' ? 'contact-form-error' : undefined
-          }
-          type="email"
-          autoComplete="email"
-          placeholder="Email address"
-        />
-      </label>
-
-      <label>
-        Site details <small>(optional)</small>
+        Message (optional)
         <textarea
           disabled={sending}
           name="message"
           maxLength={4800}
-          rows={3}
+          rows={2}
           placeholder={
             cleaning
               ? 'Number of panels, roof access and preferred visit date.'
               : service
                 ? 'Monthly electricity use or bill amount, roof type and available space.'
-                : 'Location, quantity or monthly electricity bill.'
+                : 'How can we help?'
           }
         />
       </label>
 
-      <div className="form-submit-row">
-        <button className="button button-dark" type="submit" disabled={sending}>
+      <details className={styles.extra}>
+        <summary>
+          Email and callback time (optional)
+          <ChevronDown size={16} aria-hidden="true" />
+        </summary>
+        <div className={styles.row}>
+          <label>
+            Email
+            <input
+              disabled={sending}
+              name="email"
+              maxLength={254}
+              aria-invalid={invalidField === 'email' || undefined}
+              aria-describedby={invalidField === 'email' ? 'contact-form-error' : undefined}
+              type="email"
+              autoComplete="email"
+              placeholder="Email address"
+            />
+          </label>
+          <label>
+            Best time to call
+            <select
+              disabled={sending}
+              value={callbackTime}
+              onChange={(event) => setCallbackTime(event.target.value)}
+            >
+              {CALLBACK_TIMES.map((slot) => <option key={slot}>{slot}</option>)}
+            </select>
+          </label>
+        </div>
+      </details>
+
+      <div className={styles.actions}>
+        <button type="submit" disabled={sending}>
           {sending ? 'Sending request...' : action}{' '}
           <ArrowRight size={17} />
         </button>
@@ -321,14 +325,13 @@ export function ContactForm({ landing = false, service }: ContactFormProps) {
           href={waHref}
           target="_blank"
           rel="noopener noreferrer"
-          className="form-wa-link"
         >
-          <MessageCircle size={16} aria-hidden="true" /> Chat on WhatsApp
+          <MessageCircle size={16} aria-hidden="true" /> WhatsApp
         </a>
       </div>
 
       <p id="contact-form-note">
-        Your submitted details are stored by SOLYTES to respond to your enquiry.
+        Solytes stores your details to respond to your enquiry.
       </p>
 
       {success ? (
@@ -337,7 +340,7 @@ export function ContactForm({ landing = false, service }: ContactFormProps) {
           <div>
             <strong>{success}</strong>
             <a href={waHref} target="_blank" rel="noopener noreferrer">
-              Need a faster answer? Chat on WhatsApp →
+              Chat on WhatsApp →
             </a>
           </div>
         </output>
@@ -347,5 +350,23 @@ export function ContactForm({ landing = false, service }: ContactFormProps) {
         {error}
       </output>
     </form>
+  );
+}
+
+export function ContactSection({ landing = false }: { landing?: boolean }) {
+  const Heading = landing ? 'h2' : 'h1';
+  return (
+    <section id="contact" className={`shell ${styles.section}`} aria-labelledby="contact-heading">
+      <div className={styles.copy}>
+        <span className="kicker">Contact Solytes</span>
+        <Heading id="contact-heading">Talk to a solar expert</Heading>
+        <p>Tell us what you need. We’ll get back to you within one working day.</p>
+        <div className={styles.channels}>
+          <a href="tel:+917561028248"><Phone size={17} aria-hidden="true" />+91 75610 28248</a>
+          <a href="mailto:info@solytes.com"><Mail size={17} aria-hidden="true" />info@solytes.com</a>
+        </div>
+      </div>
+      <ContactForm landing={landing} />
+    </section>
   );
 }

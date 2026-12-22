@@ -16,13 +16,10 @@ export default function CalculatorPage() {
           <Calculator size={14} /> Solar capacity calculator
         </span>
         <h1>
-          Size the system around
-          <br />
-          how you use power.
+          What size solar system<br />do you need?
         </h1>
         <p>
-          Use your electricity bill or monthly units, then refine the estimate
-          with tariff, effective sunlight, shading and expected future demand.
+          Start with your bill amount or monthly units. Adjust for shade, sunlight and any extra power you expect to use.
         </p>
       </section>
       <section className="shell">

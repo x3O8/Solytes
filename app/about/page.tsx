@@ -28,11 +28,9 @@ export default function AboutPage() {
     <main className="page-main">
       <InteriorReveal>
         <section className={`shell ${styles.intro}`}>
-          <h1>Solar, thoughtfully connected.</h1>
+          <h1>Solar expertise from Calicut.</h1>
           <p>
-            From a garden path to a working rooftop, Solytes brings products,
-            planning and project execution together around the places people
-            live and work.
+            Since 2018, Solytes has helped households and businesses across Kerala light outdoor spaces and generate power on their rooftops.
           </p>
         </section>
         <figure className={styles.heroMedia}>
@@ -48,7 +46,7 @@ export default function AboutPage() {
           </figcaption>
         </figure>
         <section className={`shell ${styles.story}`} data-reveal>
-          <h2>Start with the place. Then the possibilities.</h2>
+          <h2>What works for your property?</h2>
           <div>
             <p>
               A home, a garden and a campus ask different things of solar. We
@@ -56,9 +54,7 @@ export default function AboutPage() {
               to improve.
             </p>
             <p>
-              That carries through from selecting an outdoor light to planning a
-              rooftop system: practical recommendations, considered design and
-              straightforward communication.
+              For a pathway, we look at where people walk after dark. For a roof, we look at sunlight, shade and how much electricity you use.
             </p>
             <Link href="/contact" className="button button-dark">
               Talk to Solytes <ArrowRight size={17} />
@@ -86,10 +82,9 @@ export default function AboutPage() {
         </section>
         <section className={`shell ${styles.story}`} data-reveal>
           <div>
-            <h2>Small details. A joined-up view.</h2>
+            <h2>Lighting, installation and care.</h2>
             <p style={{ marginTop: 24 }}>
-              Solar garden and landscape lighting. Street and infrastructure
-              lighting. Rooftop solar planning. EPC project coordination.
+              Choose a solar light, plan a rooftop installation or arrange cleaning for your existing panels.
             </p>
             <Link href="/products" className="button button-dark">
               Explore our products <ArrowRight size={17} />
@@ -110,7 +105,7 @@ export default function AboutPage() {
         </section>
         <section className={`shell ${styles.closeSection}`} data-reveal>
           <div>
-            <h2>Bring your idea into the light.</h2>
+            <h2>Tell us about your space.</h2>
             <p>
               A photograph, a roof plan or a question is a good place to start.
             </p>

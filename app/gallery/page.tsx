@@ -14,20 +14,17 @@ export default function GalleryPage() {
     <main className="page-main">
       <InteriorReveal>
         <section className={`shell ${styles.intro}`}>
-          <h1>See solar in context.</h1>
+          <h1>Solar ideas for your property.</h1>
           <p>
-            A visual library of rooftops, gardens and outdoor spaces. Browse
-            application illustrations for inspiration; these scenes are not a
-            record of completed customer installations.
+            Explore illustrated examples of solar lighting and rooftop layouts for homes, gardens and shared spaces.
           </p>
         </section>
         <ApplicationGallery />
         <section className={`shell ${styles.closeSection}`} data-reveal>
           <div>
-            <h2>Imagine it at your place.</h2>
+            <h2>See an idea you like?</h2>
             <p>
-              Share your space and we will help translate the inspiration into a
-              practical product or project brief.
+              Tell us which example caught your eye and we’ll suggest options for your property.
             </p>
           </div>
           <Link href="/contact" className="button button-dark">

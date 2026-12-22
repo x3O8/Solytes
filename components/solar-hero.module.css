@@ -98,7 +98,9 @@
     display: none;
     position: absolute;
     top: calc(100% + 10px);
-    background: white;
+    background: rgb(255 255 255 / 88%);
+    backdrop-filter: blur(18px);
+    box-shadow: 0 10px 32px #11395424;
     color: #142c36;
     text-shadow: none;
     padding: 10px;

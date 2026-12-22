@@ -5,9 +5,10 @@ main.page {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   align-items: center;
-  gap: clamp(32px, 5vw, 84px);
-  background: var(--sky);
-  padding: clamp(24px, 4vw, 68px);
+  gap: clamp(24px, 4vw, 64px);
+  background: radial-gradient(ellipse at top right, #e1f0ed, transparent 70%), #f6f8f7;
+  border: 1px solid #e5ece8;
+  padding: clamp(16px, 3svh, 36px) clamp(20px, 3vw, 50px);
   border-radius: 28px;
 }
 .overview h1, .process h2, .process h3 {
@@ -16,16 +17,17 @@ main.page {
   text-wrap: balance;
   line-height: 1.04;
 }
-.overview h1 { font-size: clamp(48px, 5.7vw, 94px); max-width: 14ch; }
+.overview h1 { font-size: clamp(40px, min(5vw, 7svh), 76px); max-width: 14ch; }
 .overview p, .process p {
-  margin: 20px 0 0;
+  margin: 14px 0 0;
   max-width: 55ch;
-  line-height: 1.7;
+  line-height: 1.5;
   color: var(--forest-2);
 }
 .overview .jump { display: none; }
 .image {
-  margin-top: 32px;
+  margin-top: 20px;
+  max-height: 30svh;
   position: relative;
   aspect-ratio: 1.6;
   overflow: hidden;
@@ -56,7 +58,4 @@ main.page {
   .overview { padding: 4px; }
   .overview p { font-size: 15px; }
   .image { aspect-ratio: 1.65; border-radius: 16px; }
-  .request :global(.form-row) { grid-template-columns: minmax(0, 1fr); }
-  .request :global(.form-submit-row) button { padding-inline: 10px; font-size: 13px; }
-  .request :global(.form-submit-row) button svg { flex-shrink: 0; }
 }

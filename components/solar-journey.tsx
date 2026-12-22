@@ -1,22 +1,31 @@
 'use client';
 
 import { useEffect, useRef } from 'react';
-import { ArrowUpRight, LampDesk, PanelsTopLeft, Sparkles } from 'lucide-react';
+import Image from '@/components/optimized-image';
 import Link from '@/components/site-link';
 import styles from './solar-journey.module.css';
 
 const services = [
   {
-    icon: LampDesk, title: 'Solar lighting', action: 'Shop lights', href: '/products',
-    copy: 'Find solar lights for your garden, driveway, streets and outdoor spaces.',
+    title: 'Solar lighting',
+    image: '/solar-tour/lighting-wide.webp',
+    copy: 'Light your garden, driveway or street without running extra wiring.',
+    action: 'Shop now',
+    href: '/products',
   },
   {
-    icon: PanelsTopLeft, title: 'Solar installation & EPC', action: 'Plan my installation', href: '/solar-installation',
-    copy: 'From rooftop design to commissioning, we manage your home or business solar project.',
+    title: 'Solar installation',
+    image: '/solar-tour/rooftop-wide.webp',
+    copy: 'Our EPC team designs and installs a rooftop system to match your energy use.',
+    action: 'Plan my installation',
+    href: '/solar-installation',
   },
   {
-    icon: Sparkles, title: 'Solar panel cleaning', action: 'Request a cleaning', href: '/panel-cleaning#request',
-    copy: 'Are your panels producing less power than before? A professional cleaning can help if dust is blocking sunlight.',
+    title: 'Solar panel cleaning',
+    image: '/solar-tour/panel-care-wide.webp',
+    copy: 'Panels producing less power than usual? We remove dust and grime that block sunlight.',
+    action: 'Request cleaning',
+    href: '/panel-cleaning#request',
   },
 ];
 
@@ -96,16 +105,20 @@ export function SolarJourney() {
       <div id="services" ref={start} />
       <section ref={track} className={styles.track} aria-labelledby="journey-title">
         <div className={styles.stage}>
-          <h2 id="journey-title"><em>Where</em> are you in your solar journey?</h2>
+          <h2 id="journey-title">Everything solar, in one place.</h2>
           <div className={styles.deck}>
-            {services.map(({icon: Icon, title, action, href, copy}) => (
+            {services.map(({ image, title, action, href, copy }) => (
               <Link key={href} href={href} className={styles.card}>
                 <span aria-hidden="true" className={styles.front} />
                 <span className={styles.back}>
-                  <Icon size={28} strokeWidth={1.4} aria-hidden="true" />
-                  <strong>{title}</strong>
-                  <span>{copy}</span>
-                  <b>{action} <ArrowUpRight size={17} aria-hidden="true" /></b>
+                  <span className={styles.photo}>
+                    <Image src={image} alt="" fill sizes="(max-width: 480px) 78vw, 410px" />
+                  </span>
+                  <span className={styles.content}>
+                    <strong>{title}</strong>
+                    <span>{copy}</span>
+                    <span className={`cinematic-enquire ${styles.action}`}>{action}</span>
+                  </span>
                 </span>
               </Link>
             ))}

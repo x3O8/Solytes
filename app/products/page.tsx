@@ -30,9 +30,9 @@ export default function ProductsPage() {
           <Lightbulb size={26} strokeWidth={1.5} aria-hidden="true" />
         </div>
         <div>
-          <h2 id="shop-support-title">A little guidance goes a long way.</h2>
+          <h2 id="shop-support-title">Which light fits your space?</h2>
           <p>
-            Tell us about your space. We’ll help you choose the right light.
+            Tell us where you need light and how long it should stay on each night.
           </p>
         </div>
         <Link href="/contact" className="button button-dark">

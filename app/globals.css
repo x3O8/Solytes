@@ -6507,7 +6507,12 @@ body::after {
 .kicker { font-size: 11px; font-weight: 700; letter-spacing: .09em; text-transform: uppercase; }
 .kicker::before { background: currentColor; }
 .cinematic-header-inner::before { background: var(--background); }
-.cinematic-header.is-scrolled .cinematic-header-inner::before { background: rgb(237 242 234 / 96%); }
+.cinematic-header.is-scrolled .cinematic-header-inner::before {
+  background: rgb(255 255 255 / 84%);
+  border: 1px solid rgb(255 255 255 / 75%);
+  backdrop-filter: blur(20px) saturate(140%);
+  box-shadow: 0 6px 26px rgb(16 47 41 / 10%);
+}
 .cinematic-links a, .cinematic-enquire { font-size: 12px; font-weight: 600; }
 .site-navigation-menu { border-color: var(--border); background: var(--background); }
 .home-kerala { border: 0; }
@@ -8322,10 +8327,6 @@ body::after {
   }
 }
 
-/* Keep the centred wordmark clear of the expanded service navigation. */
-@media (max-width: 1220px) {
-  .cinematic-links a:nth-last-child(-n + 2) { display: none; }
-}
 @media (max-width: 600px) {
   .cinematic-header-inner {
     grid-template-columns: minmax(0, 1fr) auto;

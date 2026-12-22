@@ -8,7 +8,6 @@ const links = [
   ['Solutions', '#services'],
   ['Projects', '/projects'],
   ['Calculator', '/calculator'],
-  ['About', '/about'],
   ['Resources', '#home-faq-title'],
 ];
 
@@ -75,8 +74,8 @@ export function SolarHero({ modelCount }: { modelCount: number }) {
         <Link className={styles.quote} href="/solar-installation#request">Get a solar quote</Link>
       </nav>
       <div className={styles.bottom}>
-        <p className={styles.headline}>Power your home with the sun<br />not rising utility bills</p>
-        <p className={styles.copy}>Premium solar systems designed to lower energy costs, increase property value, and provide decades of reliable clean power.</p>
+        <p className={styles.headline}>Put your roof to work.<br />Spend less on power.</p>
+        <p className={styles.copy}>From garden lights to rooftop power, our Kerala team helps you choose, install and care for your solar equipment.</p>
         <div className={styles.facts}>
           <Link href="/about"><strong>2018</strong>Founded in<br />Calicut</Link>
           <Link href="/products"><strong>{modelCount}</strong>Solar lighting<br />models</Link>

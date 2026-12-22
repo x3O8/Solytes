@@ -10,7 +10,7 @@ const lighting = [
   {
     name: 'Garden & pathways',
     image: '/solar-application-garden.png',
-    title: 'Give the garden its evening.',
+    title: 'Light your garden paths.',
     text: 'Guide a path, soften a planting edge or light a place to pause. Start with the atmosphere you want, then choose the light.',
     points: [
       'Keep solar panels clear of dense foliage.',
@@ -23,7 +23,7 @@ const lighting = [
   {
     name: 'Walls & entrances',
     image: '/product-wall-light.png',
-    title: 'A clearer welcome home.',
+    title: 'Light up your entrance.',
     text: 'Bring useful light to doorways, gates and boundary walls. Match the beam and control to the way people move through the space.',
     points: [
       'Review panel exposure at the mounting point.',
@@ -36,7 +36,7 @@ const lighting = [
   {
     name: 'Roads & campuses',
     image: '/solar-application-campus.png',
-    title: 'Think beyond a single pole.',
+    title: 'Plan lighting for the whole street.',
     text: 'A road or campus needs a joined-up lighting plan. Road width, pole spacing and operating hours shape the right selection.',
     points: [
       'Share road width and proposed mounting height.',

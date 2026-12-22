@@ -6,14 +6,11 @@ import {
   ArrowRight,
   Calculator,
   ChevronDown,
-  Clock3,
-  Mail,
   MessageCircle,
-  Phone,
 } from 'lucide-react';
 import { useState } from 'react';
 import { SolarHero } from '@/components/solar-hero';
-import { ContactForm } from '@/components/contact-form';
+import { ContactSection } from '@/components/contact-form';
 import { buildWhatsAppHref } from '@/lib/contact';
 import { formatPrice, products } from '@/lib/products';
 import { SolarJourney } from '@/components/solar-journey';
@@ -21,22 +18,22 @@ const frequentlyAskedQuestions = [
   {
     question: 'Is solar a good fit for my home or site?',
     answer:
-      'A useful first check looks at your electricity use, available roof or ground area, shade, access and how you want the system to perform. A site conversation helps turn those details into a practical recommendation.',
+      'Start with your electricity bill and a photo of your roof. We’ll check how much unshaded space you have and whether it can accommodate a system that meets your needs.',
   },
   {
     question: 'How do you estimate the right system size?',
     answer:
-      'We start with recent electricity bills and typical monthly units, then consider usable area and site conditions. The calculator gives an early range; a site assessment confirms what is realistic.',
+      'Our calculator estimates capacity from your monthly electricity use. We check the roof layout and shade during a site visit before recommending a system size.',
   },
   {
     question: 'Can Solytes handle planning and installation?',
     answer:
-      'Yes. Solytes brings rooftop planning, product selection and project execution together so the same practical team can carry the work from assessment through delivery.',
+      'Yes. Our team surveys the site, designs the layout, selects the equipment and installs the system. We also test it and show you how to monitor output.',
   },
   {
     question: 'Will installation disrupt daily use?',
     answer:
-      'The amount of disruption depends on the site and system. Access, working hours and any temporary interruptions are discussed before work begins so installation can be planned around the people using the space.',
+      'Some work may require a brief power interruption. We’ll agree on working hours, access and any planned outages with you before installation.',
   },
   {
     question: 'What maintenance does a solar system need?',
@@ -46,7 +43,7 @@ const frequentlyAskedQuestions = [
   {
     question: 'Can lighting and rooftop solar be planned together?',
     answer:
-      'They can. Looking at energy generation and outdoor lighting as one site plan helps align capacity, placement, daily use and the character of the property.',
+      'Yes. During the same visit, we can assess your roof and identify where lights would help most along paths, entrances and driveways.',
   },
 ];
 
@@ -74,14 +71,10 @@ export default function Home() {
             />
           </figure>
           <div className="home-kerala-copy">
-            <span className="home-kerala-label">Who are we?</span>
-            <h2 id="kerala-heading">Solar expertise, rooted across Kerala.</h2>
+            <span className="home-kerala-label">Based in Calicut since 2018</span>
+            <h2 id="kerala-heading">Your local solar team in Kerala.</h2>
             <p>
-              Established in Calicut in 2018, Solytes Energy Solution is an
-              engineering-led team serving major cities across Kerala. We plan
-              rooftop systems, solar lighting and EPC projects with close
-              attention to the details that matter on site: performance,
-              installation quality and long-term value.
+              From Kasaragod to Thiruvananthapuram, we help homeowners and businesses choose outdoor lighting, plan rooftop systems and keep their panels clean.
             </p>
           </div>
         </div>
@@ -92,10 +85,9 @@ export default function Home() {
           <span className="kicker">
             <Calculator size={14} /> Estimate your system size
           </span>
-          <h2>Start with a clearer picture of your solar requirement.</h2>
+          <h2>How much solar does your home need?</h2>
           <p>
-            Use your monthly electricity use to get an early capacity range,
-            then bring the result into a practical site conversation.
+            Find the units on your electricity bill. If you’re billed every two months, divide that number by two to get your monthly average.
           </p>
         </div>
         <div className="home-planning-visual">
@@ -110,7 +102,7 @@ export default function Home() {
             aria-labelledby="quick-calc-title"
           >
             <span className="home-quick-label">Quick solar estimate</span>
-            <h3 id="quick-calc-title">Start with your monthly usage.</h3>
+            <h3 id="quick-calc-title">How much power do you use?</h3>
             <label htmlFor="home-monthly-units">
               Electricity use <b>{monthlyUnits} units / month</b>
             </label>
@@ -124,7 +116,7 @@ export default function Home() {
               onChange={(event) => setMonthlyUnits(Number(event.target.value))}
             />
             <output htmlFor="home-monthly-units" aria-live="polite">
-              <span>Early system estimate</span>
+              <span>Estimated system size</span>
               <strong>{quickEstimate} kW</strong>
               <div className="quick-calc-savings">
                 <div>
@@ -178,8 +170,8 @@ export default function Home() {
                 />
               </div>
               <div>
-                <h3>Ready to make a start?</h3>
-                <p>Tell us what you want to power, light or improve.</p>
+                <h3>Is your roof ready for solar?</h3>
+                <p>We’ll check the available space, shade and access.</p>
                 <Link href="/contact" className="home-faq-card-link">
                   Book a free site visit <ArrowRight size={14} />
                 </Link>
@@ -189,9 +181,9 @@ export default function Home() {
 
           <div className="home-faq-content">
             <header>
-              <h2 id="home-faq-title">Start with clarity</h2>
+              <h2 id="home-faq-title">Questions about going solar?</h2>
               <p>
-                A few clear answers can make the next decision feel much easier.
+                Get answers about system size, installation and upkeep.
               </p>
             </header>
             <div className="home-faq-list">
@@ -211,39 +203,7 @@ export default function Home() {
         </div>
       </section>
 
-      <section id="contact" className="home-contact shell">
-        <div className="home-contact-copy">
-          <span className="kicker">Start a conversation</span>
-          <h2>Get in touch with our team</h2>
-          <p>
-            Tell us where you need lighting, what you want to power or which panels need cleaning.
-          </p>
-          <div className="contact-details">
-            <div>
-              <Mail />
-              <span>
-                <small>Email</small>
-                <a href="mailto:info@solytes.com">info@solytes.com</a>
-              </span>
-            </div>
-            <div>
-              <Phone />
-              <span>
-                <small>Call us</small>
-                <a href="tel:+917561028248">+91 7561028248</a>
-              </span>
-            </div>
-            <div>
-              <Clock3 />
-              <span>
-                <small>Response window</small>
-                <strong>Within one working day</strong>
-              </span>
-            </div>
-          </div>
-        </div>
-        <ContactForm landing />
-      </section>
+      <ContactSection landing />
     </main>
   );
 }

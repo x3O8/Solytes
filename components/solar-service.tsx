@@ -7,8 +7,8 @@ import styles from './solar-service.module.css';
 const services = {
   installation: {
     label: 'Residential solar · EPC',
-    title: 'Home solar installation',
-    intro: 'We design your rooftop system around your electricity use, roof space and shade. One team handles engineering, procurement and construction (EPC) through to handover.',
+    title: 'Rooftop solar for your home',
+    intro: 'How much solar does your home need? We’ll check your electricity bill and roof space, then design, install and test a system that fits.',
     image: '/solar-application-home.png',
     alt: 'A home in Kerala with solar panels on the roof',
     action: 'Request an assessment',
@@ -23,14 +23,14 @@ const services = {
   cleaning: {
     label: 'Rooftop care',
     title: 'Solar panel cleaning',
-    intro: 'Dust, leaves and bird droppings can block sunlight from reaching your panels. Request a cleaning visit and we’ll call to confirm availability and pricing for your location.',
+    intro: 'Seeing lower output on sunny days? Dust and debris can block sunlight. Pin your roof on the map or enter your town for a cleaning quote.',
     image: '/solar-tour/cleaning.webp',
     alt: 'A close view of dust and dry leaves on a rooftop solar panel',
     action: 'Request cleaning',
     steps: [
-      ['Tell us about the site', 'Start with your town or locality. If you know the panel count or system capacity, include it with your request.'],
-      ['Discuss access', 'Let us know how the roof is reached and whether there’s a water supply nearby. We’ll discuss any access requirements on the call.'],
-      ['Confirm a visit', 'We’ll agree on the scope, cost and appointment with you. Your preferred callback time is for the phone call only.'],
+      ['Share your location', 'Choose your site on the map or type your locality. If you know how many panels you have, add that to your request.'],
+      ['Talk through roof access', 'We’ll call to check how our team can reach the panels and whether there’s a water supply nearby.'],
+      ['Choose a visit time', 'We’ll confirm the price with you before booking a cleaning visit that suits your schedule.'],
     ],
     related: 'Explore home installation',
     href: '/solar-installation',

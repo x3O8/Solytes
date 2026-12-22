@@ -14,7 +14,7 @@ export const metadata: Metadata = {
 const stages = [
   {
     image: '/home-process-read-site.png',
-    title: 'Read the site',
+    title: 'Survey the site',
     text: 'We start with consumption, roof condition, shade and access. The aim is to understand what the site can support before deciding capacity.',
   },
   {
@@ -24,13 +24,13 @@ const stages = [
   },
   {
     image: '/home-process-deliver.png',
-    title: 'Bring it together',
-    text: 'Equipment, installation sequencing and site safety are coordinated against an agreed execution plan.',
+    title: 'Install the equipment',
+    text: 'We coordinate delivery and installation around your working hours and access to the site.',
   },
   {
     image: '/solytes-residence.png',
-    title: 'Power on, with clarity',
-    text: 'Testing, commissioning and handover bring the work to completion, with operating guidance and project documentation.',
+    title: 'Test and hand over',
+    text: 'We test your system, show you how to track its output and give you the project documents.',
   },
 ];
 export default function ProjectsPage() {
@@ -38,11 +38,9 @@ export default function ProjectsPage() {
     <main className="page-main">
       <InteriorReveal>
         <section className={`shell ${styles.intro}`}>
-          <h1>From roof to possibility.</h1>
+          <h1>Rooftop solar for homes and businesses.</h1>
           <p>
-            Solar EPC for homes, businesses and campuses. Bring your energy
-            needs and your site. We help connect the survey, engineering and
-            execution.
+            Our team designs, sources and installs solar systems for homes, workplaces and campuses across Kerala.
           </p>
         </section>
         <figure className={styles.heroMedia}>
@@ -59,10 +57,9 @@ export default function ProjectsPage() {
         <section className={styles.journey}>
           <div className={`shell ${styles.journeyGrid}`}>
             <div className={styles.journeyIntro}>
-              <h2>A clear path to power.</h2>
+              <h2>From site survey to switch-on.</h2>
               <p>
-                Follow the project from the first roof study to an informed
-                handover. Final scope is confirmed after the site assessment.
+                Here’s what happens at each stage of your solar project.
               </p>
               <Link href="/contact?service=epc" className="button button-dark">
                 Discuss your project <ArrowRight size={17} />
@@ -89,7 +86,7 @@ export default function ProjectsPage() {
           </div>
         </section>
         <section className={`shell ${styles.story}`} data-reveal>
-          <h2>A better brief makes a better beginning.</h2>
+          <h2>What do we need for a quote?</h2>
           <div>
             <p>
               Share a recent electricity bill, the site location and a few roof

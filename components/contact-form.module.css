@@ -1,0 +1,160 @@
+main.page { padding-top: 88px; }
+section.section {
+  display: grid;
+  grid-template-columns: minmax(0, .85fr) minmax(390px, 1.15fr);
+  align-items: center;
+  gap: clamp(24px, 5vw, 80px);
+  margin-bottom: 36px;
+  padding: clamp(20px, 3.5svh, 44px) clamp(24px, 4vw, 64px);
+  background:
+    radial-gradient(ellipse at 85% 18%, #ffe3bfaa, transparent 42%),
+    radial-gradient(ellipse at 54% 110%, #c4dfd5, transparent 54%),
+    linear-gradient(125deg, #f6f9f5, #e6efe4);
+  color: var(--foreground);
+  border-radius: 26px;
+  border: 1px solid var(--border);
+  scroll-margin-top: 88px;
+}
+:global(.home-page) .section { margin-top: 36px; }
+.copy :is(h1, h2) {
+  margin: 12px 0;
+  max-width: 12ch;
+  font-size: clamp(38px, 4.25vw, 68px);
+  line-height: 1.02;
+}
+.copy p {
+  margin: 0;
+  max-width: 39ch;
+  line-height: 1.55;
+  color: #46574e;
+}
+.channels {
+  margin-top: 24px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 22px;
+  font-size: 14px;
+  font-weight: 550;
+}
+.channels a, .actions a, .actions button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.channels a:hover, .actions a:hover { text-decoration: underline; }
+.form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(10px, 1.7svh, 17px);
+  padding: clamp(18px, 3.3svh, 32px);
+  min-width: 0;
+  border-radius: 20px;
+  background: #ffffffa8;
+  backdrop-filter: blur(18px) saturate(115%);
+  -webkit-backdrop-filter: blur(18px) saturate(115%);
+  border: 1px solid #ffffffeb;
+  box-shadow: 0 14px 40px #2336280d, inset 0 1px 0 white;
+}
+.form :is(h2, h3) {
+  font-size: clamp(23px, 2vw, 30px);
+  line-height: 1.1;
+  margin: 0;
+}
+.row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.form label {
+  display: grid;
+  gap: 5px;
+  font-size: 13px;
+  font-weight: 550;
+  line-height: 1.3;
+  min-width: 0;
+  color: var(--foreground);
+}
+.form label :is(input, select, textarea) {
+  min-width: 0;
+  width: 100%;
+  padding: 0 12px;
+  height: 44px;
+  border-radius: 12px;
+  border: 1px solid #cddbd5;
+  background: #fffc;
+  color: var(--foreground);
+  font-size: 14px;
+  font-weight: 400;
+  text-overflow: ellipsis;
+}
+.form label textarea {
+  padding-block: 10px;
+  height: 64px;
+  resize: vertical;
+  line-height: 1.4;
+}
+.form label :is(input, textarea)::placeholder { color: #68756b; }
+.form label :is(input, select, textarea):focus {
+  border-color: var(--ring);
+  outline: 2px solid #45604b30;
+}
+.form label [aria-invalid='true'] { border-color: #ab291d; }
+.extra summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 26px;
+  color: #425749;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+}
+.extra summary::-webkit-details-marker { display:none; }
+.extra[open] summary { margin-bottom: 8px; }
+.extra[open] summary svg { transform: rotate(180deg); }
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 6px 18px;
+  flex-wrap: wrap;
+  font-size: 13px;
+  font-weight: 600;
+}
+.actions button {
+  justify-content: center;
+  padding: 0 20px;
+  min-height: 44px;
+  border-radius: 999px;
+  background: var(--primary);
+  color: white;
+  cursor: pointer;
+}
+.actions button:hover { background: var(--primary-hover); }
+.actions button:disabled { opacity: .65; cursor: wait; }
+.actions a { color: #225937; min-height: 40px; }
+.form > p { margin: 0; font-size: 12px; line-height: 1.35; color: #56645b; }
+.form > output:empty { display: none; }
+@media (max-width: 860px) {
+  section.section {
+    gap: 18px;
+    grid-template-columns: minmax(0, 1fr);
+    padding: 16px;
+  }
+  .copy :is(h1, h2) { max-width: none; font-size: 32px; margin: 4px 0 8px; }
+  .copy p { max-width: none; font-size: 14px; }
+  .channels { font-size: 13px; margin-top: 12px; }
+  .form label :is(input, select, textarea) { font-size: 16px; }
+}
+@media (max-width: 560px) {
+  section.section { width: calc(100% - 24px); padding: 10px; }
+  .copy { padding: 8px 6px 0; }
+  .copy > span { display: none; }
+  .channels { gap: 6px 12px; }
+  .form { padding: 14px; gap: 10px; border-radius: 16px; scroll-margin-top: 86px; }
+  .row { gap: 8px; }
+  .actions { gap: 4px 12px; }
+  .actions button { padding-inline: 14px; }
+}
+@media (max-width: 359px) {
+  .row { grid-template-columns: minmax(0, 1fr); }
+}
