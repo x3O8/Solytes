@@ -19,7 +19,7 @@ import {
   Sun,
 } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { SolarTour } from '@/components/solar-tour';
+import { SolarHero } from '@/components/solar-hero';
 import { ContactForm } from '@/components/contact-form';
 import { buildWhatsAppHref } from '@/lib/contact';
 import { formatPrice, products } from '@/lib/products';
@@ -201,7 +201,7 @@ export default function Home() {
 
   return (
     <main className="home-page home-wireframe">
-      <SolarTour />
+      <SolarHero modelCount={products.length} />
       <section id="featured" tabIndex={-1} className="home-offer-section" aria-label="Featured solar products">
         <article
           className="home-offer-banner"

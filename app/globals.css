@@ -8338,72 +8338,8 @@ body::after {
 .form-need-grid > button:last-child:nth-child(odd) { grid-column: 1 / -1; }
 body:has(.home-wireframe) { overflow-x: clip; }
 
-/* The homepage tour extends behind the fixed site navigation. */
-.home-page.home-wireframe:has([data-solar-tour]) { padding-top: 0; }
-body:has([data-solar-tour][data-in-view]) .cinematic-header {
-  color: white;
-  background: linear-gradient(#03100f52, transparent);
-}
-body:has([data-solar-tour][data-in-view]) .cinematic-header-inner {
-  width: min(1760px, 90%);
-  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
-  min-height: clamp(74px, 10svh, 100px);
-  padding: 0;
-  transform: none;
-  transition: none;
-  border-bottom: 1px solid rgb(255 255 255 / 19%);
-}
-body:has([data-solar-tour][data-in-view]) .cinematic-header-inner::before {
+.home-page.home-wireframe:has([data-solar-hero]) { padding-top: 0; }
+.home-wireframe #featured { scroll-margin-top: 78px; }
+body:has([data-solar-hero][data-in-view]) :is(.cinematic-header, .wa-fab, .mobile-action-bar) {
   display: none;
 }
-body:has([data-solar-tour][data-in-view]) .cinematic-brand {
-  grid-column: 1;
-  width: clamp(128px, 11.4vw, 182px);
-  transform: none;
-}
-body:has([data-solar-tour][data-in-view]) .cinematic-brand img {
-  filter: brightness(0) invert(1);
-}
-body:has([data-solar-tour][data-in-view]) .cinematic-links {
-  grid-column: 2;
-}
-body:has([data-solar-tour][data-in-view]) :is(.cinematic-links a, .cinematic-search-btn, .cinematic-basket, .cinematic-menu-button) {
-  color: #fff;
-  background: transparent;
-  box-shadow: none;
-}
-body:has([data-solar-tour][data-in-view]) .cinematic-enquire {
-  background: transparent;
-  border: 1px solid #fff9;
-  white-space: nowrap;
-  text-decoration: none;
-}
-body:has([data-solar-tour][data-in-view]) .cinematic-enquire:hover {
-  background: white;
-  color: #13201b;
-}
-body:has([data-solar-tour][data-in-view]) .wa-fab {
-  width: 46px;
-  min-height: 46px;
-  padding: 0;
-  justify-content: center;
-  color: #fff;
-  background: #0d2727ad;
-  border: 1px solid #fff5;
-  box-shadow: none;
-}
-body:has([data-solar-tour][data-in-view]) .wa-fab span { display: none; }
-body:has([data-solar-tour][data-in-view]) .cinematic-actions:has(.is-open) .cinematic-enquire { display: none; }
-@media (max-width: 1300px) {
-  body:has([data-solar-tour][data-in-view]) .cinematic-enquire { display: none; }
-}
-@media (max-width: 900px) {
-  body:has([data-solar-tour][data-in-view]) .cinematic-header-inner {
-    grid-template-columns: 1fr auto;
-    min-height: 66px;
-  }
-  body:has([data-solar-tour][data-in-view]) .cinematic-actions { grid-column: 2; }
-}
-
-.home-wireframe #featured { scroll-margin-top: 78px; }
-body:has([data-solar-tour][data-in-view]) .cinematic-inline-search form { color: #17231f; }
