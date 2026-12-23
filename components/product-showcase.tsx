@@ -84,32 +84,10 @@ function getCardSpecs(specs: { label: string; value: string }[]) {
   return picked;
 }
 
-export function ProductShowcase() {
+export function ProductBanner() {
   const [activeOffer, setActiveOffer] = useState(0);
-  const [exploreFilter, setExploreFilter] = useState<
-    'All' | 'Street lighting' | 'Flood lighting' | 'Garden & architectural'
-  >('All');
   const bannerTouchStartX = useRef<number | null>(null);
   const bannerRef = useRef<HTMLElement>(null);
-
-  const visibleProducts = useMemo(() => {
-    if (exploreFilter === 'All') return products;
-    if (exploreFilter === 'Flood lighting') {
-      return products.filter((item) =>
-        item.category.toLowerCase().includes('flood'),
-      );
-    }
-    if (exploreFilter === 'Street lighting') {
-      return products.filter((item) =>
-        item.category.toLowerCase().includes('street'),
-      );
-    }
-    return products.filter(
-      (item) =>
-        !item.category.toLowerCase().includes('street') &&
-        !item.category.toLowerCase().includes('flood'),
-    );
-  }, [exploreFilter]);
 
   useEffect(() => {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
@@ -156,8 +134,7 @@ export function ProductShowcase() {
     setActiveOffer((current) => (current + 1) % featuredBannerProducts.length);
 
   return (
-    <div className="home-wireframe">
-      <section id="featured" tabIndex={-1} className="home-offer-section" aria-label="Featured solar products">
+      <section tabIndex={-1} className="home-offer-section" aria-label="Featured solar products">
         <article
           className="home-offer-banner"
           ref={bannerRef}
@@ -235,7 +212,35 @@ export function ProductShowcase() {
           </div>
         </article>
       </section>
+  );
+}
 
+export function ProductShowcase() {
+  const [exploreFilter, setExploreFilter] = useState<
+    'All' | 'Street lighting' | 'Flood lighting' | 'Garden & architectural'
+  >('All');
+  const visibleProducts = useMemo(() => {
+    if (exploreFilter === 'All') return products;
+    if (exploreFilter === 'Flood lighting') {
+      return products.filter((item) =>
+        item.category.toLowerCase().includes('flood'),
+      );
+    }
+    if (exploreFilter === 'Street lighting') {
+      return products.filter((item) =>
+        item.category.toLowerCase().includes('street'),
+      );
+    }
+    return products.filter(
+      (item) =>
+        !item.category.toLowerCase().includes('street') &&
+        !item.category.toLowerCase().includes('flood'),
+    );
+  }, [exploreFilter]);
+
+  return (
+    <div className="home-wireframe">
+      <div id="featured"><ProductBanner /></div>
       <section className="home-trust-strip" aria-label="Why choose Solytes">
         <div className="home-trust-inner">
           <div>

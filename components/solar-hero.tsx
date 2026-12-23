@@ -1,6 +1,6 @@
 'use client';
 
-import { ArrowDown, ArrowUpRight } from 'lucide-react';
+import { ArrowUpRight } from 'lucide-react';
 import Link from '@/components/site-link';
 import { useEffect, useRef, useState } from 'react';
 import styles from './solar-hero.module.css';
@@ -36,17 +36,33 @@ export function SolarHero({ modelCount }: { modelCount: number }) {
     if (!element) return;
     // Let native scrolling finish before settling a partial hero in either direction.
     const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+    // Keep the offers and roof still underneath the moving hero. The anchor
+    // wrappers remain in normal flow so hash links keep their real positions.
+    const page = element.parentElement;
+    let height = element.offsetHeight;
+    function draw() {
+      const shift = reduced.matches ? 0 : Math.min(0, window.scrollY - height);
+      page?.style.setProperty('--drawer-offset', `${shift}px`);
+    }
+    const size = new ResizeObserver(() => {
+      height = element.offsetHeight;
+      draw();
+    });
+    size.observe(element);
+    reduced.addEventListener('change', draw);
+    draw();
     let previous = window.scrollY;
     let settle = 0;
     function onScroll() {
       clearTimeout(settle);
       const y = window.scrollY;
+      if (previous <= height || y <= height) draw();
       const up = y < previous;
       previous = y;
-      if (reduced.matches || !element || y <= 0 || y >= element.offsetHeight) return;
+      if (reduced.matches || y <= 0 || y >= height) return;
       settle = window.setTimeout(() => {
-        if (reduced.matches || element.offsetHeight > window.innerHeight + 2) return;
-        window.scrollTo({ top: up ? 0 : element.offsetHeight, behavior: 'smooth' });
+        if (reduced.matches || height > window.innerHeight + 2) return;
+        window.scrollTo({ top: up ? 0 : height, behavior: 'smooth' });
       }, 110);
     }
     window.addEventListener('scroll', onScroll, { passive: true });
@@ -57,6 +73,9 @@ export function SolarHero({ modelCount }: { modelCount: number }) {
     observer.observe(element);
     return () => {
       observer.disconnect();
+      size.disconnect();
+      reduced.removeEventListener('change', draw);
+      page?.style.removeProperty('--drawer-offset');
       window.removeEventListener('scroll', onScroll);
       clearTimeout(settle);
     };
@@ -96,11 +115,10 @@ export function SolarHero({ modelCount }: { modelCount: number }) {
         <Link className={styles.shop} href="/products">Shop now <ArrowUpRight size={17} aria-hidden="true" /></Link>
       </nav>
       <div className={styles.bottom}>
-        <p className={styles.headline}>Solar lights for life<br />after sunset.</p>
+        <p className={styles.headline}>Your one stop for<br />everything solar.</p>
         <a href="#featured" className={styles.down} aria-label="Scroll down to featured products">
-          <ArrowDown size={24} aria-hidden="true" />
+          <span aria-hidden="true" />
         </a>
-        <p className={styles.copy}>Shop solar lights for gardens, walls and streets, or plan a rooftop system with our team in Kerala.</p>
         <div className={styles.facts}>
           <Link href="/about"><strong>2018</strong>Founded in<br />Calicut</Link>
           <Link href="/products"><strong>{modelCount}</strong>Solar lighting<br />models</Link>

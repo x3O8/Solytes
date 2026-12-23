@@ -66,7 +66,8 @@ export default function Home() {
               src="/solytes-kerala-dotted-cities-accurate-v2.png"
               alt="Dotted map of Kerala with markers for Kasaragod, Kannur, Calicut, Thrissur, Kochi, Kottayam and Thiruvananthapuram"
               fill
-              sizes="(max-width: 780px) calc(100vw - 32px), 54vw"
+              sizes="(max-width: 780px) 160vw, 74vw"
+              style={{ width: '166%', left: '-36%' }}
               className="kerala-map-image"
             />
           </figure>

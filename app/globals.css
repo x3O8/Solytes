@@ -4307,10 +4307,7 @@ h3 {
 .kerala-map::before {
   display: none;
 }
-.kerala-map-image {
-  object-fit: contain;
-  transform: scale(0.9);
-}
+.kerala-map-image { object-fit: contain; }
 
 /* One product, one clear story: the carousel replaces the former split cards. */
 .home-products {
@@ -6521,7 +6518,7 @@ body::after {
   gap: clamp(32px, 6vw, 88px);
   padding-block: clamp(36px, 4.2vw, 56px);
 }
-.kerala-map { min-height: 430px; background: transparent; }
+.kerala-map { min-height: clamp(560px, 49vw, 790px); background: transparent; }
 .kerala-map-image { mix-blend-mode: multiply; }
 .home-kerala-copy h2 { font-size: clamp(38px, 4.3vw, 60px); line-height: 1.05; }
 .home-kerala-copy > p { margin-top: 22px; font-size: 15px; line-height: 1.8; }
@@ -6628,7 +6625,7 @@ body::after {
 
 @media (max-width: 900px) {
   .home-kerala-inner { gap: 28px; }
-  .kerala-map { min-height: 370px; }
+  .kerala-map { min-height: 480px; }
   .service-studio-grid { grid-template-columns: 1fr 1fr; grid-template-rows: auto; }
   .service-feature { grid-column: 1 / -1; grid-row: auto; min-height: 440px; }
   .service-feature > img { object-position: center 48%; }
@@ -6639,8 +6636,20 @@ body::after {
 }
 @media (max-width: 780px) {
   .section { padding-block: 48px; }
-  .home-kerala-inner { grid-template-columns: 1fr; padding-block: 28px 34px; gap: 22px; }
-  .kerala-map { min-height: 300px; }
+  .home-kerala-inner {
+    position: relative;
+    grid-template-columns: 1fr;
+    min-height: clamp(470px, 122vw, 620px);
+    padding-block: 60px;
+  }
+  .kerala-map {
+    position: absolute;
+    inset: 0;
+    min-height: 0;
+    opacity: .30;
+    pointer-events: none;
+  }
+  .home-kerala-copy { position: relative; }
   .home-kerala-copy h2 { max-width: 15ch; }
   .home-product-carousel { border-radius: 24px; }
   .home-product-media { min-height: 330px; }
