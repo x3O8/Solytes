@@ -1,4 +1,4 @@
-.journey { color: #17291f; background: white; }
+.journey { color: #17291f; background: var(--background); }
 .action {
   display: inline-flex;
   align-items: center;
@@ -19,8 +19,8 @@
   min-height: 100dvh;
   scroll-margin-top: 0;
 }
-.roof { background: #eff5f6; }
-.care { background: #faf7f1; }
+/* Both service sections share the site's neutral canvas and paper grain. */
+.roof, .care { background: var(--background); }
 .photo { position: relative; align-self: stretch; overflow: hidden; }
 .photo img { object-fit: cover; }
 .copy { padding: 92px 5vw 48px; max-width: 920px; justify-self: center; }

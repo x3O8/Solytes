@@ -82,7 +82,6 @@ function hasMotionSensor(product: Product) {
 export function ProductCatalog({ products, home = false }: { products: Product[]; home?: boolean }) {
   const Heading = home ? 'h2' : 'h1';
   const CardHeading = home ? 'h3' : 'h2';
-  const [expanded, setExpanded] = useState(!home);
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const searchString = searchParams.toString();
@@ -95,6 +94,7 @@ export function ProductCatalog({ products, home = false }: { products: Product[]
 
 
   useEffect(() => {
+    if (home) return;
     const sync = () => {
       paramsRef.current = window.location.search.slice(1);
       setLocalParams(paramsRef.current);
@@ -102,9 +102,10 @@ export function ProductCatalog({ products, home = false }: { products: Product[]
     sync();
     window.addEventListener('popstate', sync);
     return () => window.removeEventListener('popstate', sync);
-  }, [searchString]);
+  }, [home, searchString]);
 
-  const filters = new URLSearchParams(localParams);
+  // The homepage is a curated preview, never a filterable catalogue.
+  const filters = new URLSearchParams(home ? '' : localParams);
   const query = filters.get('q') ?? '';
   const collectionParam = filters.get('collection');
   const installationParam = filters.get('installation');
@@ -172,8 +173,7 @@ export function ProductCatalog({ products, home = false }: { products: Product[]
     return [...first, ...rest];
   }, [collection, installation, motionOnly, products, query, sort]);
 
-  const preview = !expanded && !hasFilters && sort === 'featured';
-  const displayed = preview ? visibleProducts.slice(0, 4) : visibleProducts;
+  const displayed = home ? visibleProducts.slice(0, 4) : visibleProducts;
   const quoteItems = products
     .filter((product) => basket[product.slug])
     .map((product) => ({ product, quantity: basket[product.slug] }));
@@ -235,209 +235,221 @@ export function ProductCatalog({ products, home = false }: { products: Product[]
   return (
     <section
       id="explore-products"
-      className={`shell ${styles.catalog} ${preview ? styles.preview : ''}`}
+      className={`shell ${styles.catalog} ${home ? styles.preview : ''}`}
       aria-labelledby="catalog-title"
     >
       <header className={styles.storeHeader}>
         <div className={styles.title}>
           <Heading id="catalog-title">Explore products</Heading>
         </div>
-        <search className={styles.search}>
-          <form onSubmit={(event) => event.preventDefault()}>
-            <Search size={19} aria-hidden="true" />
-            <label className="sr-only" htmlFor="product-search">
-              Search products and applications
-            </label>
-            <input
-              id="product-search"
-              ref={searchRef}
-              type="search"
-              value={query}
-              placeholder="Search solar lights, gardens, streets…"
-              onChange={(event) =>
-                updateParams({ q: event.target.value || null })
-              }
-            />
-            {query && (
-              <button
-                type="button"
-                aria-label="Clear product search"
-                onClick={() => {
-                  updateParams({ q: null });
-                  searchRef.current?.focus();
-                }}
-              >
-                <X size={17} />
-              </button>
-            )}
-          </form>
-        </search>
-        <button
-          type="button"
-          className={styles.basketButton}
-          onClick={() => setBasketOpen(true)}
-          aria-label={`Open quote basket, ${basketCount} items`}
-        >
-          <ShoppingBag size={19} aria-hidden="true" />
-          <span>View cart</span>
-          <b>{basketCount}</b>
-        </button>
-      </header>
-
-      <nav className={styles.categories} aria-label="Shop by category">
-        {collections.map((item, index) => {
-          const Icon = categoryIcons[index];
-          const count =
-            item === 'All products'
-              ? products.length
-              : products.filter((product) => getCollection(product) === item)
-                  .length;
-          return (
+        {!home && (
+          <>
+            <search className={styles.search}>
+              <form onSubmit={(event) => event.preventDefault()}>
+                <Search size={19} aria-hidden="true" />
+                <label className="sr-only" htmlFor="product-search">
+                  Search products and applications
+                </label>
+                <input
+                  id="product-search"
+                  ref={searchRef}
+                  type="search"
+                  value={query}
+                  placeholder="Search solar lights, gardens, streets…"
+                  onChange={(event) =>
+                    updateParams({ q: event.target.value || null })
+                  }
+                />
+                {query && (
+                  <button
+                    type="button"
+                    aria-label="Clear product search"
+                    onClick={() => {
+                      updateParams({ q: null });
+                      searchRef.current?.focus();
+                    }}
+                  >
+                    <X size={17} />
+                  </button>
+                )}
+              </form>
+            </search>
             <button
               type="button"
-              key={item}
-              className={
-                item === collection ? styles.categoryActive : undefined
-              }
-              aria-pressed={item === collection}
-              onClick={() =>
-                updateParams({
-                  collection: item === 'All products' ? null : item,
-                })
-              }
+              className={styles.basketButton}
+              onClick={() => setBasketOpen(true)}
+              aria-label={`Open quote basket, ${basketCount} items`}
             >
-              <Icon size={21} strokeWidth={1.5} aria-hidden="true" />
-              <span>{item}</span>
-              <small>{count}</small>
+              <ShoppingBag size={19} aria-hidden="true" />
+              <span>View cart</span>
+              <b>{basketCount}</b>
             </button>
-          );
-        })}
-      </nav>
+          </>
+        )}
+      </header>
 
-      <div className={styles.mobileControls}>
-        <button
-          type="button"
-          onClick={() => setFiltersOpen((current) => !current)}
-          aria-expanded={filtersOpen}
-          aria-controls="catalog-filters"
-        >
-          <SlidersHorizontal size={16} aria-hidden="true" />{' '}
-          {filtersOpen ? 'Hide filters' : 'Filter products'}
-        </button>
-      </div>
-
-      <div id="collection" className={styles.workspace}>
-        <aside
-          id="catalog-filters"
-          className={`${styles.sidebar} ${filtersOpen ? styles.filtersOpen : ''}`}
-          aria-label="Product filters"
-        >
-          <div className={styles.filterHeading}>
-            <strong>Filters</strong>
-            {hasFilters && (
-              <button type="button" onClick={clearAll}>
-                Clear all
-              </button>
-            )}
-          </div>
-          <fieldset>
-            <legend>Category</legend>
-            {collections.map((item) => (
-              <label className={styles.radioLabel} key={item}>
-                <input
-                  type="radio"
-                  name="product-category"
-                  checked={collection === item}
-                  onChange={() =>
+      {!home && (
+        <>
+          <nav className={styles.categories} aria-label="Shop by category">
+            {collections.map((item, index) => {
+              const Icon = categoryIcons[index];
+              const count =
+                item === 'All products'
+                  ? products.length
+                  : products.filter((product) => getCollection(product) === item)
+                      .length;
+              return (
+                <button
+                  type="button"
+                  key={item}
+                  className={
+                    item === collection ? styles.categoryActive : undefined
+                  }
+                  aria-pressed={item === collection}
+                  onClick={() =>
                     updateParams({
                       collection: item === 'All products' ? null : item,
                     })
                   }
-                />
-                <span>{item}</span>
-                <small>
-                  {item === 'All products'
-                    ? products.length
-                    : products.filter(
-                        (product) => getCollection(product) === item,
-                      ).length}
-                </small>
-              </label>
-            ))}
-          </fieldset>
-          <fieldset>
-            <legend>Installation</legend>
-            {installations.map((item) => (
-              <label className={styles.radioLabel} key={item}>
+                >
+                  <Icon size={21} strokeWidth={1.5} aria-hidden="true" />
+                  <span>{item}</span>
+                  <small>{count}</small>
+                </button>
+              );
+            })}
+          </nav>
+
+          <div className={styles.mobileControls}>
+            <button
+              type="button"
+              onClick={() => setFiltersOpen((current) => !current)}
+              aria-expanded={filtersOpen}
+              aria-controls="catalog-filters"
+            >
+              <SlidersHorizontal size={16} aria-hidden="true" />{' '}
+              {filtersOpen ? 'Hide filters' : 'Filter products'}
+            </button>
+          </div>
+        </>
+      )}
+
+      <div id="collection" className={styles.workspace}>
+        {!home && (
+          <aside
+            id="catalog-filters"
+            className={`${styles.sidebar} ${filtersOpen ? styles.filtersOpen : ''}`}
+            aria-label="Product filters"
+          >
+            <div className={styles.filterHeading}>
+              <strong>Filters</strong>
+              {hasFilters && (
+                <button type="button" onClick={clearAll}>
+                  Clear all
+                </button>
+              )}
+            </div>
+            <fieldset>
+              <legend>Category</legend>
+              {collections.map((item) => (
+                <label className={styles.radioLabel} key={item}>
+                  <input
+                    type="radio"
+                    name="product-category"
+                    checked={collection === item}
+                    onChange={() =>
+                      updateParams({
+                        collection: item === 'All products' ? null : item,
+                      })
+                    }
+                  />
+                  <span>{item}</span>
+                  <small>
+                    {item === 'All products'
+                      ? products.length
+                      : products.filter(
+                          (product) => getCollection(product) === item,
+                        ).length}
+                  </small>
+                </label>
+              ))}
+            </fieldset>
+            <fieldset>
+              <legend>Installation</legend>
+              {installations.map((item) => (
+                <label className={styles.radioLabel} key={item}>
+                  <input
+                    type="radio"
+                    name="product-installation"
+                    checked={installation === item}
+                    onChange={() =>
+                      updateParams({
+                        installation: item === 'All installations' ? null : item,
+                      })
+                    }
+                  />
+                  <span>{item}</span>
+                </label>
+              ))}
+            </fieldset>
+            <fieldset>
+              <legend>Features</legend>
+              <label className={styles.radioLabel}>
                 <input
-                  type="radio"
-                  name="product-installation"
-                  checked={installation === item}
-                  onChange={() =>
-                    updateParams({
-                      installation: item === 'All installations' ? null : item,
-                    })
+                  type="checkbox"
+                  checked={motionOnly}
+                  onChange={(event) =>
+                    updateParams({ motion: event.target.checked ? '1' : null })
                   }
                 />
-                <span>{item}</span>
+                <span>Motion sensing</span>
               </label>
-            ))}
-          </fieldset>
-          <fieldset>
-            <legend>Features</legend>
-            <label className={styles.radioLabel}>
-              <input
-                type="checkbox"
-                checked={motionOnly}
-                onChange={(event) =>
-                  updateParams({ motion: event.target.checked ? '1' : null })
-                }
-              />
-              <span>Motion sensing</span>
-            </label>
-          </fieldset>
-          <div className={styles.helpCard}>
-            <Lightbulb size={22} strokeWidth={1.5} aria-hidden="true" />
-            <h2>Choosing for a project?</h2>
-            <p>We can help with product selection, placement and quantities.</p>
-            <Link href="/contact">
-              Talk to our team <ArrowRight size={14} aria-hidden="true" />
-            </Link>
-          </div>
-        </aside>
+            </fieldset>
+            <div className={styles.helpCard}>
+              <Lightbulb size={22} strokeWidth={1.5} aria-hidden="true" />
+              <h2>Choosing for a project?</h2>
+              <p>We can help with product selection, placement and quantities.</p>
+              <Link href="/contact">
+                Talk to our team <ArrowRight size={14} aria-hidden="true" />
+              </Link>
+            </div>
+          </aside>
+        )}
 
         <div className={styles.results}>
-          <div className={styles.resultsToolbar}>
-            <output>
-              <strong>{preview ? `Showing ${displayed.length} of ${visibleProducts.length}` : visibleProducts.length}</strong>{' '}
-              {visibleProducts.length === 1 ? 'product' : 'products'}
-              {collection !== 'All products'
-                ? ` in ${collection.toLowerCase()}`
-                : ' in the collection'}
-            </output>
-            <div className={styles.sort}>
-              <label htmlFor="product-sort">Sort by</label>
-              <select
-                id="product-sort"
-                value={sort}
-                onChange={(event) =>
-                  updateParams({
-                    sort:
-                      event.target.value === 'featured'
-                        ? null
-                        : event.target.value,
-                  })
-                }
-              >
-                <option value="featured">Featured</option>
-                <option value="price-asc">Price: Low to high</option>
-                <option value="price-desc">Price: High to low</option>
-                <option value="name-asc">Name: A–Z</option>
-                <option value="name-desc">Name: Z–A</option>
-              </select>
+          {!home && (
+            <div className={styles.resultsToolbar}>
+              <output>
+                <strong>{visibleProducts.length}</strong>{' '}
+                {visibleProducts.length === 1 ? 'product' : 'products'}
+                {collection !== 'All products'
+                  ? ` in ${collection.toLowerCase()}`
+                  : ' in the collection'}
+              </output>
+              <div className={styles.sort}>
+                <label htmlFor="product-sort">Sort by</label>
+                <select
+                  id="product-sort"
+                  value={sort}
+                  onChange={(event) =>
+                    updateParams({
+                      sort:
+                        event.target.value === 'featured'
+                          ? null
+                          : event.target.value,
+                    })
+                  }
+                >
+                  <option value="featured">Featured</option>
+                  <option value="price-asc">Price: Low to high</option>
+                  <option value="price-desc">Price: High to low</option>
+                  <option value="name-asc">Name: A–Z</option>
+                  <option value="name-desc">Name: Z–A</option>
+                </select>
+              </div>
             </div>
-          </div>
-          {hasFilters && (
+          )}
+          {!home && hasFilters && (
             <div className={styles.activeFilters} aria-label="Active filters">
               {query && (
                 <button type="button" onClick={() => updateParams({ q: null })}>
@@ -537,23 +549,25 @@ export function ProductCatalog({ products, home = false }: { products: Product[]
             <div className={styles.empty}>
               <Search size={32} strokeWidth={1.5} aria-hidden="true" />
               <h2>No products found</h2>
-              <p>
-                Try a different search or remove a filter to see more lights.
-              </p>
-              <button type="button" onClick={clearAll}>
-                Clear all filters
-              </button>
+              {!home && (
+                <>
+                  <p>Try a different search or remove a filter to see more lights.</p>
+                  <button type="button" onClick={clearAll}>Clear all filters</button>
+                </>
+              )}
             </div>
           )}
-          {preview && (
-            <button type="button" className={styles.expand} onClick={() => setExpanded(true)}>
-              Browse all {products.length} products <ArrowRight size={17} />
-            </button>
+          {home && (
+            <Link href="/products" className={styles.expand}>
+              Browse all {products.length} products <ArrowRight size={17} aria-hidden="true" />
+            </Link>
           )}
-          <p className={styles.catalogFootnote}>
-            Pricing and the final configuration are confirmed by our team for
-            your requirements.
-          </p>
+          {!home && (
+            <p className={styles.catalogFootnote}>
+              Pricing and the final configuration are confirmed by our team for
+              your requirements.
+            </p>
+          )}
         </div>
       </div>
       <QuoteBasket

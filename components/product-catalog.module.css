@@ -711,7 +711,6 @@
     overflow-y: auto;
     scrollbar-width: thin;
   }
-  .preview .sidebar fieldset:not(:first-of-type), .preview .helpCard { display: none; }
 }
 @media (max-width: 760px) {
   .categories { margin-bottom: 12px; scrollbar-width: thin; }
@@ -756,3 +755,29 @@
   cursor: pointer;
 }
 .expand:hover { background: var(--primary-hover); }
+
+.preview .storeHeader {
+  display: block;
+}
+.preview .workspace {
+  grid-template-columns: minmax(0, 1fr);
+}
+.preview .expand {
+  width: fit-content;
+}
+.preview .grid {
+  grid-template-columns: repeat(4, minmax(190px, 1fr));
+  overflow-x: auto;
+  scroll-snap-type: x proximity;
+  scrollbar-width: thin;
+  padding: 4px 4px 10px;
+  margin: -4px;
+}
+.preview .card {
+  scroll-snap-align: start;
+}
+@media (max-width: 760px) {
+  .preview .grid {
+    grid-template-columns: repeat(4, minmax(156px, 44%));
+  }
+}
