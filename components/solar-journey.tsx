@@ -1,48 +1,71 @@
 'use client';
 
-import { ArrowRight } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, Calculator, SunMedium, Droplets } from 'lucide-react';
 import { useState } from 'react';
 import Image from '@/components/optimized-image';
 import Link from '@/components/site-link';
 import { ProductShowcase } from '@/components/product-showcase';
 import styles from './solar-journey.module.css';
 
-function Estimate() {
-  const [units, setUnits] = useState(450);
-  // Match the full calculator's defaults, including 10% growth and half-kW sizing.
-  const size = Math.ceil((units / 30 / 3.51) * 1.1 * 2) / 2;
-  return (
-    <div className={styles.tool}>
-      <h3>How much solar does your home need?</h3>
-      <label htmlFor="home-monthly-units">Monthly usage <b>{units} units</b></label>
-      <input id="home-monthly-units" type="range" min="100" max="2000" step="50"
-        value={units} onChange={event => setUnits(Number(event.target.value))} />
-      <output htmlFor="home-monthly-units">Estimated system size <strong>{size} kW</strong></output>
-      <small>For a two-month bill, divide the units by two. Roof angle and shade can change this estimate.</small>
-      <Link href={`/calculator?units=${units}`}>Calculate savings <ArrowRight size={16} /></Link>
-    </div>
-  );
-}
+// An illustrative clear day sampled every 15 minutes, from 06:00 to 18:00.
+const samples = Array.from({ length: 49 }, (_, i) => {
+  const clean = 4 * Math.sin(Math.PI * i / 48) ** 1.65;
+  return { clean, dusty: clean * 0.85 };
+});
+const x = (index: number) => 28 + index * 8;
+const y = (kw: number) => 134 - kw * 30;
+const line = (series: 'clean' | 'dusty') =>
+  samples.map((sample, i) => `${x(i)},${y(sample[series]).toFixed(2)}`).join(' ');
+const cleanLine = line('clean');
+const dustyLine = line('dusty');
 
 function ProductionChart() {
-  const [loss, setLoss] = useState(15);
+  const [index, setIndex] = useState(24);
+  const sample = samples[index];
+  const time = `${String(6 + Math.floor(index / 4)).padStart(2, '0')}:${String(index % 4 * 15).padStart(2, '0')}`;
+
   return (
-    <figure className={styles.tool}>
-      <h3>Monthly production</h3>
-      <label htmlFor="dust-loss">Assumed loss from dust <b>{loss}%</b></label>
-      <input id="dust-loss" type="range" min="0" max="30" value={loss}
-        onChange={event => setLoss(Number(event.target.value))} />
-      {['Clean', 'Dusty'].map((label, i) => (
-        <div className={styles.bar} key={label}>
-          {label}
-          <div><span style={{ width: `${100 - i * loss}%` }} /></div>
-          <b>{400 - i * loss * 4} kWh</b>
-        </div>
-      ))}
-      <figcaption>
-        <output htmlFor="dust-loss">{4 * loss} kWh lost in this example</output>
-        <small>Based on 400 kWh in a clean month with the same sunlight. Actual losses vary with dust and rainfall.</small>
-      </figcaption>
+    <figure className={styles.chart}>
+      <div className={styles.legend}>
+        <b>{time}</b>
+        <span>Clean <strong>{sample.clean.toFixed(2)} kW</strong></span>
+        <span>Dusty <strong>{sample.dusty.toFixed(2)} kW</strong></span>
+      </div>
+      <div className={styles.plot}>
+        <svg viewBox="0 0 438 164" aria-labelledby="production-graph-title">
+          <title id="production-graph-title">Example solar output from 6 am to 6 pm. At noon clean panels produce 4 kW and dusty panels produce 3.4 kW.</title>
+          <defs>
+            <linearGradient id="output-fill" x1="0" y1="0" x2="0" y2="1">
+              <stop stopColor="#138367" stopOpacity=".14" />
+              <stop offset="1" stopColor="#138367" stopOpacity="0" />
+            </linearGradient>
+          </defs>
+          {[0, 1, 2, 3, 4].map(kw => (
+            <g key={kw}>
+              <line x1="28" x2="412" y1={y(kw)} y2={y(kw)} stroke="#dde4df" strokeDasharray={kw ? '3 4' : undefined} />
+              <text x="10" y={y(kw) + 4}>{kw}</text>
+            </g>
+          ))}
+          {['6 am', '9 am', 'Noon', '3 pm', '6 pm'].map((label, i) =>
+            <text key={label} x={x(i * 12)} y="156" textAnchor="middle">{label}</text>
+          )}
+          <polygon points={cleanLine} fill="url(#output-fill)" />
+          <polyline points={cleanLine} stroke="#08765d" />
+          <polyline points={dustyLine} stroke="#e56827" strokeDasharray="6 5" />
+          <line x1={x(index)} x2={x(index)} y1="10" y2="134" stroke="#75877d" strokeDasharray="2 3" />
+          <circle cx={x(index)} cy={y(sample.clean)} r="5" fill="#08765d" />
+          <circle cx={x(index)} cy={y(sample.dusty)} r="5" fill="#e56827" />
+        </svg>
+        <input type="range" aria-label="Compare output by time of day" min="0" max="48"
+          value={index} aria-valuetext={`${time}, clean ${sample.clean.toFixed(2)} kW, dusty ${sample.dusty.toFixed(2)} kW`}
+          onChange={event => setIndex(Number(event.target.value))}
+          onPointerMove={event => {
+            if (event.pointerType !== 'mouse') return;
+            const bounds = event.currentTarget.getBoundingClientRect();
+            setIndex(Math.max(0, Math.min(48, Math.round(48 * (event.clientX - bounds.left) / bounds.width))));
+          }} />
+      </div>
+      <figcaption>Example with 15% less output from dust. Actual losses vary with weather and buildup.</figcaption>
     </figure>
   );
 }
@@ -51,28 +74,34 @@ export function SolarJourney() {
   return (
     <div className={styles.journey}>
       <ProductShowcase home />
-      <section id="services" className={styles.roof} aria-labelledby="roof-title">
-        <div className={styles.copy}>
-          <h2 id="roof-title">Solar for your home</h2>
-          <p>We check your electricity use and the shade on your roof, plan the panel layout and install your system. After testing, we show you how to track its output.</p>
-          <Estimate />
-          <Link href="/solar-installation#request" className={styles.action}>Request a site assessment</Link>
-        </div>
-        <div className={styles.photo}>
-          <Image src="/solar-application-home.png" alt="Rooftop solar installation on a Kerala home" fill sizes="(max-width: 760px) 100vw, 50vw" />
-        </div>
-      </section>
-      <section className={styles.care} aria-labelledby="care-title">
-        <div className={styles.photo}>
-          <Image src="/solar-tour/cleaning.webp" alt="Dust and leaves on a rooftop solar panel" fill sizes="(max-width: 760px) 100vw, 50vw" />
-        </div>
-        <div className={styles.copy}>
-          <h2 id="care-title">Are your panels producing less power?</h2>
-          <p>Dust and leaves block sunlight. If your output has dropped on clear days, compare the difference below or ask us to check your panels.</p>
-          <ProductionChart />
-          <Link href="/panel-cleaning#request" className={styles.action}>Request panel cleaning</Link>
-        </div>
-      </section>
+      <div className={`shell ${styles.services}`}>
+        <section id="services" className={styles.service} aria-labelledby="roof-title">
+          <div className={styles.copy}>
+            <span className={styles.label}><SunMedium size={18} /> Rooftop installation</span>
+            <h2 id="roof-title">Solar for <br />your home</h2>
+            <p>How much solar does your home need? Use your electricity bill to estimate system size, roof space and yearly production.</p>
+            <div className={styles.actions}>
+              <Link href="/calculator" className={styles.action}><Calculator size={18} /> Calculate my solar needs</Link>
+              <Link href="/solar-installation#request" className={styles.secondary}>Book a site visit <ArrowUpRight size={17} /></Link>
+            </div>
+          </div>
+          <div className={styles.photo}>
+            <Image src="/solar-application-home.png" alt="Rooftop solar installation on a Kerala home" fill sizes="(max-width: 800px) 94vw, 48vw" />
+          </div>
+        </section>
+        <section className={styles.service} aria-labelledby="care-title">
+          <div className={styles.photo}>
+            <Image src="/solar-tour/cleaning.webp" alt="Dust and leaves on a rooftop solar panel" fill sizes="(max-width: 800px) 94vw, 48vw" />
+          </div>
+          <div className={styles.copy}>
+            <span className={styles.label}><Droplets size={17} /> Panel cleaning</span>
+            <h2 id="care-title">Are your panels producing less power?</h2>
+            <p>Dust blocks sunlight even on clear days. Compare clean and dusty panels under the same sunlight.</p>
+            <ProductionChart />
+            <Link href="/panel-cleaning#request" className={styles.action}>Request panel cleaning <ArrowRight size={17} /></Link>
+          </div>
+        </section>
+      </div>
     </div>
   );
 }
