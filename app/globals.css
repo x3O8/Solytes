@@ -8340,16 +8340,8 @@ body::after {
 body:has(.home-wireframe) { overflow-x: clip; }
 
 .home-page.home-wireframe:has([data-solar-hero]) { padding-top: 0; }
-.home-wireframe #featured { scroll-margin-top: 78px; }
+.home-wireframe #featured { scroll-margin-top: 0; }
 body:has([data-solar-hero][data-in-view]) :is(.cinematic-header, .wa-fab, .mobile-action-bar) {
   display: none;
 }
 #catalog-title { scroll-margin-top: 110px; }
-.home-page.home-wireframe { --drawer-height: max(420px, 100svh); }
-@media (max-width: 760px), (max-aspect-ratio: 4/5) {
-  .home-page.home-wireframe { --drawer-height: max(640px, 100svh); }
-}
-@media (max-width: 760px) and (orientation: landscape) {
-  .home-page.home-wireframe { --drawer-height: max(360px, 100svh); }
-}
-.home-page #services { position: absolute; scroll-margin-top: 0; }

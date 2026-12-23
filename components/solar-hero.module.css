@@ -2,7 +2,7 @@
   position: relative;
   isolation: isolate;
   z-index: 2;
-  box-shadow: 0 15px 48px #0006;
+
   height: 100svh;
   min-height: 420px;
   overflow: hidden;
@@ -38,7 +38,7 @@
 .links { gap: 2.75vw; }
 .links a:hover, .facts a:hover { text-decoration: underline; }
 .nav button { display: none; }
-.quote, .nav button {
+.shop, .nav button {
   padding: .9em 1.55em;
   border-radius: 40px;
   color: #101818;
@@ -48,12 +48,36 @@
   line-height: 1;
   text-transform: uppercase;
 }
-.quote:hover { background: #dcf5ff; }
+.shop {
+  display: inline-flex;
+  gap: 12px;
+  align-items: center;
+  background: #ff792e;
+  color: #151b17;
+  padding: 1em 1.6em;
+}
+.shop:hover { background: #ff9955; }
+.down {
+  display: grid;
+  place-items: center;
+  width: clamp(46px, 4vw, 70px);
+  aspect-ratio: 1;
+  border: 1px solid #fffc;
+  border-radius: 50%;
+  background: #17251336;
+  backdrop-filter: blur(8px);
+}
+.down:hover { color: #14231b; background: white; }
+.hero a:focus-visible, .nav button:focus-visible { outline-color: white; box-shadow: 0 0 0 4px #15271e; }
+@media (prefers-reduced-motion: no-preference) {
+  .down svg { animation: hint 1.5s ease-in-out 2; }
+  @keyframes hint { 50% { transform: translateY(5px); } }
+}
 .bottom {
   position: absolute;
   inset: auto 2.45% 4.4%;
   display: grid;
-  grid-template-columns: 51.5% 27.5% 21%;
+  grid-template-columns: 42% 10% 27% 21%;
   align-items: center;
   text-shadow: 0 1px 5px #281a00ab;
 }
@@ -109,6 +133,7 @@
   .links[data-open='true'] { display: grid; gap: 0; }
   .links a { padding: 12px 28px; }
   .bottom { inset: auto 5% 4%; grid-template-columns: 1fr; gap: 15px; }
+  .down { position: absolute; top: 0; right: 0; }
   .headline { font-size: min(6.6vw, 38px); }
   .copy { font-size: 14px; max-width: 340px; }
   .facts { font-size: 12px; max-width: 390px; }

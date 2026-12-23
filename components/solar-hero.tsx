@@ -1,11 +1,13 @@
 'use client';
 
+import { ArrowDown, ArrowUpRight } from 'lucide-react';
 import Link from '@/components/site-link';
 import { useEffect, useRef, useState } from 'react';
 import styles from './solar-hero.module.css';
 
 const links = [
-  ['Solutions', '#services'],
+  ['Products', '#featured'],
+  ['Services', '#services'],
   ['Projects', '/projects'],
   ['Calculator', '/calculator'],
   ['Resources', '#home-faq-title'],
@@ -32,12 +34,32 @@ export function SolarHero({ modelCount }: { modelCount: number }) {
   useEffect(() => {
     const element = hero.current;
     if (!element) return;
+    // Let native scrolling finish before settling a partial hero in either direction.
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+    let previous = window.scrollY;
+    let settle = 0;
+    function onScroll() {
+      clearTimeout(settle);
+      const y = window.scrollY;
+      const up = y < previous;
+      previous = y;
+      if (reduced.matches || !element || y <= 0 || y >= element.offsetHeight) return;
+      settle = window.setTimeout(() => {
+        if (reduced.matches || element.offsetHeight > window.innerHeight + 2) return;
+        window.scrollTo({ top: up ? 0 : element.offsetHeight, behavior: 'smooth' });
+      }, 110);
+    }
+    window.addEventListener('scroll', onScroll, { passive: true });
     const observer = new IntersectionObserver(([entry]) => {
       setVisible(entry.isIntersecting);
       if (!entry.isIntersecting) setOpen(false);
     }, { rootMargin: '-70px 0px 0px' });
     observer.observe(element);
-    return () => observer.disconnect();
+    return () => {
+      observer.disconnect();
+      window.removeEventListener('scroll', onScroll);
+      clearTimeout(settle);
+    };
   }, []);
 
   return (
@@ -71,11 +93,14 @@ export function SolarHero({ modelCount }: { modelCount: number }) {
             <Link key={title} href={href} onClick={() => setOpen(false)}>{title}</Link>
           ))}
         </div>
-        <Link className={styles.quote} href="/solar-installation#request">Get a solar quote</Link>
+        <Link className={styles.shop} href="/products">Shop now <ArrowUpRight size={17} aria-hidden="true" /></Link>
       </nav>
       <div className={styles.bottom}>
-        <p className={styles.headline}>Put your roof to work.<br />Spend less on power.</p>
-        <p className={styles.copy}>From garden lights to rooftop power, our Kerala team helps you choose, install and care for your solar equipment.</p>
+        <p className={styles.headline}>Solar lights for life<br />after sunset.</p>
+        <a href="#featured" className={styles.down} aria-label="Scroll down to featured products">
+          <ArrowDown size={24} aria-hidden="true" />
+        </a>
+        <p className={styles.copy}>Shop solar lights for gardens, walls and streets, or plan a rooftop system with our team in Kerala.</p>
         <div className={styles.facts}>
           <Link href="/about"><strong>2018</strong>Founded in<br />Calicut</Link>
           <Link href="/products"><strong>{modelCount}</strong>Solar lighting<br />models</Link>

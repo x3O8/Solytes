@@ -12,7 +12,7 @@ const TOPICS = [
   { id: 'Rooftop solar', label: 'Rooftop solar' },
   { id: 'EPC solar project', label: 'Solar EPC projects' },
   { id: 'Solar lights', label: 'Solar lights' },
-  { id: 'Solar panel cleaning', label: 'Panel cleaning' },
+  { id: 'Solar panel cleaning', label: 'Panel cleaning & maintenance' },
   { id: 'General enquiry', label: 'General enquiry' },
 ] as const;
 
@@ -56,7 +56,7 @@ export function ContactForm({ landing, service }: ContactFormProps) {
 
   const cleaning = service === 'cleaning' || (!service && selectedNeed === 'Solar panel cleaning');
   const action = cleaning
-    ? 'Request cleaning'
+    ? 'Request panel care'
     : service
       ? 'Request a site assessment'
       : selectedNeed === 'General enquiry' ? 'Send enquiry' : 'Get a free quote';
@@ -123,7 +123,7 @@ export function ContactForm({ landing, service }: ContactFormProps) {
       name,
       phone,
       email,
-      interest: computedInterest,
+      interest: cleaning ? field('panelCare') || computedInterest : computedInterest,
       message,
       source: window.location.pathname,
     };
@@ -234,7 +234,17 @@ export function ContactForm({ landing, service }: ContactFormProps) {
       )}
 
       {cleaning ? (
-        <CleaningLocation disabled={sending} invalid={invalidField === 'location'} />
+        <>
+          <label>
+            What do your panels need?
+            <select name="panelCare" disabled={sending}>
+              <option value="Solar panel cleaning">Cleaning</option>
+              <option value="Solar panel maintenance">Maintenance check</option>
+              <option value="Solar panel cleaning and maintenance">Cleaning and maintenance</option>
+            </select>
+          </label>
+          <CleaningLocation disabled={sending} invalid={invalidField === 'location'} />
+        </>
       ) : service ? (
         <label>
           Site location
@@ -276,7 +286,7 @@ export function ContactForm({ landing, service }: ContactFormProps) {
           rows={2}
           placeholder={
             cleaning
-              ? 'Number of panels, roof access and preferred visit date.'
+              ? 'Panel count, changes in output or preferred visit date.'
               : service
                 ? 'Monthly electricity use or bill amount, roof type and available space.'
                 : 'How can we help?'
