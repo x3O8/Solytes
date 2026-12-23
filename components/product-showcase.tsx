@@ -1,10 +1,10 @@
 'use client';
 
+import { ProductCatalog } from '@/components/product-catalog';
 import Image from '@/components/optimized-image';
 import Link from '@/components/site-link';
 import {
   ArrowRight,
-  ArrowUpRight,
   ChevronLeft,
   ChevronRight,
   FileCheck2,
@@ -13,7 +13,7 @@ import {
   ShieldCheck,
   Sun,
 } from 'lucide-react';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { buildWhatsAppHref } from '@/lib/contact';
 import { formatPrice, products } from '@/lib/products';
 
@@ -63,26 +63,6 @@ const featuredBannerProducts = [
     href: '/products/solytes-abs-solar-flood-light-100w',
   },
 ];
-
-function getCardSpecs(specs: { label: string; value: string }[]) {
-  const priorityLabels = [
-    'Power / LEDs',
-    'Power rating',
-    'Battery',
-    'IP rating',
-    'Backup time',
-    'Control',
-    'Light character',
-  ];
-  const picked: string[] = [];
-  for (const label of priorityLabels) {
-    const found = specs.find((spec) => spec.label === label);
-    if (found && picked.length < 2) {
-      picked.push(found.value);
-    }
-  }
-  return picked;
-}
 
 export function ProductBanner() {
   const [activeOffer, setActiveOffer] = useState(0);
@@ -215,32 +195,10 @@ export function ProductBanner() {
   );
 }
 
-export function ProductShowcase() {
-  const [exploreFilter, setExploreFilter] = useState<
-    'All' | 'Street lighting' | 'Flood lighting' | 'Garden & architectural'
-  >('All');
-  const visibleProducts = useMemo(() => {
-    if (exploreFilter === 'All') return products;
-    if (exploreFilter === 'Flood lighting') {
-      return products.filter((item) =>
-        item.category.toLowerCase().includes('flood'),
-      );
-    }
-    if (exploreFilter === 'Street lighting') {
-      return products.filter((item) =>
-        item.category.toLowerCase().includes('street'),
-      );
-    }
-    return products.filter(
-      (item) =>
-        !item.category.toLowerCase().includes('street') &&
-        !item.category.toLowerCase().includes('flood'),
-    );
-  }, [exploreFilter]);
-
+export function ProductShowcase({ home = false }: { home?: boolean }) {
   return (
     <div className="home-wireframe">
-      <div id="featured"><ProductBanner /></div>
+      <div id="featured" tabIndex={-1}><ProductBanner /></div>
       <section className="home-trust-strip" aria-label="Why choose Solytes">
         <div className="home-trust-inner">
           <div>
@@ -262,126 +220,7 @@ export function ProductShowcase() {
         </div>
       </section>
 
-      <section
-        id="explore-products"
-        className="home-more-products shell"
-        aria-labelledby="home-explore-products-title"
-      >
-        <header className="home-more-products-header">
-          <div>
-            <h2 id="home-explore-products-title">Explore products</h2>
-          </div>
-          <fieldset
-            className="home-more-filters"
-            aria-label="Filter products by category"
-          >
-            {(
-              [
-                'All',
-                'Street lighting',
-                'Flood lighting',
-                'Garden & architectural',
-              ] as const
-            ).map((tab) => {
-              const count =
-                tab === 'All'
-                  ? products.length
-                  : tab === 'Flood lighting'
-                    ? products.filter((item) =>
-                        item.category.toLowerCase().includes('flood'),
-                      ).length
-                    : tab === 'Street lighting'
-                      ? products.filter((item) =>
-                          item.category.toLowerCase().includes('street'),
-                        ).length
-                      : products.filter(
-                          (item) =>
-                            !item.category.toLowerCase().includes('street') &&
-                            !item.category.toLowerCase().includes('flood'),
-                        ).length;
-              return (
-                <button
-                  key={tab}
-                  type="button"
-                  className={exploreFilter === tab ? 'is-active' : undefined}
-                  aria-pressed={exploreFilter === tab}
-                  onClick={() => setExploreFilter(tab)}
-                >
-                  {tab} <span>{count}</span>
-                </button>
-              );
-            })}
-          </fieldset>
-        </header>
-
-        <div className="home-more-grid">
-          {visibleProducts.slice(0, 5).map((item) => {
-            const isStreetLight = item.category
-              .toLowerCase()
-              .includes('street');
-            const cardSpecs = getCardSpecs(item.specifications);
-            return (
-              <article key={item.slug} className="home-more-card">
-                <Link
-                  href={`/products/${item.slug}`}
-                  className="home-more-card-media"
-                  aria-label={`View ${item.name}`}
-                >
-                  <Image
-                    src={item.image}
-                    alt={item.name}
-                    fill
-                    sizes="(max-width: 640px) 50vw, (max-width: 1180px) 25vw, 20vw"
-                    className={isStreetLight ? 'is-street-light' : undefined}
-                  />
-                </Link>
-                <div className="home-more-card-body">
-                  <span className="home-more-card-category">
-                    {item.category}
-                  </span>
-                  <h3>
-                    <Link href={`/products/${item.slug}`}>{item.name}</Link>
-                  </h3>
-                  {cardSpecs.length > 0 ? (
-                    <div className="home-more-card-specs">
-                      {cardSpecs.map((spec) => (
-                        <span key={spec}>{spec}</span>
-                      ))}
-                    </div>
-                  ) : (
-                    <p>{item.summary}</p>
-                  )}
-                  <div className="home-more-card-meta">
-                    <strong>{formatPrice(item.price)}</strong>
-                    <div className="home-more-card-actions">
-                      <a
-                        href={buildWhatsAppHref(
-                          `Hi Solytes, I'd like a quote for ${item.name} (${formatPrice(item.price)}).`,
-                        )}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="home-more-card-wa"
-                        aria-label={`Ask about ${item.name} on WhatsApp`}
-                      >
-                        <MessageCircle size={14} aria-hidden="true" />
-                      </a>
-                      <Link href={`/products/${item.slug}`}>
-                        View <ArrowUpRight size={13} aria-hidden="true" />
-                      </Link>
-                    </div>
-                  </div>
-                </div>
-              </article>
-            );
-          })}
-        </div>
-
-        <div className="home-products-footer">
-          <Link href="#catalog-title" className="button button-dark">
-            Browse all products <ArrowRight size={17} aria-hidden="true" />
-          </Link>
-        </div>
-      </section>
+      <ProductCatalog products={products} home={home} />
     </div>
   );
 }

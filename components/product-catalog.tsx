@@ -5,8 +5,8 @@ import Link from '@/components/site-link';
 import { usePathname, useSearchParams } from 'next/navigation';
 import {
   ArrowRight,
-  Check,
-  ChevronRight,
+  Minus,
+  Plus,
   Flower2,
   LayoutGrid,
   Lightbulb,
@@ -79,7 +79,10 @@ function hasMotionSensor(product: Product) {
   });
 }
 
-export function ProductCatalog({ products }: { products: Product[] }) {
+export function ProductCatalog({ products, home = false }: { products: Product[]; home?: boolean }) {
+  const Heading = home ? 'h2' : 'h1';
+  const CardHeading = home ? 'h3' : 'h2';
+  const [expanded, setExpanded] = useState(!home);
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const searchString = searchParams.toString();
@@ -89,7 +92,7 @@ export function ProductCatalog({ products }: { products: Product[] }) {
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [basket, setBasket] = useQuoteBasket();
   const [basketOpen, setBasketOpen] = useState(false);
-  const [notice, setNotice] = useState('');
+
 
   useEffect(() => {
     const sync = () => {
@@ -160,9 +163,17 @@ export function ProductCatalog({ products }: { products: Product[] }) {
       return [...filtered].sort((a, b) => a.price - b.price);
     if (sort === 'price-desc')
       return [...filtered].sort((a, b) => b.price - a.price);
-    return filtered;
+    // Lead with one model per light type, preserving catalog order within each type.
+    const first = collections.slice(1).flatMap(type => {
+      const match = filtered.find(product => getCollection(product) === type);
+      return match ? [match] : [];
+    });
+    const rest = filtered.filter(product => !first.includes(product));
+    return [...first, ...rest];
   }, [collection, installation, motionOnly, products, query, sort]);
 
+  const preview = !expanded && !hasFilters && sort === 'featured';
+  const displayed = preview ? visibleProducts.slice(0, 4) : visibleProducts;
   const quoteItems = products
     .filter((product) => basket[product.slug])
     .map((product) => ({ product, quantity: basket[product.slug] }));
@@ -199,7 +210,7 @@ export function ProductCatalog({ products }: { products: Product[] }) {
     window.history.replaceState(
       window.history.state,
       '',
-      params.size ? `${pathname}?${params}` : pathname,
+      `${pathname}${params.size ? `?${params}` : ''}#explore-products`,
     );
   }
 
@@ -219,23 +230,17 @@ export function ProductCatalog({ products }: { products: Product[] }) {
       ...current,
       [product.slug]: Math.min(999, (current[product.slug] ?? 0) + 1),
     }));
-    setNotice(`${product.name} added to your quote.`);
   }
 
   return (
     <section
-      className={`shell ${styles.catalog}`}
+      id="explore-products"
+      className={`shell ${styles.catalog} ${preview ? styles.preview : ''}`}
       aria-labelledby="catalog-title"
     >
-      <nav className={styles.breadcrumbs} aria-label="Breadcrumb">
-        <Link href="/">Home</Link>
-        <ChevronRight size={12} aria-hidden="true" />
-        <span aria-current="page">Solar lighting</span>
-      </nav>
       <header className={styles.storeHeader}>
         <div className={styles.title}>
-          <span className={styles.eyebrow}>The Solytes store</span>
-          <h1 id="catalog-title">Shop solar lighting</h1>
+          <Heading id="catalog-title">Explore products</Heading>
         </div>
         <search className={styles.search}>
           <form onSubmit={(event) => event.preventDefault()}>
@@ -274,7 +279,7 @@ export function ProductCatalog({ products }: { products: Product[] }) {
           aria-label={`Open quote basket, ${basketCount} items`}
         >
           <ShoppingBag size={19} aria-hidden="true" />
-          <span>Quote basket</span>
+          <span>View cart</span>
           <b>{basketCount}</b>
         </button>
       </header>
@@ -309,16 +314,6 @@ export function ProductCatalog({ products }: { products: Product[] }) {
         })}
       </nav>
 
-      <div className={styles.shopNote}>
-        <Sun size={17} aria-hidden="true" />
-        <p>
-          Good light starts with the right fit.{' '}
-          <span>Choose your products and quantities for a tailored quote.</span>
-        </p>
-        <Link href="/contact">
-          Need a hand? <ArrowRight size={14} aria-hidden="true" />
-        </Link>
-      </div>
       <div className={styles.mobileControls}>
         <button
           type="button"
@@ -414,7 +409,7 @@ export function ProductCatalog({ products }: { products: Product[] }) {
         <div className={styles.results}>
           <div className={styles.resultsToolbar}>
             <output>
-              <strong>{visibleProducts.length}</strong>{' '}
+              <strong>{preview ? `Showing ${displayed.length} of ${visibleProducts.length}` : visibleProducts.length}</strong>{' '}
               {visibleProducts.length === 1 ? 'product' : 'products'}
               {collection !== 'All products'
                 ? ` in ${collection.toLowerCase()}`
@@ -479,20 +474,9 @@ export function ProductCatalog({ products }: { products: Product[] }) {
               )}
             </div>
           )}
-          <output className={styles.notice} aria-live="polite">
-            {notice && (
-              <>
-                <Check size={14} aria-hidden="true" />
-                {notice}
-                <button type="button" onClick={() => setBasketOpen(true)}>
-                  View quote
-                </button>
-              </>
-            )}
-          </output>
           {visibleProducts.length ? (
             <div className={styles.grid}>
-              {visibleProducts.map((product, index) => (
+              {displayed.map((product, index) => (
                 <article className={styles.card} key={product.slug}>
                   <Link
                     href={`/products/${product.slug}`}
@@ -503,50 +487,48 @@ export function ProductCatalog({ products }: { products: Product[] }) {
                       src={product.image}
                       alt={product.name}
                       fill
-                      priority={index < 3}
+                      priority={!home && index < 3}
                       sizes="(max-width: 600px) 50vw, (max-width: 1000px) 45vw, 25vw"
                     />
-                    {basket[product.slug] ? (
-                      <span className={styles.inQuote}>
-                        <Check size={12} aria-hidden="true" />{' '}
-                        {basket[product.slug]} in quote
-                      </span>
-                    ) : null}
                   </Link>
                   <div className={styles.cardBody}>
                     <span className={styles.productCategory}>
                       {product.category}
                     </span>
-                    <h2>
+                    <CardHeading>
                       <Link href={`/products/${product.slug}`}>
                         {product.name}
                       </Link>
-                    </h2>
-                    <p className={styles.summary}>{product.summary}</p>
+                    </CardHeading>
                     <div className={styles.spec}>
                       <span>{getInstallation(product)}</span>
                       {hasMotionSensor(product) && <span>Motion sensing</span>}
                     </div>
                     <p className={styles.price}>{formatPrice(product.price)}</p>
-                    <small className={styles.priceNote}>Per light</small>
-                    <button
-                      type="button"
-                      className={styles.addButton}
-                      onClick={() => addToQuote(product)}
-                      disabled={basket[product.slug] >= 999}
-                      aria-label={`Add ${product.name} to quote`}
-                    >
-                      <ShoppingBag size={15} aria-hidden="true" />
-                      {basket[product.slug] >= 999
-                        ? 'Quantity limit reached'
-                        : 'Add to quote'}
-                    </button>
-                    <Link
-                      href={`/products/${product.slug}`}
-                      className={styles.detailLink}
-                    >
-                      View details <ChevronRight size={13} aria-hidden="true" />
-                    </Link>
+                    {basket[product.slug] ? (
+                      <div className={styles.stepper}>
+                        <button type="button" aria-label={`Decrease ${product.name}`}
+                          onClick={() => basket[product.slug] === 1
+                            ? removeItem(product.slug)
+                            : changeQuantity(product.slug, basket[product.slug] - 1)}>
+                          <Minus size={16} />
+                        </button>
+                        <button type="button" onClick={() => setBasketOpen(true)}
+                          aria-label={`Review quote basket, ${basket[product.slug]} of ${product.name}`}>
+                          <span aria-live="polite">{basket[product.slug]} in cart</span>
+                        </button>
+                        <button type="button" aria-label={`Increase ${product.name}`}
+                          disabled={basket[product.slug] >= 999}
+                          onClick={() => changeQuantity(product.slug, basket[product.slug] + 1)}>
+                          <Plus size={16} />
+                        </button>
+                      </div>
+                    ) : (
+                      <button type="button" className={styles.addButton}
+                        onClick={() => addToQuote(product)} aria-label={`Add ${product.name} to cart`}>
+                        <ShoppingBag size={15} aria-hidden="true" /> Add to cart
+                      </button>
+                    )}
                   </div>
                 </article>
               ))}
@@ -562,6 +544,11 @@ export function ProductCatalog({ products }: { products: Product[] }) {
                 Clear all filters
               </button>
             </div>
+          )}
+          {preview && (
+            <button type="button" className={styles.expand} onClick={() => setExpanded(true)}>
+              Browse all {products.length} products <ArrowRight size={17} />
+            </button>
           )}
           <p className={styles.catalogFootnote}>
             Pricing and the final configuration are confirmed by our team for

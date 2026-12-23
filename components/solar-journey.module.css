@@ -1,41 +1,4 @@
 .journey { color: #17291f; background: white; }
-.stage {
-  transform: translateY(var(--drawer-offset, 0px));
-  padding-top: 88px;
-  min-height: 100dvh;
-  display: grid;
-  grid-template-rows: auto 1fr;
-  background: white;
-}
-.stage :global(.home-offer-banner) {
-  height: auto;
-  min-height: clamp(330px, 47svh, 600px);
-}
-.stage :global(.home-offer-inner) { height: auto; }
-.shop { display: grid; grid-template-columns: minmax(0, 1fr); align-content: center; justify-items: center; gap: 2svh; padding: 20px 0; min-width: 0; }
-.row {
-  display: flex;
-  width: min(100%, 1550px);
-  padding: 6px 3vw;
-  gap: 2vw;
-  overflow-x: auto;
-  scroll-snap-type: x proximity;
-  scrollbar-width: thin;
-}
-.row a {
-  flex: 1 0 132px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 6px;
-  text-align: center;
-  font-size: clamp(13px, 1vw, 17px);
-  line-height: 1.35;
-  scroll-snap-align: center;
-}
-.row img { width: 100%; height: clamp(86px, 14svh, 195px); object-fit: contain; }
-.row b { margin-top: auto; }
-.row a:hover span { text-decoration: underline; }
 .action {
   display: inline-flex;
   align-items: center;
@@ -93,10 +56,6 @@
 .bar + .bar span { background: #e46723; }
 .tool figcaption output { font-weight: 700; }
 @media (max-width: 760px) {
-  .stage { padding-top: 66px; }
-  .stage :global(.home-offer-banner) { min-height: 48svh; }
-  .stage :global(.home-offer-copy) { padding-bottom: 70px; }
-  .row { gap: 16px; padding-inline: 5vw; }
   .roof, .care { grid-template-columns: minmax(0,1fr); grid-template-rows: clamp(190px,29svh,340px) 1fr; }
   .photo { grid-row: 1; }
   .copy { padding: 32px 6vw 64px; }

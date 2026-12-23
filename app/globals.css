@@ -8349,7 +8349,14 @@ body::after {
 body:has(.home-wireframe) { overflow-x: clip; }
 
 .home-page.home-wireframe:has([data-solar-hero]) { padding-top: 0; }
-.home-wireframe #featured { scroll-margin-top: 0; }
+.home-wireframe #featured { scroll-margin-top: 88px; }
+.home-page.home-wireframe { background: white; }
+.home-wireframe .home-offer-banner { height: auto; min-height: clamp(340px, 38svh, 460px); }
+.home-wireframe .home-offer-inner { height: auto; }
+@media (max-width: 760px) {
+  .home-wireframe #featured { scroll-margin-top: 66px; }
+  .home-wireframe .home-offer-banner { min-height: 390px; }
+}
 body:has([data-solar-hero][data-in-view]) :is(.cinematic-header, .wa-fab, .mobile-action-bar) {
   display: none;
 }

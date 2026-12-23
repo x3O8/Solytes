@@ -49,7 +49,7 @@ export function ProductPurchase({ product }: { product: Product }) {
         <ShoppingBag size={17} aria-hidden="true" />
         {basket[product.slug] >= 999
           ? 'Quantity limit reached'
-          : 'Add to quote'}
+          : 'Add to cart'}
       </button>
       <QuoteBasket
         open={open}

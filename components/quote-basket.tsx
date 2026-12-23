@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useId, useRef } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { ArrowUpRight, MessageCircle, Minus, Plus, ShoppingBag, X } from 'lucide-react';
 import Image from '@/components/optimized-image';
 import Link from '@/components/site-link';
@@ -25,6 +25,8 @@ export function QuoteBasket({
   onQuantityChange,
   onRemove,
 }: Props) {
+  const [removed, setRemoved] = useState<QuoteLine | null>(null);
+  const [editing, setEditing] = useState<{ slug: string; value: string } | null>(null);
   const dialogRef = useRef<HTMLDialogElement>(null);
   const titleId = useId();
   const descriptionId = useId();
@@ -37,6 +39,8 @@ export function QuoteBasket({
   useEffect(() => {
     const dialog = dialogRef.current;
     if (!dialog || !open) return;
+    setRemoved(null);
+    setEditing(null);
     const trigger = document.activeElement;
     const previousOverflow = document.body.style.overflow;
     dialog.showModal();
@@ -108,7 +112,7 @@ export function QuoteBasket({
         <div>
           <p className={styles.eyebrow}>Your project, your shortlist</p>
           <h2 id={titleId}>
-            Quote basket <span>({items.length})</span>
+            Your cart <span>({units})</span>
           </h2>
         </div>
         <button
@@ -127,11 +131,15 @@ export function QuoteBasket({
           : 'Save the lights you like and request a quote when you are ready.'}
       </p>
 
-      <ol className={styles.steps} aria-label="Quote progress">
-        <li className={styles.stepDone}>1. Add lights</li>
-        <li className={items.length ? styles.stepActive : undefined}>2. Review</li>
-        <li>3. Send quote</li>
-      </ol>
+      {removed && !items.some(item => item.product.slug === removed.product.slug) && (
+        <div className={styles.undo}>
+          <output>{removed.product.name} removed</output>
+          <button type="button" onClick={() => {
+            onQuantityChange(removed.product.slug, removed.quantity);
+            setRemoved(null);
+          }}>Undo</button>
+        </div>
+      )}
 
       <div className={styles.content}>
         {items.length ? (
@@ -183,12 +191,23 @@ export function QuoteBasket({
                       >
                         <Minus size={14} aria-hidden="true" />
                       </button>
-                      <output
-                        aria-live="polite"
+                      <input
                         aria-label={`Quantity of ${product.name}`}
-                      >
-                        {quantity}
-                      </output>
+                        inputMode="numeric"
+                        maxLength={3}
+                        value={editing?.slug === product.slug ? editing.value : quantity}
+                        onFocus={event => event.currentTarget.select()}
+                        onChange={event => {
+                          const value = event.target.value;
+                          if (!/^\d{0,3}$/.test(value)) return;
+                          setEditing({ slug: product.slug, value });
+                          if (Number(value) > 0) onQuantityChange(product.slug, Number(value));
+                        }}
+                        onBlur={() => setEditing(null)}
+                        onKeyDown={event => {
+                          if (event.key === 'Enter') event.currentTarget.blur();
+                        }}
+                      />
                       <button
                         type="button"
                         aria-label={`Increase quantity of ${product.name}`}
@@ -207,7 +226,10 @@ export function QuoteBasket({
                       type="button"
                       className={styles.remove}
                       aria-label={`Remove ${product.name} from quote basket`}
-                      onClick={() => onRemove(product.slug)}
+                      onClick={() => {
+                        setRemoved({ product, quantity });
+                        onRemove(product.slug);
+                      }}
                     >
                       Remove
                     </button>
@@ -230,13 +252,9 @@ export function QuoteBasket({
               Add products to compare your options and build a quote basket for
               our team.
             </p>
-            <button
-              type="button"
-              className={styles.primaryButton}
-              onClick={onClose}
-            >
+            <Link href="/products#explore-products" className={styles.primaryButton} onClick={onClose}>
               Browse products <ArrowUpRight size={17} aria-hidden="true" />
-            </button>
+            </Link>
           </div>
         )}
       </div>
@@ -254,7 +272,7 @@ export function QuoteBasket({
             target="_blank"
             rel="noopener noreferrer"
           >
-            <MessageCircle size={17} aria-hidden="true" /> Send quote on WhatsApp
+            <MessageCircle size={17} aria-hidden="true" /> Request quote on WhatsApp
           </a>
           <a
             className={styles.emailButton}
@@ -266,7 +284,7 @@ export function QuoteBasket({
             Request via email <ArrowUpRight size={16} aria-hidden="true" />
           </a>
           <small>
-            WhatsApp sends your itemized basket directly to our team.
+            Review the message in WhatsApp before sending.
           </small>
           <button
             type="button"

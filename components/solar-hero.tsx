@@ -35,93 +35,45 @@ export function SolarHero({ modelCount }: { modelCount: number }) {
     const element = hero.current;
     if (!element) return;
     const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-    // Keep the offers still underneath the moving hero. The anchor
-    // wrappers remain in normal flow so hash links keep their real positions.
-    const page = element.parentElement;
     let height = element.offsetHeight;
-    function draw() {
-      const shift = reduced.matches ? 0 : Math.min(0, window.scrollY - height);
-      page?.style.setProperty('--drawer-offset', `${shift}px`);
-    }
+    let frame = 0;
+    const draw = () => {
+      frame = 0;
+      const y = Math.max(0, window.scrollY);
+      const progress = Math.min(1, y / (height * .32));
+      if (reduced.matches || !progress || y >= height) {
+        element.style.removeProperty('clip-path');
+        element.style.removeProperty('--scene-scale');
+        element.style.removeProperty('--scene-inset');
+        return;
+      }
+      const inset = Math.min(36, window.innerWidth * .025) * progress;
+      element.style.clipPath = `inset(${y + inset}px ${inset}px ${inset}px round ${1.25 * inset}px)`;
+      element.style.setProperty('--scene-inset', `${inset}px`);
+      element.style.setProperty('--scene-scale', String(1 - 2 * inset / window.innerWidth));
+    };
+    const schedule = () => {
+      if (!frame) frame = requestAnimationFrame(draw);
+    };
     const size = new ResizeObserver(() => {
       height = element.offsetHeight;
-      draw();
+      schedule();
     });
     size.observe(element);
-    reduced.addEventListener('change', draw);
+    reduced.addEventListener('change', schedule);
+    window.addEventListener('scroll', schedule, { passive: true });
     draw();
-    let frame = 0;
-    let destination = 0;
-    let previous = window.scrollY;
-    let direction = 0;
-    function cancel() {
-      cancelAnimationFrame(frame);
-      frame = 0;
-    }
-    function glide(target: number) {
-      if (frame && destination === target) return;
-      cancel();
-      destination = target;
-      const from = window.scrollY;
-      const start = performance.now();
-      const duration = 180 + 240 * Math.abs(target - from) / height;
-      function step(now: number) {
-        const t = Math.min(1, Math.max(0, (now - start) / duration));
-        window.scrollTo({ top: target + (from - target) * (1 - t) ** 3, behavior: 'instant' });
-        draw();
-        frame = t < 1 ? requestAnimationFrame(step) : 0;
-      }
-      frame = requestAnimationFrame(step);
-    }
-    function canGlide() {
-      return !reduced.matches && height <= window.innerHeight + 2;
-    }
-    function onWheel(event: WheelEvent) {
-      const y = window.scrollY;
-      if (!canGlide() || event.ctrlKey || event.defaultPrevented ||
-          Math.abs(event.deltaY) <= Math.abs(event.deltaX) ||
-          y < 0 || y >= height || (!frame && !y && event.deltaY < 0)) return;
-      if (event.cancelable) event.preventDefault();
-      glide(event.deltaY > 0 ? height : 0);
-    }
-    function onScroll() {
-      const y = window.scrollY;
-      if (previous <= height || y <= height) draw();
-      direction = Math.sign(y - previous);
-      previous = y;
-      if (y > height) cancel();
-    }
-    function onTouchEnd() {
-      if (canGlide() && direction && window.scrollY > 0 && window.scrollY < height)
-        glide(direction > 0 ? height : 0);
-    }
-    function onTouchStart() {
-      direction = 0;
-      cancel();
-    }
-    element.addEventListener('wheel', onWheel, { passive: false });
-    element.addEventListener('touchstart', onTouchStart, { passive: true });
-    element.addEventListener('touchend', onTouchEnd, { passive: true });
-    window.addEventListener('keydown', cancel);
-    window.addEventListener('pointerdown', cancel);
-    window.addEventListener('scroll', onScroll, { passive: true });
     const observer = new IntersectionObserver(([entry]) => {
       setVisible(entry.isIntersecting);
       if (!entry.isIntersecting) setOpen(false);
-    }, { rootMargin: '-70px 0px 0px' });
+    }, { rootMargin: '-96px 0px 0px' });
     observer.observe(element);
     return () => {
       observer.disconnect();
       size.disconnect();
-      reduced.removeEventListener('change', draw);
-      page?.style.removeProperty('--drawer-offset');
-      window.removeEventListener('scroll', onScroll);
-      element.removeEventListener('wheel', onWheel);
-      element.removeEventListener('touchstart', onTouchStart);
-      element.removeEventListener('touchend', onTouchEnd);
-      window.removeEventListener('keydown', cancel);
-      window.removeEventListener('pointerdown', cancel);
-      cancel();
+      reduced.removeEventListener('change', schedule);
+      window.removeEventListener('scroll', schedule);
+      cancelAnimationFrame(frame);
     };
   }, []);
 

@@ -2,8 +2,6 @@ import { ProductShowcase } from '@/components/product-showcase';
 import type { Metadata } from 'next';
 import Link from '@/components/site-link';
 import { ArrowRight, Lightbulb } from 'lucide-react';
-import { ProductCatalog } from '@/components/product-catalog';
-import { products } from '@/lib/products';
 import styles from './products.module.css';
 import { ApplicationExplorer } from '@/components/application-explorer';
 import { InteriorReveal } from '@/components/interior-reveal';
@@ -18,7 +16,6 @@ export default function ProductsPage() {
   return (
     <main className={`page-main ${styles.page}`}>
       <ProductShowcase />
-      <ProductCatalog products={products} />
       <InteriorReveal>
         <ApplicationExplorer kind="lighting" />
       </InteriorReveal>

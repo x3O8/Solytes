@@ -177,7 +177,11 @@
   opacity: 0.3;
   cursor: default;
 }
-.quantity output {
+.quantity input {
+  width: 38px;
+  height: 32px;
+  background: transparent;
+  border: 0;
   min-width: 28px;
   padding-inline: 3px;
   font-size: 12px;
@@ -264,31 +268,6 @@
 }
 .primaryButton:hover {
   background: var(--primary-hover, #d84a0e);
-}
-.steps {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 6px;
-  margin: 0 26px 14px;
-  padding: 0;
-  list-style: none;
-}
-.steps li {
-  padding: 6px 8px;
-  border-radius: 8px;
-  background: var(--stone);
-  color: var(--muted);
-  font-size: 10.5px;
-  font-weight: 600;
-  text-align: center;
-}
-.stepDone {
-  background: #eaf4ec;
-  color: var(--forest);
-}
-.stepActive {
-  background: var(--forest);
-  color: #fff;
 }
 .whatsappButton {
   display: flex;
@@ -410,4 +389,26 @@
   .dialog[open] {
     animation: none;
   }
+}
+
+.undo {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 24px;
+  gap: 12px;
+  background: #eff6f3;
+  font-size: 13px;
+}
+.undo button {
+  border: 0;
+  background: transparent;
+  color: var(--forest);
+  text-decoration: underline;
+  font-weight: 700;
+  cursor: pointer;
+}
+@media (max-height: 680px) {
+  .dialog[open] { overflow-y: auto; }
+  .content { flex: none; overflow: visible; }
 }

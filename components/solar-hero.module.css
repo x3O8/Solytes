@@ -2,13 +2,16 @@
   position: relative;
   isolation: isolate;
   z-index: 3;
-  box-shadow: 0 16px 40px #09191230;
   height: 100svh;
   min-height: 420px;
   overflow: hidden;
   background: #157db2;
   color: white;
   font-family: 'Helvetica Neue', Arial, sans-serif;
+}
+.scene {
+  transform: scale(var(--scene-scale, 1));
+  transform-origin: center bottom;
 }
 .scene, .hero::after {
   position: absolute;
@@ -89,6 +92,7 @@
   @keyframes hint { 50% { transform: translateY(10px); opacity: .45; } }
 }
 .bottom {
+  transform: translateY(calc(-1 * var(--scene-inset, 0px))) scale(var(--scene-scale, 1));
   position: absolute;
   inset: auto 2.45% 4.4%;
   display: grid;

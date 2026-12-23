@@ -4,18 +4,8 @@ import { ArrowRight } from 'lucide-react';
 import { useState } from 'react';
 import Image from '@/components/optimized-image';
 import Link from '@/components/site-link';
-import { ProductBanner } from '@/components/product-showcase';
-import { formatPrice, products } from '@/lib/products';
+import { ProductShowcase } from '@/components/product-showcase';
 import styles from './solar-journey.module.css';
-
-const picks = [
-  'solytes-multi-window-street-light-120w',
-  'solytes-aluminium-flood-light-200w',
-  'halo-garden-light',
-  'solytes-5050-lens-street-light-300w',
-  'solytes-abs-solar-flood-light-100w',
-  'arc-solar-wall-light',
-].map(slug => products.find(product => product.slug === slug));
 
 function Estimate() {
   const [units, setUnits] = useState(450);
@@ -60,23 +50,7 @@ function ProductionChart() {
 export function SolarJourney() {
   return (
     <div className={styles.journey}>
-      <div id="featured" tabIndex={-1}>
-        <div className={styles.stage}>
-          <ProductBanner />
-          <div className={styles.shop}>
-            <nav className={styles.row} aria-label="Selected solar lights">
-              {picks.map(item => item && (
-                <Link key={item.slug} href={`/products/${item.slug}`}>
-                  <Image src={item.image} width={180} height={132} alt="" />
-                  <span>{item.name.replace(/^Solytes /, '')}</span>
-                  <b>{formatPrice(item.price)}</b>
-                </Link>
-              ))}
-            </nav>
-            <Link href="/products" className={styles.action}>Shop now <ArrowRight size={18} /></Link>
-          </div>
-        </div>
-      </div>
+      <ProductShowcase home />
       <section id="services" className={styles.roof} aria-labelledby="roof-title">
         <div className={styles.copy}>
           <h2 id="roof-title">Solar for your home</h2>
