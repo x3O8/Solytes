@@ -34,9 +34,8 @@ export function SolarHero({ modelCount }: { modelCount: number }) {
   useEffect(() => {
     const element = hero.current;
     if (!element) return;
-    // Let native scrolling finish before settling a partial hero in either direction.
     const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-    // Keep the offers and roof still underneath the moving hero. The anchor
+    // Keep the offers still underneath the moving hero. The anchor
     // wrappers remain in normal flow so hash links keep their real positions.
     const page = element.parentElement;
     let height = element.offsetHeight;
@@ -51,20 +50,60 @@ export function SolarHero({ modelCount }: { modelCount: number }) {
     size.observe(element);
     reduced.addEventListener('change', draw);
     draw();
+    let frame = 0;
+    let destination = 0;
     let previous = window.scrollY;
-    let settle = 0;
+    let direction = 0;
+    function cancel() {
+      cancelAnimationFrame(frame);
+      frame = 0;
+    }
+    function glide(target: number) {
+      if (frame && destination === target) return;
+      cancel();
+      destination = target;
+      const from = window.scrollY;
+      const start = performance.now();
+      const duration = 180 + 240 * Math.abs(target - from) / height;
+      function step(now: number) {
+        const t = Math.min(1, Math.max(0, (now - start) / duration));
+        window.scrollTo({ top: target + (from - target) * (1 - t) ** 3, behavior: 'instant' });
+        draw();
+        frame = t < 1 ? requestAnimationFrame(step) : 0;
+      }
+      frame = requestAnimationFrame(step);
+    }
+    function canGlide() {
+      return !reduced.matches && height <= window.innerHeight + 2;
+    }
+    function onWheel(event: WheelEvent) {
+      const y = window.scrollY;
+      if (!canGlide() || event.ctrlKey || event.defaultPrevented ||
+          Math.abs(event.deltaY) <= Math.abs(event.deltaX) ||
+          y < 0 || y >= height || (!frame && !y && event.deltaY < 0)) return;
+      if (event.cancelable) event.preventDefault();
+      glide(event.deltaY > 0 ? height : 0);
+    }
     function onScroll() {
-      clearTimeout(settle);
       const y = window.scrollY;
       if (previous <= height || y <= height) draw();
-      const up = y < previous;
+      direction = Math.sign(y - previous);
       previous = y;
-      if (reduced.matches || y <= 0 || y >= height) return;
-      settle = window.setTimeout(() => {
-        if (reduced.matches || height > window.innerHeight + 2) return;
-        window.scrollTo({ top: up ? 0 : height, behavior: 'smooth' });
-      }, 110);
+      if (y > height) cancel();
     }
+    function onTouchEnd() {
+      if (canGlide() && direction && window.scrollY > 0 && window.scrollY < height)
+        glide(direction > 0 ? height : 0);
+    }
+    function onTouchStart() {
+      direction = 0;
+      cancel();
+    }
+    element.addEventListener('wheel', onWheel, { passive: false });
+    element.addEventListener('touchstart', onTouchStart, { passive: true });
+    element.addEventListener('touchend', onTouchEnd, { passive: true });
+    window.addEventListener('keydown', cancel);
+    window.addEventListener('pointerdown', cancel);
     window.addEventListener('scroll', onScroll, { passive: true });
     const observer = new IntersectionObserver(([entry]) => {
       setVisible(entry.isIntersecting);
@@ -77,7 +116,12 @@ export function SolarHero({ modelCount }: { modelCount: number }) {
       reduced.removeEventListener('change', draw);
       page?.style.removeProperty('--drawer-offset');
       window.removeEventListener('scroll', onScroll);
-      clearTimeout(settle);
+      element.removeEventListener('wheel', onWheel);
+      element.removeEventListener('touchstart', onTouchStart);
+      element.removeEventListener('touchend', onTouchEnd);
+      window.removeEventListener('keydown', cancel);
+      window.removeEventListener('pointerdown', cancel);
+      cancel();
     };
   }, []);
 

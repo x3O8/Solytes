@@ -8354,3 +8354,36 @@ body:has([data-solar-hero][data-in-view]) :is(.cinematic-header, .wa-fab, .mobil
   display: none;
 }
 #catalog-title { scroll-margin-top: 110px; }
+
+.home-wireframe .home-kerala {
+  min-height: 100dvh;
+  display: grid;
+  align-content: center;
+  grid-template-columns: minmax(0, 1fr);
+}
+.home-wireframe .home-kerala-copy > p {
+  font-size: clamp(16px, 1.15vw, 21px);
+  line-height: 1.6;
+  max-width: 54ch;
+}
+.company-belt {
+  list-style: none;
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: clamp(28px, 4vw, 72px);
+  padding: 28px var(--page-gutter);
+  overflow-x: auto;
+  scrollbar-width: thin;
+  border-block: 1px solid #17291f12;
+}
+.company-belt li { flex: none; }
+.company-belt img { display: block; width: clamp(105px, 10vw, 170px); height: 68px; object-fit: contain; }
+@media (max-width: 780px) {
+  .home-wireframe .kerala-map-image { display: none; }
+  .home-wireframe .kerala-map {
+    opacity: .13;
+    background: radial-gradient(circle, #14574b 1.6px, transparent 1.8px) 0 0 / 6px 6px;
+    mask: url('/kerala-map-mask.svg') center / auto 96% no-repeat;
+  }
+}

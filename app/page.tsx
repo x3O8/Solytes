@@ -2,18 +2,19 @@
 
 import Image from '@/components/optimized-image';
 import Link from '@/components/site-link';
-import {
-  ArrowRight,
-  Calculator,
-  ChevronDown,
-  MessageCircle,
-} from 'lucide-react';
-import { useState } from 'react';
+import { ArrowRight, ChevronDown } from 'lucide-react';
 import { SolarHero } from '@/components/solar-hero';
 import { ContactSection } from '@/components/contact-form';
-import { buildWhatsAppHref } from '@/lib/contact';
-import { formatPrice, products } from '@/lib/products';
+import { products } from '@/lib/products';
 import { SolarJourney } from '@/components/solar-journey';
+
+// In the same order as the numbered images in public/company-logos.
+const companies = [
+  'Panasonic', 'Premier Energies', 'Adani Solar', 'ReNew Power', 'Waaree',
+  'Vikram Solar', 'ABB', 'REC', 'Delta', 'Growatt',
+  'Kirloskar Solar', '', 'Deye', 'Gautam Solar', 'Rayzon Solar',
+];
+
 const frequentlyAskedQuestions = [
   {
     question: 'Is solar a good fit for my home or site?',
@@ -48,10 +49,6 @@ const frequentlyAskedQuestions = [
 ];
 
 export default function Home() {
-  const [monthlyUnits, setMonthlyUnits] = useState(450);
-  const quickEstimate = Math.ceil((monthlyUnits / 30 / 3.51) * 1.1 * 2) / 2;
-  const estMonthlySavings = Math.round((monthlyUnits * 7.2) / 100) * 100;
-  const estAnnualSavings = estMonthlySavings * 12;
   return (
     <main className="home-page home-wireframe">
       <SolarHero modelCount={products.length} />
@@ -72,88 +69,26 @@ export default function Home() {
             />
           </figure>
           <div className="home-kerala-copy">
-            <span className="home-kerala-label">Based in Calicut since 2018</span>
+            <span className="home-kerala-label">About Solytes · Calicut, Kerala</span>
             <h2 id="kerala-heading">Your local solar team in Kerala.</h2>
             <p>
-              From Kasaragod to Thiruvananthapuram, we help homeowners and businesses choose outdoor lighting, plan rooftop systems and keep their panels clean.
+              Since 2018, our Calicut team has helped homeowners and businesses across Kerala choose solar lighting and rooftop systems that fit their space.
+            </p>
+            <p>
+              For a courtyard or driveway, we look at where you need light and how far it needs to reach. For a rooftop, we start with your electricity bill, measure usable space and check where shade falls.
+            </p>
+            <p>
+              We source the equipment, install and test it, then show you how to track production. If output drops, you can come back to the same team for cleaning and maintenance.
             </p>
           </div>
         </div>
-      </section>
-
-      <section className="home-planning shell">
-        <div className="home-planning-copy">
-          <span className="kicker">
-            <Calculator size={14} /> Estimate your system size
-          </span>
-          <h2>How much solar does your home need?</h2>
-          <p>
-            Find the units on your electricity bill. If you’re billed every two months, divide that number by two to get your monthly average.
-          </p>
-        </div>
-        <div className="home-planning-visual">
-          <Image
-            src="/solar-landscape-continuum.png"
-            alt="Solar panels across an open green landscape"
-            fill
-            sizes="(max-width: 760px) 100vw, 52vw"
-          />
-          <aside
-            className="home-quick-calculator"
-            aria-labelledby="quick-calc-title"
-          >
-            <span className="home-quick-label">Quick solar estimate</span>
-            <h3 id="quick-calc-title">How much power do you use?</h3>
-            <label htmlFor="home-monthly-units">
-              Electricity use <b>{monthlyUnits} units / month</b>
-            </label>
-            <input
-              id="home-monthly-units"
-              type="range"
-              min="100"
-              max="2000"
-              step="50"
-              value={monthlyUnits}
-              onChange={(event) => setMonthlyUnits(Number(event.target.value))}
-            />
-            <output htmlFor="home-monthly-units" aria-live="polite">
-              <span>Estimated system size</span>
-              <strong>{quickEstimate} kW</strong>
-              <div className="quick-calc-savings">
-                <div>
-                  <small>Est. monthly saving</small>
-                  <b>{formatPrice(estMonthlySavings)}</b>
-                </div>
-                <div>
-                  <small>Est. yearly saving</small>
-                  <b>{formatPrice(estAnnualSavings)}</b>
-                </div>
-              </div>
-              <small>
-                Indicative estimate based on typical Kerala sun and residential
-                tariff. Actual results depend on site and usage.
-              </small>
-            </output>
-            <div className="quick-calc-actions">
-              <Link
-                href={`/calculator?units=${monthlyUnits}`}
-                className="button"
-              >
-                Get my detailed estimate <ArrowRight size={17} />
-              </Link>
-              <a
-                href={buildWhatsAppHref(
-                  `Hi Solytes, my monthly usage is ~${monthlyUnits} units (calculator suggested ${quickEstimate} kW). Can you share a rooftop solar quote?`,
-                )}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="quick-calc-wa"
-              >
-                <MessageCircle size={15} aria-hidden="true" /> Send on WhatsApp
-              </a>
-            </div>
-          </aside>
-        </div>
+        <ul className="company-belt" aria-label="Company logos">
+          {companies.map((name, i) => (
+            <li key={name}>
+              <Image src={`/company-logos/${i + 1}.png`} alt={name} width={140} height={68} />
+            </li>
+          ))}
+        </ul>
       </section>
 
       <section className="home-faq" aria-labelledby="home-faq-title">
