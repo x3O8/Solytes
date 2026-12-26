@@ -16,15 +16,15 @@ const links = [
 
 const services = [
   {
-    title: 'Products', image: '/solar-application-garden.png', href: '/products',
+    title: 'Products', action: 'Shop lights', image: '/solar-application-garden.png', href: '/products',
     description: 'Find solar lights for garden paths, driveways and streets.',
   },
   {
-    title: 'Installation', image: '/home-process-deliver.png', href: '/solar-installation',
+    title: 'Installation', action: 'Plan installation', image: '/home-process-deliver.png', href: '/solar-installation',
     description: 'We survey your roof, size your system and install your panels.',
   },
   {
-    title: 'Cleaning', image: '/solar-tour/brush.jpg', href: '/panel-cleaning',
+    title: 'Cleaning', action: 'Book cleaning', image: '/solar-tour/brush.jpg', href: '/panel-cleaning',
     description: 'We clear dust and debris so more sunlight reaches your panels.',
   },
 ];
@@ -151,16 +151,19 @@ export function SolarHero({ modelCount }: { modelCount: number }) {
             </div>
           </div>
         </div>
-        <h2 id="services-heading" className={styles.heading}>What do we do?</h2>
+        <h2 id="services-heading" className={styles.heading}>What do <em>we</em> do?</h2>
         <div className={styles.cards} aria-labelledby="services-heading" role="group">
-          {services.map(({ title, image, href, description }) => (
+          {services.map(({ title, image, href, description, action }) => (
             <Link className={styles.card} key={title} href={href}>
               <div className={styles.front} aria-hidden="true" />
               <div className={styles.back}>
-                <Image src={image} alt="" fill sizes="(max-width: 760px) 90vw, 32vw" loading="eager" />
+                <div className={styles.photo}>
+                  <Image src={image} alt="" fill sizes="(max-width: 760px) 40vw, 32vw" loading="eager" />
+                </div>
                 <div className={styles.copy}>
-                  <h3>{title}<ArrowUpRight aria-hidden="true" /></h3>
+                  <h3>{title}</h3>
                   <p>{description}</p>
+                  <span className={styles.action}>{action}<ArrowUpRight size={17} aria-hidden="true" /></span>
                 </div>
               </div>
             </Link>

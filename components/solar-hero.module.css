@@ -187,8 +187,9 @@
   position: absolute;
   inset: 0 0 auto;
   height: 21svh;
-  display: grid;
-  place-items: center;
+  padding-left: 5%;
+  align-content: center;
+  text-align: left;
   margin: 0;
   color: #15362d;
   font: 500 min(6vw, 10svh)/1 'Helvetica Neue', Arial, sans-serif;
@@ -196,6 +197,11 @@
   opacity: var(--heading);
   transform: translateY(calc(24px * (1 - var(--heading))));
   pointer-events: none;
+}
+.heading em {
+  font-family: Georgia, 'Times New Roman', serif;
+  font-style: italic;
+  font-weight: 400;
 }
 .cards {
   display: grid;
@@ -239,47 +245,70 @@
 .card:nth-child(3) .front::before { left: -200%; }
 .back {
   transform: rotateY(180deg);
-  display: flex;
-  align-items: end;
-  background: #12322c;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  background: white;
+  color: #15362d;
+  box-shadow: 0 0 0 1px #15362d1a;
 }
-.card img { object-fit: cover; transition: transform .6s ease; }
-.card:nth-child(2) img { object-position: 26% center; }
+.photo {
+  position: relative;
+  min-height: 0;
+  mask-image: linear-gradient(black 56%, transparent);
+}
+.photo img { object-fit: cover; }
+.card:nth-child(2) img { object-position: 26% 65%; }
 .card:nth-child(3) img { object-position: 78% center; }
 .copy {
-  position: relative;
-  width: 100%;
-  padding: 22% 7% 8%;
-  background: linear-gradient(transparent, #051916d9 55%, #051916f5);
+  min-height: 32svh;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 0 7% min(7%, 4svh);
+  gap: clamp(8px, 1.5svh, 20px);
 }
 .copy h3 {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
   margin: 0;
-  font-size: clamp(21px, 3vw, 60px);
+  color: #15362d;
+  font-size: clamp(24px, min(2.8vw, 5.5svh), 56px);
   font-weight: 500;
   line-height: 1.1;
   letter-spacing: -.045em;
 }
 .copy p {
-  margin: .7em 0 0;
-  font-size: clamp(14px, 1.17vw, 21px);
-  line-height: 1.42;
+  margin: 0 0 .5em;
+  color: #485b54;
+  font-size: clamp(14px, min(1.16vw, 2.3svh), 21px);
+  line-height: 1.45;
   text-wrap: pretty;
 }
-.card svg {
-  width: 1.2em;
-  height: 1.2em;
-  padding: .21em;
-  border-radius: 50%;
-  background: white;
-  color: #15362d;
+.action {
+  margin-top: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: .7em;
+  border-radius: 100px;
+  padding: .95em 1.4em;
+  color: #14251e;
+  background: #ff792e;
+  font-size: clamp(13px, 1vw, 17px);
+  font-weight: 600;
+  line-height: 1.15;
 }
-.card:is(:hover, :focus-visible) svg { background: #ff792e; }
+.card:is(:hover, :focus-visible) .action { background: #ff914f; }
 .card:focus-visible { transform: rotateY(180deg); outline: 3px solid #ff792e; }
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  .track[data-ready] .card:hover img { transform: scale(1.045); }
+  .back { transition: transform .28s ease, box-shadow .28s ease; }
+  .track[data-ready] .card:hover .back {
+    transform: rotateY(180deg) scale(1.025);
+    box-shadow: 0 8px 24px #15362d1c, 0 0 0 1px #15362d10;
+  }
+}
+@media (max-height: 540px) and (orientation: landscape) {
+  .copy { padding: 0 6% 4%; gap: 5px; }
+  .copy h3 { font-size: 21px; }
+  .copy p { font-size: 12px; line-height: 1.25; margin: 0; }
+  .action { font-size: 12px; padding: .6em 1em; }
 }
 @media (max-aspect-ratio: 6/5) {
   .front::before { transform: translateX(-14%) scaleX(1.45); transform-origin: left; }
@@ -303,9 +332,13 @@
   .cards .card .front::before { width: 100%; height: 300%; left: 0; }
   .card:nth-child(2) .front::before { top: -100%; }
   .card:nth-child(3) .front::before { top: -200%; }
-  .copy { padding: 10% 5% 4%; }
-  .copy h3 { font-size: clamp(22px, 6.5vw, 36px); }
-  .copy p { margin-top: .3em; font-size: clamp(13px, 3.5vw, 18px); }
+  .back { grid-template: 1fr / 39% 1fr; }
+  .photo { mask-image: linear-gradient(to right, black 55%, transparent); }
+  .copy { min-height: 0; justify-content: center; padding: 0 6% 0 2%; gap: clamp(5px, 1svh, 12px); }
+  .copy h3 { font-size: clamp(20px, 5.8vw, 34px); }
+  .copy p { margin: 0; font-size: clamp(12px, 3.4vw, 17px); line-height: 1.3; }
+  .action { margin: 0; font-size: clamp(12px, 3.2vw, 16px); padding: .72em 1em; }
+
 }
 @media (prefers-reduced-motion: reduce) {
   .track { height: auto; --split: 1; --heading: 1; }
