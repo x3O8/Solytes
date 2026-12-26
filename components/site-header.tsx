@@ -96,7 +96,13 @@ export function SiteHeader() {
   }
 
   useEffect(() => {
-    const update = () => setScrolled(window.scrollY > 50);
+    let previous: boolean | undefined;
+    const update = () => {
+      const next = window.scrollY > 50;
+      if (next === previous) return;
+      previous = next;
+      setScrolled(next);
+    };
     update();
     window.addEventListener('scroll', update, { passive: true });
     return () => window.removeEventListener('scroll', update);

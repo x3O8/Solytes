@@ -9,8 +9,8 @@ const services = {
     label: 'Residential solar · EPC',
     title: 'Rooftop solar for your home',
     intro: 'How much solar does your home need? We’ll check your electricity bill and roof space, then design, install and test a system that fits.',
-    image: '/solar-application-home.png',
-    alt: 'A home in Kerala with solar panels on the roof',
+    image: '/solar-tour/installation.jpg',
+    alt: 'Installers mounting solar panels on a pitched roof',
     action: 'Request an assessment',
     steps: [
       ['Site assessment', 'Share your location and a recent electricity bill. We’ll check usable roof space, shade and access with you.'],
@@ -24,8 +24,8 @@ const services = {
     label: 'Rooftop care',
     title: 'Panel cleaning and maintenance',
     intro: 'Seeing lower output on sunny days? Dust and debris can block sunlight. Pin your roof on the map or enter your town for a service quote.',
-    image: '/solar-tour/cleaning.webp',
-    alt: 'A close view of dust and dry leaves on a rooftop solar panel',
+    image: '/solar-tour/maintenance.jpg',
+    alt: 'Technician brushing a solar array from a raised platform',
     action: 'Request panel care',
     steps: [
       ['Share your location', 'Choose your site on the map or type your locality. If you know how many panels you have, add that to your request.'],

@@ -1,11 +1,8 @@
-type Settings = { url?: string; token?: string };
+type Database = { projectUrl?: string; publishableKey?: string };
+type Settings = Database & { url?: string; token?: string };
 const reply = (status: number, body: object) =>
   Response.json(body, { status, headers: { 'Cache-Control': 'no-store' } });
-export async function saveEnquiry(
-  request: Request,
-  settings: Settings,
-  send: typeof fetch = fetch,
-) {
+async function readSubmission(request: Request): Promise<Response | Record<string, unknown>> {
   const origin = request.headers.get('origin');
   if (origin && origin !== new URL(request.url).origin)
     return reply(403, { error: 'Submit this form from the SOLYTES website.' });
@@ -41,6 +38,54 @@ export async function saveEnquiry(
   }
   if (!data || typeof data !== 'object')
     return reply(400, { error: 'Invalid enquiry.' });
+  return data;
+}
+
+async function insertOnce(
+  settings: Database,
+  operation: 'submit_enquiry' | 'subscribe_newsletter',
+  row: Record<string, string>,
+  send: typeof fetch,
+) {
+  const { projectUrl, publishableKey } = settings;
+  if (!projectUrl || !publishableKey || !publishableKey.startsWith('sb_publishable_')) return false;
+  try {
+    const endpoint = new URL('/rest/v1/rpc/' + operation, projectUrl);
+    if (endpoint.protocol !== 'https:' || !endpoint.hostname.endsWith('.supabase.co')) return false;
+    const response = await send(endpoint, {
+      method: 'POST',
+      headers: {
+        apikey: publishableKey,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify(row),
+      redirect: 'error',
+      signal: AbortSignal.timeout(10000),
+    });
+    return response.ok && (await response.json()) === true;
+  } catch {
+    return false;
+  }
+}
+
+export async function subscribe(request: Request, settings: Database, send: typeof fetch = fetch) {
+  const data = await readSubmission(request);
+  if (data instanceof Response) return data;
+  const email = typeof data.email === 'string' ? data.email.trim().toLowerCase() : '';
+  if (email.length > 254 || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email))
+    return reply(400, { error: 'Enter a valid email address.' });
+  if (!await insertOnce(settings, 'subscribe_newsletter', { email }, send))
+    return reply(503, { error: 'Sign-up is unavailable. Please try again later.' });
+  return reply(200, { ok: true });
+}
+
+export async function saveEnquiry(
+  request: Request,
+  settings: Settings,
+  send: typeof fetch = fetch,
+) {
+  const data = await readSubmission(request);
+  if (data instanceof Response) return data;
   const limits = {
     name: 120,
     phone: 40,
@@ -72,6 +117,11 @@ export async function saveEnquiry(
     )
   )
     return reply(400, { error: 'Please refresh this page and try again.' });
+  if (settings.projectUrl && settings.publishableKey) {
+    const saved = await insertOnce(settings, 'submit_enquiry', { ...values, id: data.id }, send);
+    return saved ? reply(200, { ok: true, id: data.id })
+      : reply(502, { error: 'We could not save your enquiry. Please retry or email info@solytes.com.' });
+  }
   if (!settings.url || !settings.token)
     return reply(503, {
       error:

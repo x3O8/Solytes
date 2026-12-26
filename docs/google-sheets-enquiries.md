@@ -1,3 +1,5 @@
+> The website now saves submissions in Supabase. See [Supabase forms](./supabase-forms.md). The following instructions cover the legacy Sheets receiver only.
+
 # Activate Google Sheets enquiries
 
 Sheet: https://docs.google.com/spreadsheets/d/1Jm8y0N3rqHu1cvWvODouUBIcovjsIE-OYZm6z2YFl24/edit

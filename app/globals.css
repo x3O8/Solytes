@@ -8499,3 +8499,14 @@ body:has([data-solar-hero][data-in-view]) :is(.cinematic-header, .wa-fab, .mobil
     mask: url('/kerala-map-mask.svg') center / auto 96% no-repeat;
   }
 }
+
+.footer-signup { width: min(100%, 390px); }
+.footer-signup label { display: block; color: #15362d; font-size: clamp(19px, 1.6vw, 26px); font-weight: 600; line-height: 1.18; letter-spacing: -.035em; }
+.footer-field-card .footer-signup p { margin: 9px 0 14px; font-size: 14px; }
+.footer-signup > div { display: flex; padding: 4px; background: white; border: 1px solid #b4c6c0; border-radius: 28px; }
+.footer-signup > div:focus-within { outline: 2px solid #315b51; }
+.footer-signup input { flex: 1; min-width: 0; border: 0; outline: none; padding: 0 10px; font-size: 16px; background: transparent; }
+.footer-signup button { background: #ff792e; color: #15281e; font-size: 13px; font-weight: 650; border-radius: 24px; padding: 12px 15px; cursor: pointer; }
+.footer-signup button:hover { background: #ff914f; }
+.footer-signup button:disabled { cursor: wait; }
+.footer-signup [role=status] { display: block; margin-top: 8px; font-size: 13px; color: #15362d; }

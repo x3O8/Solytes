@@ -1,0 +1,24 @@
+# Solytes
+
+> Solytes supplies solar lighting, installs rooftop solar systems and provides panel maintenance in Kerala, India. The team is based in Calicut (Kozhikode).
+
+## Choose a service
+
+- [Solar lighting catalog](https://www.solytes.com/products): Compare current lighting models, specifications and prices. Add products to a quote basket to request a quote.
+- [Rooftop solar installation](https://www.solytes.com/solar-installation): Request a site assessment, system design and installation for a home.
+- [Solar calculator](https://www.solytes.com/calculator): Estimate system size and roof space from an electricity bill. A site visit confirms suitability.
+- [Panel cleaning and maintenance](https://www.solytes.com/panel-cleaning): Request a cleaning quote using the site location and panel details.
+
+## Explore products
+
+- [Nova integrated street light](https://www.solytes.com/products/nova-integrated-street-light): Roads and shared outdoor spaces.
+- [Halo garden light](https://www.solytes.com/products/halo-garden-light): Garden paths and landscaping.
+- [Shield motion wall light](https://www.solytes.com/products/shield-motion-wall-light): Motion-activated outdoor lighting.
+- [Focus landscape spotlight](https://www.solytes.com/products/focus-landscape-spotlight): Accent lighting for outdoor features.
+
+## Projects and support
+
+- [Project portfolio](https://www.solytes.com/projects): Solar project examples.
+- [About Solytes](https://www.solytes.com/about): Company background.
+- [Contact Solytes](https://www.solytes.com/contact): Ask about pricing, installation coverage, site visits or product availability. Email info@solytes.com or call +91 7561028248.
+- [Sitemap](https://www.solytes.com/sitemap.xml): All public product and service pages.

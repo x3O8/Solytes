@@ -161,7 +161,7 @@
 
 .track {
   --shrink: 0;
-  --intro: 1;
+  --fade: 0;
   --split: 0;
   --heading: 0;
   --radius: clamp(16px, 1.7vw, 28px);
@@ -179,8 +179,9 @@
   position: absolute;
   inset: 0;
   background:
-    linear-gradient(155deg, #e7f6ffe0, #e7f6ffad 65%, #f7fcffed),
-    url('/optimized/solar-sky-scroll-background-v2-179322c330cb-941.webp') center 30% / cover;
+    radial-gradient(ellipse at 95% 8%, #fff3aca6, transparent 41%),
+    linear-gradient(155deg, #83dfff99, #b3edff70 56%, #f0fcffdb),
+    url('/optimized/solar-sky-scroll-background-v2-179322c330cb-941.webp') center 38% / cover;
 }
 .target { position: absolute; bottom: 100svh; }
 .track .hero, .cards {
@@ -191,7 +192,7 @@
   border-radius: calc(var(--radius) * var(--shrink));
   overflow: hidden;
 }
-.name, .nav, .bottom, .hero::after { opacity: var(--intro); }
+.name, .nav, .bottom, .hero::after { opacity: calc(1 - var(--fade)); }
 .heading {
   position: absolute;
   inset: 0 var(--edge) auto;
@@ -217,7 +218,7 @@
 .heading p {
   max-width: 42ch;
   margin: 0;
-  color: #354f55;
+  color: #12343e;
   font-size: clamp(14px, min(1.2vw, 2.3svh), 20px);
   line-height: 1.5;
 }
@@ -281,8 +282,8 @@
   mask-image: linear-gradient(black 56%, transparent);
 }
 .photo img { object-fit: cover; }
-.card:nth-child(2) img { object-position: 26% 65%; }
-.card:nth-child(3) img { object-position: 78% center; }
+.card:nth-child(2) img { object-position: 36% center; }
+.card:nth-child(3) img { object-position: 38% center; }
 .copy {
   min-height: 29svh;
   display: flex;

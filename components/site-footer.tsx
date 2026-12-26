@@ -1,3 +1,4 @@
+import { FooterNewsletter } from "./footer-newsletter";
 import Image from '@/components/optimized-image';
 import Link from '@/components/site-link';
 import { Camera, Mail, MessageCircle, Phone } from 'lucide-react';
@@ -26,9 +27,7 @@ export function SiteFooter() {
         </div>
         <div className="shell footer-columns">
           <div className="footer-brand">
-            <p>
-              Solar lighting, rooftop installation and panel cleaning. Calicut, Kerala · Est. 2018.
-            </p>
+            <FooterNewsletter />
           </div>
           <nav aria-label="Explore Solytes">
             <span>Explore</span>
@@ -42,6 +41,7 @@ export function SiteFooter() {
           <nav aria-label="Company">
             <span>Company</span>
             <Link href="/about">About us</Link>
+            <a href="/photo-credits.txt">Photo credits</a>
             <Link href="/#home-faq-title">FAQ</Link>
             <Link href="/contact">Contact</Link>
           </nav>

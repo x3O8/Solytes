@@ -20,11 +20,11 @@ const services = [
     description: 'Find solar lights for garden paths, driveways and streets.',
   },
   {
-    title: 'Home installation', action: 'Learn More', image: '/home-process-deliver.png', href: '/solar-installation',
+    title: 'Home installation', action: 'Learn More', image: '/solar-tour/installation.jpg', href: '/solar-installation',
     description: 'We survey your roof, size your system and install your panels.',
   },
   {
-    title: 'Maintenance and cleaning', action: 'Learn More', image: '/solar-tour/brush.jpg', href: '/panel-cleaning',
+    title: 'Maintenance and cleaning', action: 'Learn More', image: '/solar-tour/maintenance.jpg', href: '/panel-cleaning',
     description: 'Keep panels clean and track how much power they produce.',
   },
 ];
@@ -57,24 +57,32 @@ export function SolarHero({ modelCount }: { modelCount: number }) {
     if (!element) return;
     const reduced = matchMedia('(prefers-reduced-motion: reduce)');
     const stage = element.lastElementChild as HTMLElement;
+    let top = 0;
+    let distance = 0;
     let frame = 0;
     let last = -1;
     const draw = () => {
       frame = 0;
-      const distance = element.offsetHeight - stage.offsetHeight;
+
       const progress = reduced.matches || !distance ? 0 :
-        Math.min(1, Math.max(0, -element.getBoundingClientRect().top / distance));
+        Math.min(1, Math.max(0, (window.scrollY - top) / distance));
       if (last === progress) return;
       const lastProgress = last;
       last = progress;
-      const style = element.style;
-      style.setProperty('--shrink', String(phase(progress, 0, .62)));
-      style.setProperty('--intro', String(1 - phase(progress, .02, .32)));
-      style.setProperty('--split', String(phase(progress, .32, .56)));
-      style.setProperty('--heading', String(phase(progress, .49, .76)));
+      // Write only phases that changed, especially while the cards turn.
+      const update = (property: string, start: number, end: number, turn = false) => {
+        if (lastProgress >= 0 && ((progress <= start && lastProgress <= start) ||
+          (progress >= end && lastProgress >= end))) return;
+        const value = phase(progress, start, end);
+        element.style.setProperty(property, turn ? `${180 * value}deg` : String(value));
+      };
+      update('--shrink', 0, .62);
+      update('--fade', .02, .32);
+      update('--split', .32, .56);
+      update('--heading', .49, .76);
       services.forEach((_, index) => {
         const start = .49 + index * .07;
-        style.setProperty(`--turn-${index}`, `${180 * phase(progress, start, start + .3)}deg`);
+        update(`--turn-${index}`, start, start + .3, true);
       });
       element.toggleAttribute('data-split', progress >= .32);
       element.toggleAttribute('data-turning', progress >= .49);
@@ -84,12 +92,23 @@ export function SolarHero({ modelCount }: { modelCount: number }) {
     const schedule = () => {
       if (!frame) frame = requestAnimationFrame(draw);
     };
-    const size = new ResizeObserver(schedule);
+    const measure = () => {
+      top = element.getBoundingClientRect().top + window.scrollY;
+      distance = element.offsetHeight - stage.offsetHeight;
+      schedule();
+    };
+    const size = new ResizeObserver(measure);
+    size.observe(stage);
     size.observe(element);
     reduced.addEventListener('change', schedule);
-    window.addEventListener('scroll', schedule, { passive: true });
-    draw();
+    measure();
     const observer = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) {
+        window.addEventListener('scroll', schedule, { passive: true });
+      } else {
+        window.removeEventListener('scroll', schedule);
+      }
+      schedule();
       setVisible(entry.isIntersecting);
       if (!entry.isIntersecting) setOpen(false);
     }, { rootMargin: '-96px 0px 0px' });

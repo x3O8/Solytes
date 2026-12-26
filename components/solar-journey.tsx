@@ -13,7 +13,7 @@ const samples = Array.from({ length: 49 }, (_, i) => {
   return { clean, dusty: clean * 0.85 };
 });
 const x = (index: number) => 28 + index * 8;
-const y = (kw: number) => 166 - kw * 38;
+const y = (kw: number) => 138 - kw * 31;
 const line = (series: 'clean' | 'dusty') =>
   samples.map((sample, i) => `${x(i)},${y(sample[series]).toFixed(2)}`).join(' ');
 const cleanLine = line('clean');
@@ -35,29 +35,29 @@ function ProductionChart() {
         <div><span>Dusty panels</span><strong>{sample.dusty.toFixed(2)} <small>kW</small></strong></div>
       </div>
       <div className={styles.plot}>
-        <svg role="img" viewBox="0 0 438 202" aria-labelledby="production-graph-title">
+        <svg role="img" viewBox="0 0 438 172" aria-labelledby="production-graph-title">
           <title id="production-graph-title">Example solar output from 6 am to 6 pm. At noon clean panels produce 4 kW and dusty panels produce 3.4 kW.</title>
           <defs>
             <linearGradient id="output-fill" x1="0" y1="0" x2="0" y2="1">
-              <stop stopColor="#138367" stopOpacity=".19" />
-              <stop offset="1" stopColor="#138367" stopOpacity="0" />
+              <stop stopColor="#f5c400" stopOpacity=".19" />
+              <stop offset="1" stopColor="#f5c400" stopOpacity="0" />
             </linearGradient>
           </defs>
           {[0, 1, 2, 3, 4].map(kw => (
             <g key={kw}>
-              <line x1="28" x2="412" y1={y(kw)} y2={y(kw)} stroke="#dde4df" strokeDasharray={kw ? '3 4' : undefined} />
+              <line x1="28" x2="412" y1={y(kw)} y2={y(kw)} stroke="#e6e6e6" strokeDasharray={kw ? '3 4' : undefined} />
               <text x="10" y={y(kw) + 4}>{kw}</text>
             </g>
           ))}
           {['6 am', '9 am', 'Noon', '3 pm', '6 pm'].map((label, i) =>
-            <text key={label} x={x(i * 12)} y="194" textAnchor="middle">{label}</text>
+            <text key={label} x={x(i * 12)} y="163" textAnchor="middle">{label}</text>
           )}
           <polygon points={cleanLine} fill="url(#output-fill)" />
-          <polyline points={cleanLine} stroke="#08765d" />
-          <polyline points={dustyLine} stroke="#bf5017" strokeDasharray="6 5" />
-          <line x1={x(index)} x2={x(index)} y1="10" y2="166" stroke="#54756a" strokeWidth="1.4" strokeDasharray="3 4" />
-          <circle cx={x(index)} cy={y(sample.clean)} r="6" fill="#08765d" />
-          <circle cx={x(index)} cy={y(sample.dusty)} r="6" fill="#bf5017" />
+          <polyline points={cleanLine} stroke="var(--clean)" />
+          <polyline points={dustyLine} stroke="var(--dusty)" strokeDasharray="6 5" />
+          <line x1={x(index)} x2={x(index)} y1="10" y2="138" stroke="#696969" strokeWidth="1.4" strokeDasharray="3 4" />
+          <circle cx={x(index)} cy={y(sample.clean)} r="6" fill="var(--clean)" />
+          <circle cx={x(index)} cy={y(sample.dusty)} r="6" fill="var(--dusty)" />
         </svg>
         <input type="range" aria-label="Compare output by time of day" min="0" max="48"
           value={index} aria-valuetext={`${time}, clean ${sample.clean.toFixed(2)} kW, dusty ${sample.dusty.toFixed(2)} kW`}
@@ -89,12 +89,12 @@ export function SolarJourney() {
             </div>
           </div>
           <div className={styles.photo}>
-            <Image src="/solar-application-home.png" alt="Rooftop solar installation on a Kerala home" fill sizes="(max-width: 800px) 94vw, 48vw" />
+            <Image src="/solar-tour/installation.jpg" alt="Installers mounting solar panels on a pitched roof" fill sizes="(max-width: 800px) 94vw, 48vw" />
           </div>
         </section>
         <section className={styles.service} aria-labelledby="care-title">
           <div className={styles.photo}>
-            <Image src="/solar-tour/cleaning.webp" alt="Dust and leaves on a rooftop solar panel" fill sizes="(max-width: 800px) 94vw, 48vw" />
+            <Image src="/solar-tour/maintenance.jpg" alt="Technician brushing a solar array from a raised platform" fill sizes="(max-width: 800px) 94vw, 48vw" />
           </div>
           <div className={styles.copy}>
             <span className={styles.label}><Droplets size={17} /> Maintenance</span>
