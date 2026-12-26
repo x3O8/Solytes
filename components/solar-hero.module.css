@@ -163,11 +163,10 @@
   --shrink: 0;
   --intro: 1;
   --split: 0;
-  --photo: 0;
-  --caption: 0;
+  --heading: 0;
   --radius: clamp(18px, 2.3vw, 40px);
   position: relative;
-  height: 210svh;
+  height: 245svh;
 }
 .stage {
   position: sticky;
@@ -184,99 +183,135 @@
   overflow: hidden;
 }
 .name, .nav, .bottom, .hero::after { opacity: var(--intro); }
+.heading {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 21svh;
+  display: grid;
+  place-items: center;
+  margin: 0;
+  color: #15362d;
+  font: 500 min(6vw, 10svh)/1 'Helvetica Neue', Arial, sans-serif;
+  letter-spacing: -.06em;
+  opacity: var(--heading);
+  transform: translateY(calc(24px * (1 - var(--heading))));
+  pointer-events: none;
+}
 .cards {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: calc(clamp(12px, 1.6vw, 32px) * var(--split));
+  top: calc(12% * var(--shrink) + 9% * var(--split));
+  bottom: calc(12% * var(--shrink) - 5% * var(--split));
 }
 @media (prefers-reduced-motion: no-preference) {
   .track:not([data-split]) .cards, .track[data-split] .hero { visibility: hidden; }
   .track:not([data-ready]) .card { pointer-events: none; }
-  .track:not([data-ready]) .card:focus-visible span { opacity: 1; }
+  .track[data-turning] .cards { overflow: visible; }
 }
 .card {
   position: relative;
-  isolation: isolate;
-  display: flex;
-  align-items: end;
-  overflow: hidden;
+  transform-style: preserve-3d;
+  transform: perspective(max(1200px, 110vw)) rotateY(var(--turn, 0deg));
   color: white;
-  background: #157db2;
   border-radius: calc(var(--radius) * var(--split));
 }
-/* Each third starts with the same crop as the original SVG field. */
-.card::before, .card::after, .card picture {
+.card:nth-child(1) { --turn: var(--turn-0); }
+.card:nth-child(2) { --turn: var(--turn-1); }
+.card:nth-child(3) { --turn: var(--turn-2); }
+.front, .back {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: inherit;
+  backface-visibility: hidden;
+  background: #157db2;
+}
+/* Each front shows one continuous third of the original field. */
+.front::before {
   content: '';
   position: absolute;
   inset: 0;
-  z-index: -1;
-}
-.card::before {
   width: 300%;
   background: url('/solytes-field.webp') center / 100% 100%;
 }
-.card:nth-child(2)::before { left: -100%; }
-.card:nth-child(3)::before { left: -200%; }
-.card picture { opacity: var(--photo); }
-.card img { width: 100%; height: 100%; object-fit: cover; transition: transform .6s ease; }
-.card::after {
-  opacity: var(--photo);
-  background: linear-gradient(transparent 40%, #071f21eb);
-}
-.card span {
-  width: 100%;
-  padding: clamp(14px, 2vw, 40px);
+.card:nth-child(2) .front::before { left: -100%; }
+.card:nth-child(3) .front::before { left: -200%; }
+.back {
+  transform: rotateY(180deg);
   display: flex;
-  justify-content: space-between;
+  align-items: end;
+  background: #12322c;
+}
+.card img { object-fit: cover; transition: transform .6s ease; }
+.card:nth-child(2) img { object-position: 26% center; }
+.card:nth-child(3) img { object-position: 78% center; }
+.copy {
+  position: relative;
+  width: 100%;
+  padding: 22% 7% 8%;
+  background: linear-gradient(transparent, #051916d9 55%, #051916f5);
+}
+.copy h3 {
+  display: flex;
   align-items: center;
-  font-size: clamp(20px, 3.2vw, 64px);
-  letter-spacing: -.045em;
-  line-height: 1.1;
+  justify-content: space-between;
+  margin: 0;
+  font-size: clamp(21px, 3vw, 60px);
   font-weight: 500;
-  opacity: var(--caption);
-  transform: translateY(calc(24px * (1 - var(--caption))));
+  line-height: 1.1;
+  letter-spacing: -.045em;
+}
+.copy p {
+  margin: .7em 0 0;
+  font-size: clamp(14px, 1.17vw, 21px);
+  line-height: 1.42;
+  text-wrap: pretty;
 }
 .card svg {
-  width: 1.22em;
-  height: 1.22em;
+  width: 1.2em;
+  height: 1.2em;
   padding: .21em;
   border-radius: 50%;
   background: white;
   color: #15362d;
 }
 .card:is(:hover, :focus-visible) svg { background: #ff792e; }
-.card:focus-visible { outline: 3px solid white; outline-offset: -6px; }
+.card:focus-visible { transform: rotateY(180deg); outline: 3px solid #ff792e; }
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
   .track[data-ready] .card:hover img { transform: scale(1.045); }
 }
 @media (max-aspect-ratio: 6/5) {
-  .card::before { transform: translateX(-14%) scaleX(1.45); transform-origin: left; }
+  .front::before { transform: translateX(-14%) scaleX(1.45); transform-origin: left; }
 }
 @media (max-width: 760px), (max-aspect-ratio: 4/5) {
-  .card::before { transform: translateX(-62%) scaleX(3.03); transform-origin: left; }
+  .front::before { transform: translateX(-62%) scaleX(3.03); transform-origin: left; }
 }
 @media (max-width: 760px) and (orientation: landscape) {
-  .card::before { transform: none; }
-  .card span { font-size: 3vw; padding: 2vw; }
+  .front::before { transform: none; }
+  .copy h3 { font-size: 3vw; }
+  .copy p { font-size: 12px; }
 }
 @media (max-width: 760px) and (orientation: portrait) {
+  .heading { height: 14svh; font-size: min(10vw, 7svh); }
   .track .hero, .cards { inset-block: calc(6% * var(--shrink)); }
-  .cards { grid-template-columns: 1fr; grid-template-rows: repeat(3, minmax(0, 1fr)); }
-  .cards .card::before { width: 100%; height: 300%; left: 0; }
-  .card:nth-child(2)::before { top: -100%; }
-  .card:nth-child(3)::before { top: -200%; }
-  .card span { font-size: clamp(26px, 7vw, 40px); padding: 5vw; }
+  .cards {
+    top: calc(6% * var(--shrink) + 8% * var(--split));
+    grid-template-columns: 1fr;
+    grid-template-rows: repeat(3, minmax(0, 1fr));
+  }
+  .cards .card .front::before { width: 100%; height: 300%; left: 0; }
+  .card:nth-child(2) .front::before { top: -100%; }
+  .card:nth-child(3) .front::before { top: -200%; }
+  .copy { padding: 10% 5% 4%; }
+  .copy h3 { font-size: clamp(22px, 6.5vw, 36px); }
+  .copy p { margin-top: .3em; font-size: clamp(13px, 3.5vw, 18px); }
 }
 @media (prefers-reduced-motion: reduce) {
-  .track { height: auto; }
+  .track { height: auto; --split: 1; --heading: 1; }
   .stage { position: relative; height: auto; }
   .track .hero { position: relative; height: 100svh; }
-  .track .cards {
-    --split: 1;
-    --caption: 1;
-    --photo: 1;
-    position: relative;
-    margin: 6svh 5%;
-    height: 88svh;
-  }
+  .heading { position: relative; }
+  .track .cards { position: relative; inset: auto; margin: 0 5% 6svh; height: 78svh; }
+  .card { transform: rotateY(180deg); }
 }

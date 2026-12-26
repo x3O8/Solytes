@@ -1,6 +1,7 @@
 'use client';
 
 import { ArrowUpRight } from 'lucide-react';
+import Image from '@/components/optimized-image';
 import Link from '@/components/site-link';
 import { useEffect, useRef, useState } from 'react';
 import styles from './solar-hero.module.css';
@@ -14,9 +15,18 @@ const links = [
 ];
 
 const services = [
-  ['Products', 'lighting', '/products'],
-  ['Installation', 'rooftop', '/solar-installation'],
-  ['Cleaning', 'panel-care', '/panel-cleaning'],
+  {
+    title: 'Products', image: '/solar-application-garden.png', href: '/products',
+    description: 'Find solar lights for garden paths, driveways and streets.',
+  },
+  {
+    title: 'Installation', image: '/home-process-deliver.png', href: '/solar-installation',
+    description: 'We survey your roof, size your system and install your panels.',
+  },
+  {
+    title: 'Cleaning', image: '/solar-tour/brush.jpg', href: '/panel-cleaning',
+    description: 'We clear dust and debris so more sunlight reaches your panels.',
+  },
 ];
 
 function phase(progress: number, start: number, end: number) {
@@ -60,11 +70,15 @@ export function SolarHero({ modelCount }: { modelCount: number }) {
       const style = element.style;
       style.setProperty('--shrink', String(phase(progress, 0, .62)));
       style.setProperty('--intro', String(1 - phase(progress, .02, .32)));
-      style.setProperty('--split', String(phase(progress, .32, .78)));
-      style.setProperty('--photo', String(phase(progress, .49, .88)));
-      style.setProperty('--caption', String(phase(progress, .64, .94)));
+      style.setProperty('--split', String(phase(progress, .32, .56)));
+      style.setProperty('--heading', String(phase(progress, .49, .76)));
+      services.forEach((_, index) => {
+        const start = .49 + index * .07;
+        style.setProperty(`--turn-${index}`, `${180 * phase(progress, start, start + .3)}deg`);
+      });
       element.toggleAttribute('data-split', progress >= .32);
-      element.toggleAttribute('data-ready', progress >= .72);
+      element.toggleAttribute('data-turning', progress >= .49);
+      element.toggleAttribute('data-ready', progress >= .83);
       if (progress >= .32 && lastProgress < .32) setOpen(false);
     };
     const schedule = () => {
@@ -137,14 +151,18 @@ export function SolarHero({ modelCount }: { modelCount: number }) {
             </div>
           </div>
         </div>
-        <div className={styles.cards} aria-label="Solar services" role="group">
-          {services.map(([title, image, href]) => (
+        <h2 id="services-heading" className={styles.heading}>What do we do?</h2>
+        <div className={styles.cards} aria-labelledby="services-heading" role="group">
+          {services.map(({ title, image, href, description }) => (
             <Link className={styles.card} key={title} href={href}>
-              <picture>
-                <source media="(max-width: 760px) and (orientation: portrait)" srcSet={`/solar-tour/${image}-wide.webp`} />
-                <img src={`/solar-tour/${image}-mobile.webp`} alt="" />
-              </picture>
-              <span>{title}<ArrowUpRight aria-hidden="true" /></span>
+              <div className={styles.front} aria-hidden="true" />
+              <div className={styles.back}>
+                <Image src={image} alt="" fill sizes="(max-width: 760px) 90vw, 32vw" loading="eager" />
+                <div className={styles.copy}>
+                  <h3>{title}<ArrowUpRight aria-hidden="true" /></h3>
+                  <p>{description}</p>
+                </div>
+              </div>
             </Link>
           ))}
         </div>
