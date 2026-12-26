@@ -8374,19 +8374,42 @@ body:has([data-solar-hero][data-in-view]) :is(.cinematic-header, .wa-fab, .mobil
   line-height: 1.6;
   max-width: 54ch;
 }
+@keyframes company-scroll {
+  to { transform: translateX(-100%); }
+}
 .company-belt {
+  display: flex;
+  padding-block: 28px;
+  overflow: hidden;
+  border-block: 1px solid #17291f12;
+}
+.company-belt ul {
+  --spacing: max(28px, 4vw);
   list-style: none;
   margin: 0;
   display: flex;
-  align-items: center;
-  gap: clamp(28px, 4vw, 72px);
-  padding: 28px var(--page-gutter);
-  overflow-x: auto;
-  scrollbar-width: thin;
-  border-block: 1px solid #17291f12;
+  flex: none;
+  gap: var(--spacing);
+  padding: 0 var(--spacing) 0 0;
+  animation: company-scroll 52s linear infinite;
 }
-.company-belt li { flex: none; }
-.company-belt img { display: block; width: clamp(105px, 10vw, 170px); height: 68px; object-fit: contain; }
+.company-belt img {
+  display: block;
+  width: clamp(105px, 10vw, 170px);
+  height: 68px;
+  object-fit: contain;
+  transition: transform .25s ease;
+}
+@media (hover: hover) {
+  .company-belt:hover ul { animation-play-state: paused; }
+  .company-belt li:hover img { transform: scale(1.13); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .company-belt { overflow-x: auto; }
+  .company-belt ul { animation: none; }
+  .company-belt ul[aria-hidden="true"] { display: none; }
+  .company-belt img { transition: none; }
+}
 @media (max-width: 780px) {
   .home-wireframe .kerala-map-image { display: none; }
   .home-wireframe .kerala-map {

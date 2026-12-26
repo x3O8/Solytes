@@ -63,8 +63,8 @@ export default function Home() {
               src="/solytes-kerala-dotted-cities-accurate-v2.png"
               alt="Dotted map of Kerala with markers for Kasaragod, Kannur, Calicut, Thrissur, Kochi, Kottayam and Thiruvananthapuram"
               fill
-              sizes="(max-width: 780px) 160vw, 74vw"
-              style={{ width: '166%', left: '-36%' }}
+              sizes="(max-width: 780px) 160vw, 86vw"
+              style={{ width: '180%', maxWidth: 'none', left: '-49.5%' }}
               className="kerala-map-image"
             />
           </figure>
@@ -82,13 +82,17 @@ export default function Home() {
             </p>
           </div>
         </div>
-        <ul className="company-belt" aria-label="Company logos">
-          {companies.map((name, i) => (
-            <li key={name}>
-              <Image src={`/company-logos/${i + 1}.png`} alt={name} width={140} height={68} />
-            </li>
+        <div className="company-belt">
+          {[0, 1].map(copy => (
+            <ul key={copy} aria-label="Company logos" aria-hidden={copy === 1}>
+              {companies.map((name, i) => (
+                <li key={name}>
+                  <Image src={`/company-logos/${i + 1}.png`} alt={name} width={140} height={68} loading="eager" />
+                </li>
+              ))}
+            </ul>
           ))}
-        </ul>
+        </div>
       </section>
 
       <section className="home-faq" aria-labelledby="home-faq-title">
