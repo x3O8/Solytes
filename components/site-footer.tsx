@@ -2,24 +2,30 @@ import Image from '@/components/optimized-image';
 import Link from '@/components/site-link';
 import { Camera, Mail, MessageCircle, Phone } from 'lucide-react';
 import { buildWhatsAppHref } from '@/lib/contact';
-import { SiteLogo } from './site-logo';
 
 export function SiteFooter() {
   return (
     <footer className="site-footer">
       <div className="footer-surface footer-field-card">
-        <Image
-          className="footer-field-art"
-          src="/solytes-footer-solar-field-user.png"
-          alt=""
-          fill
-          sizes="100vw"
-          unoptimized
-          aria-hidden="true"
-        />
+        <div className="footer-landscape" aria-hidden="true">
+          <Image
+            className="footer-field-art"
+            src="/solytes-footer-solar-field-user.png"
+            alt=""
+            fill
+            sizes="(max-width: 920px) 920px, 100vw"
+          />
+          <div className="footer-sky">
+            <svg viewBox="0 0 1000 330" focusable="false">
+              <text x="500" y="260" textAnchor="middle" textLength="975" lengthAdjust="spacingAndGlyphs"
+                fontFamily="Helvetica Neue, Arial, sans-serif" fontSize="328" letterSpacing="-16">
+                Solytes
+              </text>
+            </svg>
+          </div>
+        </div>
         <div className="shell footer-columns">
           <div className="footer-brand">
-            <SiteLogo variant="footer" />
             <p>
               Solar lighting, rooftop installation and panel cleaning. Calicut, Kerala · Est. 2018.
             </p>
