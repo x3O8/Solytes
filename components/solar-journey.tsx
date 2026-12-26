@@ -13,7 +13,7 @@ const samples = Array.from({ length: 49 }, (_, i) => {
   return { clean, dusty: clean * 0.85 };
 });
 const x = (index: number) => 28 + index * 8;
-const y = (kw: number) => 134 - kw * 30;
+const y = (kw: number) => 166 - kw * 38;
 const line = (series: 'clean' | 'dusty') =>
   samples.map((sample, i) => `${x(i)},${y(sample[series]).toFixed(2)}`).join(' ');
 const cleanLine = line('clean');
@@ -26,17 +26,20 @@ function ProductionChart() {
 
   return (
     <figure className={styles.chart}>
+      <div className={styles.chartHeader}>
+        <strong>Solar output</strong>
+        <span>{time}</span>
+      </div>
       <div className={styles.legend}>
-        <b>{time}</b>
-        <span>Clean <strong>{sample.clean.toFixed(2)} kW</strong></span>
-        <span>Dusty <strong>{sample.dusty.toFixed(2)} kW</strong></span>
+        <div><span>Clean panels</span><strong>{sample.clean.toFixed(2)} <small>kW</small></strong></div>
+        <div><span>Dusty panels</span><strong>{sample.dusty.toFixed(2)} <small>kW</small></strong></div>
       </div>
       <div className={styles.plot}>
-        <svg viewBox="0 0 438 164" aria-labelledby="production-graph-title">
+        <svg role="img" viewBox="0 0 438 202" aria-labelledby="production-graph-title">
           <title id="production-graph-title">Example solar output from 6 am to 6 pm. At noon clean panels produce 4 kW and dusty panels produce 3.4 kW.</title>
           <defs>
             <linearGradient id="output-fill" x1="0" y1="0" x2="0" y2="1">
-              <stop stopColor="#138367" stopOpacity=".14" />
+              <stop stopColor="#138367" stopOpacity=".19" />
               <stop offset="1" stopColor="#138367" stopOpacity="0" />
             </linearGradient>
           </defs>
@@ -47,14 +50,14 @@ function ProductionChart() {
             </g>
           ))}
           {['6 am', '9 am', 'Noon', '3 pm', '6 pm'].map((label, i) =>
-            <text key={label} x={x(i * 12)} y="156" textAnchor="middle">{label}</text>
+            <text key={label} x={x(i * 12)} y="194" textAnchor="middle">{label}</text>
           )}
           <polygon points={cleanLine} fill="url(#output-fill)" />
           <polyline points={cleanLine} stroke="#08765d" />
-          <polyline points={dustyLine} stroke="#e56827" strokeDasharray="6 5" />
-          <line x1={x(index)} x2={x(index)} y1="10" y2="134" stroke="#75877d" strokeDasharray="2 3" />
-          <circle cx={x(index)} cy={y(sample.clean)} r="5" fill="#08765d" />
-          <circle cx={x(index)} cy={y(sample.dusty)} r="5" fill="#e56827" />
+          <polyline points={dustyLine} stroke="#bf5017" strokeDasharray="6 5" />
+          <line x1={x(index)} x2={x(index)} y1="10" y2="166" stroke="#54756a" strokeWidth="1.4" strokeDasharray="3 4" />
+          <circle cx={x(index)} cy={y(sample.clean)} r="6" fill="#08765d" />
+          <circle cx={x(index)} cy={y(sample.dusty)} r="6" fill="#bf5017" />
         </svg>
         <input type="range" aria-label="Compare output by time of day" min="0" max="48"
           value={index} aria-valuetext={`${time}, clean ${sample.clean.toFixed(2)} kW, dusty ${sample.dusty.toFixed(2)} kW`}
@@ -65,7 +68,7 @@ function ProductionChart() {
             setIndex(Math.max(0, Math.min(48, Math.round(48 * (event.clientX - bounds.left) / bounds.width))));
           }} />
       </div>
-      <figcaption>Example with 15% less output from dust. Actual losses vary with weather and buildup.</figcaption>
+      <figcaption>This example assumes dust reduces output by 15%. Actual losses vary.</figcaption>
     </figure>
   );
 }
@@ -94,9 +97,9 @@ export function SolarJourney() {
             <Image src="/solar-tour/cleaning.webp" alt="Dust and leaves on a rooftop solar panel" fill sizes="(max-width: 800px) 94vw, 48vw" />
           </div>
           <div className={styles.copy}>
-            <span className={styles.label}><Droplets size={17} /> Panel cleaning</span>
-            <h2 id="care-title">Are your panels producing less power?</h2>
-            <p>Dust blocks sunlight even on clear days. Compare clean and dusty panels under the same sunlight.</p>
+            <span className={styles.label}><Droplets size={17} /> Maintenance</span>
+            <h2 id="care-title">Keep your panels working efficiently</h2>
+            <p>Solar maintenance means checking how much power your system produces and removing dust and debris that block sunlight. Move along the graph to compare clean and dusty panels throughout the day.</p>
             <ProductionChart />
             <Link href="/panel-cleaning#request" className={styles.action}>Request panel cleaning <ArrowRight size={17} /></Link>
           </div>

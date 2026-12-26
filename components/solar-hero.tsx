@@ -16,16 +16,16 @@ const links = [
 
 const services = [
   {
-    title: 'Products', action: 'Shop lights', image: '/solar-application-garden.png', href: '/products',
+    title: 'Explore products', action: 'Shop now', image: '/solar-application-garden.png', href: '/products',
     description: 'Find solar lights for garden paths, driveways and streets.',
   },
   {
-    title: 'Installation', action: 'Plan installation', image: '/home-process-deliver.png', href: '/solar-installation',
+    title: 'Home installation', action: 'Learn More', image: '/home-process-deliver.png', href: '/solar-installation',
     description: 'We survey your roof, size your system and install your panels.',
   },
   {
-    title: 'Cleaning', action: 'Book cleaning', image: '/solar-tour/brush.jpg', href: '/panel-cleaning',
-    description: 'We clear dust and debris so more sunlight reaches your panels.',
+    title: 'Maintenance and cleaning', action: 'Learn More', image: '/solar-tour/brush.jpg', href: '/panel-cleaning',
+    description: 'Keep panels clean and track how much power they produce.',
   },
 ];
 
@@ -151,7 +151,10 @@ export function SolarHero({ modelCount }: { modelCount: number }) {
             </div>
           </div>
         </div>
-        <h2 id="services-heading" className={styles.heading}>What do <em>we</em> do?</h2>
+        <div className={styles.heading}>
+          <h2 id="services-heading">How <em>we</em> bring solar power to your home</h2>
+          <p>Choose outdoor lights, plan a rooftop installation or get help caring for the panels you already have.</p>
+        </div>
         <div className={styles.cards} aria-labelledby="services-heading" role="group">
           {services.map(({ title, image, href, description, action }) => (
             <Link className={styles.card} key={title} href={href}>

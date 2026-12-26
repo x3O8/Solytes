@@ -69,7 +69,7 @@ export default function Home() {
             />
           </figure>
           <div className="home-kerala-copy">
-            <span className="home-kerala-label">About Solytes · Calicut, Kerala</span>
+            <span className="home-kerala-label">About Solytes</span>
             <h2 id="kerala-heading">Your local solar team in Kerala.</h2>
             <p>
               Since 2018, our Calicut team has helped homeowners and businesses across Kerala choose solar lighting and rooftop systems that fit their space.

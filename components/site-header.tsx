@@ -15,6 +15,12 @@ const navItems = [
   ['Cleaning', '/panel-cleaning'],
   ['Projects', '/projects'],
 ];
+const serviceOptions = [
+  { label: 'Home installation', href: '/solar-installation', keywords: 'solar panels rooftop roof EPC site visit services' },
+  { label: 'Maintenance and cleaning', href: '/panel-cleaning', keywords: 'solar panels panel care wash dust services' },
+  { label: 'Solar calculator', href: '/calculator', keywords: 'bill savings estimate system size' },
+];
+
 const menuGroups = [
   { title: 'Explore', links: [
     ['Solar lighting', '/products'],
@@ -37,6 +43,7 @@ export function SiteHeader() {
   const [searchQuery, setSearchQuery] = useState('');
   const [scrolled, setScrolled] = useState(false);
   const dialogRef = useRef<HTMLDialogElement>(null);
+  const searchButtonRef = useRef<HTMLButtonElement>(null);
   const searchInputRef = useRef<HTMLInputElement>(null);
   const [basket, setBasket] = useQuoteBasket();
   const basketCount = Object.values(basket).reduce((sum, qty) => sum + qty, 0);
@@ -68,11 +75,24 @@ export function SiteHeader() {
     if (searchOpen) searchInputRef.current?.focus();
   }, [searchOpen]);
 
+  const query = searchQuery.trim();
+  const terms = query.toLowerCase().split(/\s+/);
+  const matches = (text: string) => terms.every(term => text.toLowerCase().includes(term));
+  const services = serviceOptions.filter(item => matches(item.label + ' ' + item.keywords));
+  const suggestions = products.filter(item => matches(item.name + ' ' + item.category + ' ' + item.summary)).slice(0, 4);
+  const catalog = query ? `/products?q=${encodeURIComponent(query)}` : '/products';
+
+  function closeSearch() {
+    setSearchOpen(false);
+    setSearchQuery('');
+  }
+
   function handleSearch(event: SyntheticEvent<HTMLFormElement>) {
     event.preventDefault();
-    const trimmed = searchQuery.trim();
-    setSearchOpen(false);
-    router.push(trimmed ? `/products?q=${encodeURIComponent(trimmed)}` : '/products');
+    const service = services.find(item => item.label.toLowerCase() === query.toLowerCase())
+      ?? (services.length === 1 && !suggestions.length ? services[0] : undefined);
+    closeSearch();
+    router.push(service?.href ?? catalog);
   }
 
   useEffect(() => {
@@ -118,40 +138,49 @@ export function SiteHeader() {
             <Image src="/solytes_logo.png" alt="" width={1825} height={327} sizes="210px" priority />
           </Link>
           <div className="cinematic-actions">
-            <search className={`cinematic-inline-search ${searchOpen ? 'is-open' : ''}`}>
-              {searchOpen ? (
-                <form onSubmit={handleSearch}>
-                  <Search size={15} aria-hidden="true" />
-                  <input
-                    ref={searchInputRef}
-                    type="search"
-                    value={searchQuery}
-                    onChange={(event) => setSearchQuery(event.target.value)}
-                    placeholder="Search lights…"
-                    aria-label="Search solar products"
-                  />
-                  <button
-                    type="button"
-                    className="cinematic-search-close"
-                    aria-label="Close search"
-                    onClick={() => {
-                      setSearchOpen(false);
-                      setSearchQuery('');
-                    }}
-                  >
-                    <X size={15} aria-hidden="true" />
-                  </button>
-                </form>
-              ) : (
-                <button
-                  type="button"
-                  className="cinematic-search-btn"
-                  aria-label="Search solar products"
-                  aria-expanded={searchOpen}
-                  onClick={() => setSearchOpen(true)}
-                >
-                  <Search size={17} aria-hidden="true" />
-                </button>
+            <search className="cinematic-inline-search"
+              onBlur={event => {
+                if (!event.currentTarget.contains(event.relatedTarget)) closeSearch();
+              }}
+              onKeyDown={event => {
+                if (event.key === 'Escape') {
+                  event.preventDefault();
+                  closeSearch();
+                  searchButtonRef.current?.focus();
+                }
+              }}>
+              <button type="button" className="cinematic-search-btn" aria-label="Search"
+                ref={searchButtonRef} aria-expanded={searchOpen}
+                onClick={() => searchOpen ? closeSearch() : setSearchOpen(true)}>
+                <Search size={17} aria-hidden="true" />
+              </button>
+              {searchOpen && (
+                <div className="site-search-panel">
+                  <form onSubmit={handleSearch}>
+                    <Search size={15} aria-hidden="true" />
+                    <input ref={searchInputRef} type="search" value={searchQuery}
+                      onChange={event => setSearchQuery(event.target.value)}
+                      placeholder="Search" aria-label="Search" autoComplete="off" />
+                    <button type="button" className="cinematic-search-close" aria-label="Close search"
+                      onClick={() => { closeSearch(); searchButtonRef.current?.focus(); }}>
+                      <X size={15} aria-hidden="true" />
+                    </button>
+                  </form>
+                  {services.length > 0 && <strong>Services</strong>}
+                  {services.map(item => (
+                    <Link key={item.href} href={item.href} onClick={closeSearch}>
+                      {item.label}<ArrowUpRight size={15} aria-hidden="true" />
+                    </Link>
+                  ))}
+                  {suggestions.length > 0 && <strong>Products</strong>}
+                  {suggestions.map(item => (
+                    <Link key={item.slug} href={`/products/${item.slug}`} onClick={closeSearch}>
+                      {item.name}<ArrowUpRight size={15} aria-hidden="true" />
+                    </Link>
+                  ))}
+                  {!services.length && !suggestions.length && <p>No matching products or services.</p>}
+                  <Link href={catalog} onClick={closeSearch}>{query ? 'Search product catalog' : 'View all products'}</Link>
+                </div>
               )}
             </search>
             <button
