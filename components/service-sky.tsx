@@ -73,6 +73,40 @@ export function ServiceSky({ backdrop = false }: { backdrop?: boolean }) {
   const ref = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
     const canvas = ref.current;
+    if (!canvas || !backdrop) return;
+
+    const motion = window.matchMedia('(prefers-reduced-motion: no-preference)');
+    const moveClouds = () => {
+      const pageTravel = document.documentElement.scrollHeight - window.innerHeight;
+      const skyTravel = canvas.clientHeight - canvas.parentElement!.clientHeight;
+      const progress = Math.max(0, Math.min(1, window.scrollY / Math.max(1, pageTravel)));
+      const distance = Math.min(skyTravel, pageTravel * 0.06);
+      canvas.style.translate = `0 ${-progress * distance}px`;
+    };
+    const resize = new ResizeObserver(moveClouds);
+    const syncMotion = () => {
+      if (motion.matches) {
+        resize.observe(document.body);
+        resize.observe(canvas);
+        window.addEventListener('scroll', moveClouds, { passive: true });
+        moveClouds();
+      } else {
+        resize.disconnect();
+        window.removeEventListener('scroll', moveClouds);
+        canvas.style.translate = '';
+      }
+    };
+    syncMotion();
+    motion.addEventListener('change', syncMotion);
+    return () => {
+      motion.removeEventListener('change', syncMotion);
+      window.removeEventListener('scroll', moveClouds);
+      resize.disconnect();
+    };
+  }, [backdrop]);
+
+  useEffect(() => {
+    const canvas = ref.current;
     if (!canvas) return;
     // Spread the one-time rasterization across frames to keep scrolling responsive.
     let frame = 0;

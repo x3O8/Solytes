@@ -196,6 +196,11 @@
   image-rendering: pixelated;
 }
 @media (prefers-reduced-motion: no-preference) {
+  .sky[data-backdrop] canvas {
+    /* Extra height lets the clouds move up without exposing an edge. */
+    height: 126%;
+    animation: drift 48s ease-in-out infinite alternate;
+  }
   .track[data-in-view][data-split] .sky canvas {
     animation: drift 38s linear infinite alternate;
   }
