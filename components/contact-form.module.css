@@ -6,7 +6,10 @@ section.section {
   gap: clamp(24px, 5vw, 80px);
   margin-bottom: 36px;
   padding: clamp(20px, 3.5svh, 44px) clamp(24px, 4vw, 64px);
-  background: #ffffffa6;
+  background:
+    radial-gradient(ellipse at 85% 18%, #ffe3bfaa, transparent 42%),
+    radial-gradient(ellipse at 54% 110%, #c4dfd5, transparent 54%),
+    linear-gradient(125deg, #f6f9f5, #e6efe4);
   color: var(--foreground);
   border-radius: 26px;
   border: 1px solid var(--border);

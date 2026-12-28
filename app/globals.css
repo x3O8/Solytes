@@ -6522,7 +6522,7 @@ input, textarea { caret-color: var(--forest); }
 
 /* Stop native edge rebound without intercepting wheel or touch input. */
 html, body { overscroll-behavior-y: none; }
-body { isolation: isolate; background: #c4e9ff; }
+body { background: var(--background); }
 section[id] { scroll-margin-top: 96px; }
 * { scrollbar-color: #859782 var(--stone); }
 html::-webkit-scrollbar-track { background: var(--stone); }
@@ -7823,7 +7823,7 @@ body::after {
 
 .home-trust-strip {
   border-bottom: 1px solid var(--border);
-  background: #ffffff70;
+  background: #f7f8f5;
 }
 .home-trust-inner {
   width: min(1440px, calc(100% - var(--page-gutter) * 2));
@@ -8432,13 +8432,7 @@ body:has(.home-wireframe) { overflow-x: clip; }
 
 .home-page.home-wireframe:has([data-solar-hero]) { padding-top: 0; }
 .home-wireframe #featured { scroll-margin-top: 88px; }
-#main-content > main,
-.home-wireframe .home-kerala,
-.home-wireframe .home-faq,
-.site-footer,
-.site-footer .footer-field-card {
-  background: transparent;
-}
+.home-page.home-wireframe { background: white; }
 .home-wireframe .home-offer-banner { height: auto; min-height: clamp(340px, 38svh, 460px); }
 .home-wireframe .home-offer-inner { height: auto; }
 @media (max-width: 760px) {

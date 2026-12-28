@@ -181,14 +181,6 @@
   pointer-events: none;
   background: linear-gradient(to bottom, #65bfff 0%, #b9e5ff 100%);
 }
-/* Keep the page sky independent of the hero scroll animation. */
-.sky[data-backdrop] {
-  position: fixed;
-  inset: 0;
-  z-index: -1;
-  background: linear-gradient(#a5dcff, #d9f2ff);
-}
-.sky[data-backdrop] canvas { opacity: .72; }
 .sky canvas {
   display: block;
   width: 103%;
@@ -196,11 +188,6 @@
   image-rendering: pixelated;
 }
 @media (prefers-reduced-motion: no-preference) {
-  .sky[data-backdrop] canvas {
-    /* One mirrored pair plus a viewport of overscan for seamless scrolling. */
-    height: 300%;
-    animation: drift 48s ease-in-out infinite alternate;
-  }
   .track[data-in-view][data-split] .sky canvas {
     animation: drift 38s linear infinite alternate;
   }

@@ -1,4 +1,4 @@
-.journey { color: #172b24; }
+.journey { color: #172b24; background: white; }
 .services {
   display: grid;
   gap: clamp(72px, 8vw, 124px);

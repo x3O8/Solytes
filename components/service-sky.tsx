@@ -1,5 +1,3 @@
-'use client';
-
 import { useEffect, useRef } from 'react';
 import styles from './solar-hero.module.css';
 
@@ -32,12 +30,10 @@ function* paint(canvas: HTMLCanvasElement) {
   const context = canvas.getContext('2d');
   if (!context) return;
   const width = Math.min(960, Math.ceil(canvas.clientWidth / 2));
-  const tiled = canvas.parentElement?.hasAttribute('data-backdrop');
-  const tileHeight = tiled ? canvas.clientHeight / 3 : canvas.clientHeight;
-  const height = Math.min(640, Math.ceil(tileHeight / 2));
+  const height = Math.min(640, Math.ceil(canvas.clientHeight / 2));
   if (!width || !height) return;
   canvas.width = width;
-  canvas.height = tiled ? height * 3 : height;
+  canvas.height = height;
   const pixels = context.createImageData(width, height);
   const scale = 720 / height;
   for (let row = 0; row < height; row++) {
@@ -69,48 +65,10 @@ function* paint(canvas: HTMLCanvasElement) {
     }
   }
   context.putImageData(pixels, 0, 0);
-  if (tiled) {
-    // Mirror the middle tile so both seams match as the sky wraps.
-    context.putImageData(pixels, 0, height * 2);
-    context.setTransform(1, 0, 0, -1, 0, height * 2);
-    context.drawImage(canvas, 0, 0, width, height, 0, 0, width, height);
-  }
 }
 
-export function ServiceSky({ backdrop = false }: { backdrop?: boolean }) {
+export function ServiceSky() {
   const ref = useRef<HTMLCanvasElement>(null);
-  useEffect(() => {
-    const canvas = ref.current;
-    if (!canvas || !backdrop) return;
-
-    const motion = window.matchMedia('(prefers-reduced-motion: no-preference)');
-    const moveClouds = () => {
-      const cycle = canvas.clientHeight * 2 / 3;
-      if (!cycle) return;
-      const offset = (Math.max(0, window.scrollY) * 0.32) % cycle;
-      canvas.style.translate = `0 -${offset}px`;
-    };
-    const resize = new ResizeObserver(moveClouds);
-    const syncMotion = () => {
-      if (motion.matches) {
-        resize.observe(canvas);
-        window.addEventListener('scroll', moveClouds, { passive: true });
-        moveClouds();
-      } else {
-        resize.disconnect();
-        window.removeEventListener('scroll', moveClouds);
-        canvas.style.translate = '';
-      }
-    };
-    syncMotion();
-    motion.addEventListener('change', syncMotion);
-    return () => {
-      motion.removeEventListener('change', syncMotion);
-      window.removeEventListener('scroll', moveClouds);
-      resize.disconnect();
-    };
-  }, [backdrop]);
-
   useEffect(() => {
     const canvas = ref.current;
     if (!canvas) return;
@@ -134,5 +92,5 @@ export function ServiceSky({ backdrop = false }: { backdrop?: boolean }) {
       cancelAnimationFrame(frame);
     };
   }, []);
-  return <div className={styles.sky} data-backdrop={backdrop || undefined} aria-hidden="true"><canvas ref={ref} /></div>;
+  return <div className={styles.sky} aria-hidden="true"><canvas ref={ref} /></div>;
 }
