@@ -4,6 +4,7 @@ import { ArrowUpRight } from 'lucide-react';
 import Image from '@/components/optimized-image';
 import Link from '@/components/site-link';
 import { useEffect, useRef, useState } from 'react';
+import { ServiceSky } from './service-sky';
 import styles from './solar-hero.module.css';
 
 const links = [
@@ -126,6 +127,7 @@ export function SolarHero({ modelCount }: { modelCount: number }) {
     <section ref={hero} data-solar-hero="" data-in-view={visible || undefined} className={styles.track}>
       <div id="solar-options" className={styles.target} />
       <div className={styles.stage}>
+        <ServiceSky />
         <div className={styles.hero}>
           <h1 aria-label="Solytes">
             <svg className={styles.scene} aria-hidden="true" width="100%" height="100%">
@@ -171,10 +173,10 @@ export function SolarHero({ modelCount }: { modelCount: number }) {
           </div>
         </div>
         <div className={styles.heading}>
-          <h2 id="services-heading">How <em>we</em> bring solar power to your home</h2>
+          <h2 id="services-heading"><span>Solar for your home, from roof to garden</span></h2>
           <p>Choose outdoor lights, plan a rooftop installation or get help caring for the panels you already have.</p>
         </div>
-        <div className={styles.cards} aria-labelledby="services-heading" role="group">
+        <section className={styles.cards} aria-labelledby="services-heading">
           {services.map(({ title, image, href, description, action }) => (
             <Link className={styles.card} key={title} href={href}>
               <div className={styles.front} aria-hidden="true" />
@@ -190,7 +192,7 @@ export function SolarHero({ modelCount }: { modelCount: number }) {
               </div>
             </Link>
           ))}
-        </div>
+        </section>
       </div>
     </section>
   );

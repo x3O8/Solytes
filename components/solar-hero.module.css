@@ -174,14 +174,24 @@
   top: 0;
   height: 100svh;
 }
-.stage::before {
-  content: '';
+.sky {
   position: absolute;
   inset: 0;
-  background:
-    radial-gradient(ellipse at 95% 8%, #fff3aca6, transparent 41%),
-    linear-gradient(155deg, #83dfff99, #b3edff70 56%, #f0fcffdb),
-    url('/optimized/solar-sky-scroll-background-v2-179322c330cb-941.webp') center 38% / cover;
+  overflow: hidden;
+  pointer-events: none;
+  background: linear-gradient(#5269d2, #5b73e8 15%);
+}
+.sky canvas {
+  display: block;
+  width: 103%;
+  height: 100%;
+  image-rendering: pixelated;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .track[data-in-view][data-split] .sky canvas {
+    animation: drift 38s linear infinite alternate;
+  }
+  @keyframes drift { to { transform: translateX(-2.8%); } }
 }
 .target { position: absolute; bottom: 100svh; }
 .track .hero, .cards {
@@ -209,23 +219,24 @@
 }
 .heading h2 {
   margin: 0;
-  max-width: 17ch;
-  color: #15362d;
-  font: 550 clamp(26px, min(3.7vw, 6.6svh), 64px)/1.04 'Helvetica Neue', Arial, sans-serif;
+  max-width: 20ch;
+  color: #1e2026;
+  font: 500 clamp(26px, min(3.7vw, 6.6svh), 64px)/1.2 'Helvetica Neue', Arial, sans-serif;
   letter-spacing: -.052em;
   text-wrap: balance;
+}
+.heading h2 span {
+  background: white;
+  padding: 0 .2em;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
 }
 .heading p {
   max-width: 42ch;
   margin: 0;
-  color: #12343e;
+  color: white;
   font-size: clamp(14px, min(1.2vw, 2.3svh), 20px);
   line-height: 1.5;
-}
-.heading em {
-  font-family: Georgia, 'Times New Roman', serif;
-  font-style: italic;
-  font-weight: 400;
 }
 .cards {
   display: grid;
@@ -273,13 +284,16 @@
   display: grid;
   grid-template-rows: minmax(0, 1fr) auto;
   background: white;
-  color: #15362d;
-  box-shadow: 0 0 0 1px #15362d1a;
+  color: #1c2030;
+  border: 1px solid #dce2ff;
+  padding: 7px;
+  box-shadow: 0 10px 32px #15296726;
 }
 .photo {
   position: relative;
   min-height: 0;
-  mask-image: linear-gradient(black 56%, transparent);
+  overflow: hidden;
+  border-radius: calc(var(--radius) - 7px);
 }
 .photo img { object-fit: cover; }
 .card:nth-child(2) img { object-position: 36% center; }
@@ -289,12 +303,12 @@
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  padding: 0 7% min(7%, 4svh);
+  padding: min(6%, 3svh) 5% min(5%, 3svh);
   gap: clamp(6px, 1.1svh, 14px);
 }
 .copy h3 {
   margin: 0;
-  color: #15362d;
+  color: #1c2030;
   font-size: clamp(19px, min(2vw, 4svh), 34px);
   font-weight: 500;
   line-height: 1.1;
@@ -302,7 +316,7 @@
 }
 .copy p {
   margin: 0 0 .5em;
-  color: #485b54;
+  color: #495065;
   font-size: clamp(14px, min(1.08vw, 2.15svh), 18px);
   line-height: 1.45;
   text-wrap: pretty;
@@ -311,29 +325,36 @@
   margin-top: auto;
   display: inline-flex;
   align-items: center;
-  gap: .7em;
-  border-radius: 100px;
-  padding: .95em 1.4em;
-  color: #14251e;
-  background: #ff792e;
+  width: 100%;
+  justify-content: space-between;
+  border-top: 1px solid #dce2ff;
+  padding-top: min(1.5svh, 14px);
+  color: #2944b8;
   font-size: clamp(13px, 1vw, 17px);
   font-weight: 600;
   line-height: 1.15;
 }
-.card:is(:hover, :focus-visible) .action { background: #ff914f; }
-.card:focus-visible { transform: rotateY(180deg); outline: 3px solid #ff792e; }
+.action svg {
+  box-sizing: content-box;
+  padding: 8px;
+  border-radius: 50%;
+  color: white;
+  background: #425cd4;
+}
+.card:is(:hover, :focus-visible) .action svg { background: #20399f; }
+.card:focus-visible { transform: rotateY(180deg); outline: 3px solid #12267f; }
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
   .back { transition: transform .28s ease, box-shadow .28s ease; }
   .track[data-ready] .card:hover .back {
-    transform: rotateY(180deg) scale(1.025);
-    box-shadow: 0 8px 24px #15362d1c, 0 0 0 1px #15362d10;
+    transform: rotateY(180deg) translateY(-5px);
+    box-shadow: 0 16px 36px #10277940;
   }
 }
 @media (max-height: 540px) and (orientation: landscape) {
-  .copy { padding: 0 6% 4%; gap: 5px; }
+  .copy { padding: 3% 4% 1%; gap: 5px; }
   .copy h3 { font-size: 21px; }
   .copy p { font-size: 12px; line-height: 1.25; margin: 0; }
-  .action { font-size: 12px; padding: .6em 1em; }
+  .action { font-size: 12px; padding: 3px 0 0; }
 }
 @media (max-aspect-ratio: 6/5) {
   .front::before { transform: translateX(-14%) scaleX(1.45); transform-origin: left; }
@@ -362,11 +383,11 @@
   .card:nth-child(2) .front::before { top: -100%; }
   .card:nth-child(3) .front::before { top: -200%; }
   .back { grid-template: 1fr / 34% 1fr; }
-  .photo { mask-image: linear-gradient(to right, black 55%, transparent); }
-  .copy { min-height: 0; justify-content: center; padding: 0 6% 0 2%; gap: clamp(5px, 1svh, 12px); }
+  .action svg { padding: 3px; width: 14px; height: 14px; }
+  .copy { min-height: 0; justify-content: center; padding: 0 4% 0 6%; gap: clamp(5px, 1svh, 12px); }
   .copy h3 { font-size: clamp(16px, 4.6vw, 27px); }
   .copy p { margin: 0; font-size: clamp(12px, 3.1vw, 16px); line-height: 1.3; }
-  .action { margin: 0; font-size: clamp(12px, 3.2vw, 16px); padding: .72em 1em; }
+  .action { margin: 0; font-size: clamp(12px, 3.2vw, 16px); padding: 4px 0 0; }
 
 }
 @media (max-height: 540px) and (orientation: landscape) {
@@ -376,10 +397,19 @@
   .copy h3 { font-size: min(2.6vw, 18px); }
 }
 @media (prefers-reduced-motion: reduce) {
-  .track { height: auto; --split: 1; --heading: 1; }
-  .stage { position: relative; height: auto; }
+  .track { height: auto; }
+  .stage { --split: 1; --heading: 1; }
+  .stage { position: relative; height: auto; padding-bottom: 6svh; }
+  .sky { top: 100svh; }
   .track .hero { position: relative; height: 100svh; }
   .heading { position: relative; inset: auto; margin-inline: var(--edge); }
-  .track .cards { position: relative; inset: auto; margin: 0 var(--edge) 6svh; height: 68svh; }
+  .track .cards { position: relative; inset: auto; margin: 0 var(--edge); height: 68svh; }
   .card { transform: rotateY(180deg); }
+}
+@media (max-width: 760px) and (orientation: portrait) and (max-height: 700px) {
+  .back { grid-template-columns: 28% 1fr; padding: 4px; }
+  .copy { gap: 3px; padding: 0 2% 0 5%; }
+  .copy h3 { font-size: 15px; }
+  .copy p { line-height: 1.15; }
+  .action { padding-top: 2px; }
 }
