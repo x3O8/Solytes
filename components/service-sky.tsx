@@ -32,10 +32,12 @@ function* paint(canvas: HTMLCanvasElement) {
   const context = canvas.getContext('2d');
   if (!context) return;
   const width = Math.min(960, Math.ceil(canvas.clientWidth / 2));
-  const height = Math.min(640, Math.ceil(canvas.clientHeight / 2));
+  const tiled = canvas.parentElement?.hasAttribute('data-backdrop');
+  const tileHeight = tiled ? canvas.clientHeight / 3 : canvas.clientHeight;
+  const height = Math.min(640, Math.ceil(tileHeight / 2));
   if (!width || !height) return;
   canvas.width = width;
-  canvas.height = height;
+  canvas.height = tiled ? height * 3 : height;
   const pixels = context.createImageData(width, height);
   const scale = 720 / height;
   for (let row = 0; row < height; row++) {
@@ -67,6 +69,12 @@ function* paint(canvas: HTMLCanvasElement) {
     }
   }
   context.putImageData(pixels, 0, 0);
+  if (tiled) {
+    // Mirror the middle tile so both seams match as the sky wraps.
+    context.putImageData(pixels, 0, height * 2);
+    context.setTransform(1, 0, 0, -1, 0, height * 2);
+    context.drawImage(canvas, 0, 0, width, height, 0, 0, width, height);
+  }
 }
 
 export function ServiceSky({ backdrop = false }: { backdrop?: boolean }) {
@@ -77,16 +85,14 @@ export function ServiceSky({ backdrop = false }: { backdrop?: boolean }) {
 
     const motion = window.matchMedia('(prefers-reduced-motion: no-preference)');
     const moveClouds = () => {
-      const pageTravel = document.documentElement.scrollHeight - window.innerHeight;
-      const skyTravel = canvas.clientHeight - canvas.parentElement!.clientHeight;
-      const progress = Math.max(0, Math.min(1, window.scrollY / Math.max(1, pageTravel)));
-      const distance = Math.min(skyTravel, pageTravel * 0.06);
-      canvas.style.translate = `0 ${-progress * distance}px`;
+      const cycle = canvas.clientHeight * 2 / 3;
+      if (!cycle) return;
+      const offset = (Math.max(0, window.scrollY) * 0.32) % cycle;
+      canvas.style.translate = `0 -${offset}px`;
     };
     const resize = new ResizeObserver(moveClouds);
     const syncMotion = () => {
       if (motion.matches) {
-        resize.observe(document.body);
         resize.observe(canvas);
         window.addEventListener('scroll', moveClouds, { passive: true });
         moveClouds();
