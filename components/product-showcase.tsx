@@ -151,7 +151,7 @@ export function ProductBanner() {
           <div className="home-offer-inner">
             <div className="home-offer-copy" aria-live="polite">
               <span className="home-offer-badge">{offer.badge}</span>
-              <h2>{offer.name}</h2>
+              <h2 key={offer.href}>{offer.name}</h2>
               <p>{offer.description}</p>
               <div className="home-offer-pricing">
                 <strong>{formatPrice(offer.price)}</strong>

@@ -1,6 +1,6 @@
 'use client';
 
-import { ArrowUpRight } from 'lucide-react';
+import { ArrowDown, ArrowUpRight, Menu } from 'lucide-react';
 import Image from '@/components/optimized-image';
 import Link from '@/components/site-link';
 import { useEffect, useRef, useState } from 'react';
@@ -21,11 +21,11 @@ const services = [
     description: 'Find solar lights for garden paths, driveways and streets.',
   },
   {
-    title: 'Home installation', action: 'Learn More', image: '/solar-tour/installation.jpg', href: '/solar-installation',
+    title: 'Home installation', action: 'Learn more', image: '/solar-tour/installation.jpg', href: '/solar-installation',
     description: 'We survey your roof, size your system and install your panels.',
   },
   {
-    title: 'Maintenance and cleaning', action: 'Learn More', image: '/solar-tour/maintenance.jpg', href: '/panel-cleaning',
+    title: 'Maintenance and cleaning', action: 'Learn more', image: '/solar-tour/maintenance.jpg', href: '/panel-cleaning',
     description: 'Keep panels clean and track how much power they produce.',
   },
 ];
@@ -36,28 +36,15 @@ function phase(progress: number, start: number, end: number) {
 }
 
 export function SolarHero({ modelCount }: { modelCount: number }) {
-  const menu = useRef<HTMLButtonElement>(null);
   const hero = useRef<HTMLElement>(null);
   const [visible, setVisible] = useState(true);
-  const [open, setOpen] = useState(false);
-
-  useEffect(() => {
-    if (!open) return;
-    const close = (event: KeyboardEvent) => {
-      if (event.key === "Escape") {
-        setOpen(false);
-        menu.current?.focus();
-      }
-    };
-    window.addEventListener("keydown", close);
-    return () => window.removeEventListener("keydown", close);
-  }, [open]);
 
   useEffect(() => {
     const element = hero.current;
     if (!element) return;
     const reduced = matchMedia('(prefers-reduced-motion: reduce)');
     const stage = element.lastElementChild as HTMLElement;
+    const cards = stage.querySelector('section');
     let top = 0;
     let distance = 0;
     let frame = 0;
@@ -87,8 +74,9 @@ export function SolarHero({ modelCount }: { modelCount: number }) {
       });
       element.toggleAttribute('data-split', progress >= .32);
       element.toggleAttribute('data-turning', progress >= .49);
-      element.toggleAttribute('data-ready', progress >= .83);
-      if (progress >= .32 && lastProgress < .32) setOpen(false);
+      const ready = progress >= .83;
+      element.toggleAttribute('data-ready', ready);
+      cards?.toggleAttribute('inert', !ready && !reduced.matches);
     };
     const schedule = () => {
       if (!frame) frame = requestAnimationFrame(draw);
@@ -98,10 +86,14 @@ export function SolarHero({ modelCount }: { modelCount: number }) {
       distance = element.offsetHeight - stage.offsetHeight;
       schedule();
     };
+    const resetMotion = () => {
+      last = -1;
+      measure();
+    };
     const size = new ResizeObserver(measure);
     size.observe(stage);
     size.observe(element);
-    reduced.addEventListener('change', schedule);
+    reduced.addEventListener('change', resetMotion);
     measure();
     const observer = new IntersectionObserver(([entry]) => {
       if (entry.isIntersecting) {
@@ -111,13 +103,12 @@ export function SolarHero({ modelCount }: { modelCount: number }) {
       }
       schedule();
       setVisible(entry.isIntersecting);
-      if (!entry.isIntersecting) setOpen(false);
     }, { rootMargin: '-96px 0px 0px' });
     observer.observe(element);
     return () => {
       observer.disconnect();
       size.disconnect();
-      reduced.removeEventListener('change', schedule);
+      reduced.removeEventListener('change', resetMotion);
       window.removeEventListener('scroll', schedule);
       cancelAnimationFrame(frame);
     };
@@ -142,8 +133,12 @@ export function SolarHero({ modelCount }: { modelCount: number }) {
                 <use href="#field" />
               </svg></g>
               <g className={styles.name}><svg viewBox="0 0 1559 1009" preserveAspectRatio="xMidYMid meet">
-                <text x="12" y="604" textLength="1510" lengthAdjust="spacingAndGlyphs"
-                  fontFamily="Helvetica Neue, Arial, sans-serif" fontSize="533" letterSpacing="-19" fill="white">Solytes</text>
+                <g fill="white" fontFamily="Arial, sans-serif" fontSize="533" transform="translate(12 604) scale(.927 1)">
+                  {['S', 'o', 'l', 'y', 't', 'e', 's'].map((letter, index) => (
+                    <text key={letter} x={[0, 336, 613, 712, 960, 1089, 1366][index]}
+                      style={{ animationDelay: `${index * 55}ms` }}>{letter}</text>
+                  ))}
+                </g>
               </svg></g>
               <g className={styles.field}><svg viewBox="0 0 1559 1009" preserveAspectRatio="none">
                 <use href="#field" clipPath="url(#turbine)" />
@@ -151,11 +146,13 @@ export function SolarHero({ modelCount }: { modelCount: number }) {
             </svg>
           </h1>
           <nav aria-label="Homepage" className={styles.nav}>
-            <button ref={menu} type="button" aria-controls="hero-links" aria-expanded={open}
-              onClick={() => setOpen(!open)}>{open ? 'Close' : 'Menu'}</button>
-            <div id="hero-links" className={styles.links} data-open={open}>
+            <button type="button" aria-haspopup="dialog" aria-controls="site-menu"
+              onClick={() => window.dispatchEvent(new Event('solytes:open-menu'))}>
+              <Menu size={18} aria-hidden="true" /> Menu
+            </button>
+            <div className={styles.links}>
               {links.map(([title, href]) => (
-                <Link key={title} href={href} onClick={() => setOpen(false)}>{title}</Link>
+                <Link key={title} href={href}>{title}</Link>
               ))}
             </div>
             <Link className={styles.shop} href="/products">Shop now <ArrowUpRight size={17} aria-hidden="true" /></Link>
@@ -163,7 +160,7 @@ export function SolarHero({ modelCount }: { modelCount: number }) {
           <div className={styles.bottom}>
             <p className={styles.headline}>Your one stop for<br />everything solar.</p>
             <a href="#solar-options" className={styles.down} aria-label="Explore solar services">
-              <span aria-hidden="true" />
+              <ArrowDown size={24} aria-hidden="true" />
             </a>
             <div className={styles.facts}>
               <Link href="/about"><strong>2018</strong>Founded in<br />Calicut</Link>

@@ -1,14 +1,15 @@
-import { FooterNewsletter } from "./footer-newsletter";
+import { FooterNewsletter } from './footer-newsletter';
+import styles from './site-footer.module.css';
 import Image from '@/components/optimized-image';
 import Link from '@/components/site-link';
-import { Camera, Mail, MessageCircle, Phone } from 'lucide-react';
+import { ArrowUp, Camera, Mail, MessageCircle, Phone } from 'lucide-react';
 import { buildWhatsAppHref } from '@/lib/contact';
 
 export function SiteFooter() {
   return (
-    <footer className="site-footer">
+    <footer className={`site-footer ${styles.footer}`}>
       <div className="footer-surface footer-field-card">
-        <div className="footer-landscape" aria-hidden="true">
+        <div className={`footer-landscape ${styles.landscape}`} aria-hidden="true">
           <Image
             className="footer-field-art"
             src="/solytes-footer-solar-field-user.png"
@@ -25,7 +26,7 @@ export function SiteFooter() {
             </svg>
           </div>
         </div>
-        <div className="shell footer-columns">
+        <div className={`shell footer-columns ${styles.columns}`}>
           <div className="footer-brand">
             <FooterNewsletter />
           </div>
@@ -41,7 +42,7 @@ export function SiteFooter() {
           <nav aria-label="Company">
             <span>Company</span>
             <Link href="/about">About us</Link>
-            <a href="/photo-credits.txt">Photo credits</a>
+            <a href="/photo-credits.txt" target="_blank" rel="noopener noreferrer">Photo credits</a>
             <Link href="/#home-faq-title">FAQ</Link>
             <Link href="/contact">Contact</Link>
           </nav>
@@ -61,7 +62,7 @@ export function SiteFooter() {
             <a href="tel:+918547368348">+91 85473 68348</a>
           </nav>
         </div>
-        <div className="footer-meta">
+        <div className={`footer-meta ${styles.meta}`}>
           <span>© 2026 Solytes. All rights reserved.</span>
           <div className="footer-socials" aria-label="Solytes contact links">
             <a
@@ -97,6 +98,9 @@ export function SiteFooter() {
               title="Call Solytes"
             >
               <Phone size={15} aria-hidden="true" />
+            </a>
+            <a href="#main-content" aria-label="Back to top" title="Back to top">
+              <ArrowUp size={17} aria-hidden="true" />
             </a>
           </div>
         </div>

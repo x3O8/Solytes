@@ -6,15 +6,31 @@ section.section {
   gap: clamp(24px, 5vw, 80px);
   margin-bottom: 36px;
   padding: clamp(20px, 3.5svh, 44px) clamp(24px, 4vw, 64px);
-  background:
-    radial-gradient(ellipse at 85% 18%, #ffe3bfaa, transparent 42%),
-    radial-gradient(ellipse at 54% 110%, #c4dfd5, transparent 54%),
-    linear-gradient(125deg, #f6f9f5, #e6efe4);
-  color: var(--foreground);
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background: #102e2b;
+  color: white;
   border-radius: 26px;
   border: 1px solid var(--border);
   scroll-margin-top: 88px;
 }
+.forest {
+  z-index: -2;
+  object-fit: cover;
+  transform: scaleX(-1);
+}
+.section::before {
+  position: absolute;
+  inset: 0;
+  content: '';
+  z-index: -1;
+  background: linear-gradient(90deg, #09231db8, #041d1d28);
+}
+.section .copy :is(h1, h2, p, span) { color: white; }
+.section .copy :is(h1, h2) { font-weight: 500; letter-spacing: -.06em; }
+.section .copy > span { background: transparent; padding: 0; }
+.section .form { background: #ffffffed; color: var(--foreground); }
 :global(.home-page) .section { margin-top: 36px; }
 .copy :is(h1, h2) {
   margin: 12px 0;
