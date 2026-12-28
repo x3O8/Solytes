@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { Bodoni_Moda, Manrope, Roboto, Space_Grotesk } from 'next/font/google';
 import { SpeedInsights } from '@vercel/speed-insights/next';
+import { ServiceSky } from '@/components/service-sky';
 import { SiteFooter } from '@/components/site-footer';
 import { SiteHeader } from '@/components/site-header';
 import { SiteReveal } from '@/components/site-reveal';
@@ -75,6 +76,7 @@ export default function RootLayout({
         <a href="#main-content" className="skip-link">
           Skip to main content
         </a>
+        <ServiceSky backdrop />
         <SiteHeader />
         <div id="main-content">{children}</div>
         <SiteFooter />

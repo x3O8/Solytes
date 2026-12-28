@@ -1,3 +1,5 @@
+'use client';
+
 import { useEffect, useRef } from 'react';
 import styles from './solar-hero.module.css';
 
@@ -67,7 +69,7 @@ function* paint(canvas: HTMLCanvasElement) {
   context.putImageData(pixels, 0, 0);
 }
 
-export function ServiceSky() {
+export function ServiceSky({ backdrop = false }: { backdrop?: boolean }) {
   const ref = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
     const canvas = ref.current;
@@ -92,5 +94,5 @@ export function ServiceSky() {
       cancelAnimationFrame(frame);
     };
   }, []);
-  return <div className={styles.sky} aria-hidden="true"><canvas ref={ref} /></div>;
+  return <div className={styles.sky} data-backdrop={backdrop || undefined} aria-hidden="true"><canvas ref={ref} /></div>;
 }

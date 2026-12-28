@@ -6,7 +6,7 @@ main.page {
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   align-items: center;
   gap: clamp(24px, 4vw, 64px);
-  background: radial-gradient(ellipse at top right, #e1f0ed, transparent 70%), #f6f8f7;
+  background: #ffffffa6;
   border: 1px solid #e5ece8;
   padding: clamp(16px, 3svh, 36px) clamp(20px, 3vw, 50px);
   border-radius: 28px;
@@ -69,7 +69,7 @@ main.page {
   display: grid;
   grid-template-columns: 2fr 3fr;
   gap: clamp(20px, 4vw, 60px);
-  background: #f1f6f3;
+  background: #ffffffb8;
   padding: clamp(16px, 3vw, 44px);
   border-radius: 24px;
   margin-block: 52px 36px;

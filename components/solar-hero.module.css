@@ -181,6 +181,14 @@
   pointer-events: none;
   background: linear-gradient(to bottom, #65bfff 0%, #b9e5ff 100%);
 }
+/* Keep the page sky independent of the hero scroll animation. */
+.sky[data-backdrop] {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(#a5dcff, #d9f2ff);
+}
+.sky[data-backdrop] canvas { opacity: .72; }
 .sky canvas {
   display: block;
   width: 103%;
