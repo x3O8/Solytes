@@ -93,3 +93,6 @@
   .summary { padding-inline: 14px; }
   .action { font-size: 13px; }
 }
+
+.ev { display: flex; align-items: center; gap: 10px; margin-top: 20px; font-weight: 600; cursor: pointer; }
+.ev input { flex: none; width: 18px; height: 18px; accent-color: #d84c0d; }

@@ -20,7 +20,12 @@
   background: #edf1eb;
 }
 .photo img { object-fit: cover; object-position: 40% center; }
-.service:last-child .photo { aspect-ratio: 1.2; }
+@media (width > 800px) {
+  .service:last-child .photo {
+    align-self: stretch;
+    aspect-ratio: auto;
+  }
+}
 .copy { padding-inline: 1vw; }
 .label {
   display: flex;

@@ -12,18 +12,22 @@ export function SolarCalculator() {
   const suppliedUnits = Number(query.get('units'));
   const hasUnits = Number.isFinite(suppliedUnits) && suppliedUnits >= 100 && suppliedUnits <= 12000;
   const [mode, setMode] = useState<'bill' | 'units'>(hasUnits ? 'units' : 'bill');
-  const [bill, setBill] = useState(6500);
-  const [units, setUnits] = useState(hasUnits ? suppliedUnits : 780);
+  const [bill, setBill] = useState(1875);
+  const [units, setUnits] = useState(hasUnits ? suppliedUnits : 250);
   const [tariff, setTariff] = useState(7.5);
   const [sunHours, setSunHours] = useState(5);
   const [shade, setShade] = useState(10);
   const [growth, setGrowth] = useState(10);
 
+  const [ev, setEv] = useState(false);
+
   const result = useMemo(() => {
     const monthlyUnits = mode === 'bill' ? bill / Math.max(tariff, 1) : units;
     const usableSun = sunHours * 0.78 * (1 - shade / 100);
     const baseKw = monthlyUnits / 30 / Math.max(usableSun, 1);
-    const recommended = Math.ceil(baseKw * (1 + growth / 100) * 2) / 2;
+    const demandKw = baseKw * (1 + growth / 100);
+    const householdSize = ev || demandKw > 3 ? 5 : 3;
+    const recommended = Math.max(householdSize, Math.ceil(demandKw * 2) / 2);
     const annualGeneration = Math.round(
       recommended * sunHours * 365 * 0.78 * (1 - shade / 100),
     );
@@ -38,7 +42,7 @@ export function SolarCalculator() {
       offset,
       roofArea: Math.round(recommended * 90),
     };
-  }, [mode, bill, units, tariff, sunHours, shade, growth]);
+  }, [mode, bill, units, tariff, sunHours, shade, growth, ev]);
 
   const byBill = mode === 'bill';
   const amount = byBill ? bill : units;
@@ -48,9 +52,10 @@ export function SolarCalculator() {
   const amountLabel = byBill ? 'Average monthly bill' : 'Monthly electricity use';
   const format = (value: number) => value.toLocaleString('en-IN');
   const reset = () => {
+    setEv(false);
     setEntered(null);
-    setBill(6500);
-    setUnits(hasUnits ? suppliedUnits : 780);
+    setBill(1875);
+    setUnits(hasUnits ? suppliedUnits : 250);
     setTariff(7.5);
     setSunHours(5);
     setShade(10);
@@ -112,6 +117,11 @@ export function SolarCalculator() {
                 onChange={event => setTariff(Number(event.target.value))} />
             </div>
           )}
+          <label className={styles.ev}>
+            <input type="checkbox" checked={ev} onChange={event => setEv(event.target.checked)} />
+            I charge or plan to charge an EV at home
+          </label>
+          {ev && <p className={styles.hint}>We start at 5 kW for home charging. Include charging units in your monthly use once. For example, 10 kWh three times a week adds about 130 units a month.</p>}
           <div className={styles.options}>
             <label>Daily sunshine
               <select value={sunHours} onChange={event => setSunHours(Number(event.target.value))}>
@@ -151,13 +161,17 @@ export function SolarCalculator() {
             <Link href={`/contact?service=solar&capacity=${result.recommended}`} className={styles.action}>
               Request a site assessment <ArrowRight size={18} />
             </Link>
-            <p>A site visit confirms usable roof space, shading and the final system size.</p>
+            <p>{result.recommended > 5
+                ? 'Your estimated demand exceeds 5 kW. A site survey can confirm the extra capacity and roof space needed.'
+                : ev ? 'We suggest at least 5 kW for home EV charging. Actual needs depend on driving distance and charging habits.'
+                : result.recommended === 3 ? '3 kW is our starting size for a household. Low-use homes may benefit from a smaller system.'
+                : 'Your estimated demand exceeds 3 kW, so we suggest the 5 kW household option.'}</p>
           </div>
         </aside>
       </div>
       <details className={styles.details}>
         <summary>How we calculate your estimate</summary>
-        <p>We divide your monthly bill by your average tariff or use the units you enter. We assume 30 days per month, a 78% system performance ratio before shade and about 90 sq ft of roof per kW. We add your chosen extra capacity and round up to the nearest 0.5 kW.</p>
+        <p>We divide your monthly bill by your average tariff or use the units you enter. We assume 30 days per month, a 78% system performance ratio before shade and about 90 sq ft of roof per kW. After adding your chosen reserve, we suggest 3 kW for demand up to 3 kW and 5 kW for higher demand or home EV charging. Above 5 kW we round up to the next 0.5 kW.</p>
         <p>Annual production assumes 365 days at your selected average sunshine. Energy covered compares production with annual use. Actual bill savings depend on when you use power, fixed charges and export credits.</p>
       </details>
     </div>

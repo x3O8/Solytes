@@ -559,7 +559,7 @@ export function ProductCatalog({ products, home = false }: { products: Product[]
           )}
           {home && (
             <Link href="/products" className={styles.expand}>
-              Browse all {products.length} products <ArrowRight size={17} aria-hidden="true" />
+              Browse all products <ArrowRight size={17} aria-hidden="true" />
             </Link>
           )}
           {!home && (
