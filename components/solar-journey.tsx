@@ -35,12 +35,12 @@ function ProductionChart() {
         <div><span>Dusty panels</span><strong>{sample.dusty.toFixed(2)} <small>kW</small></strong></div>
       </div>
       <div className={styles.plot}>
-        <svg viewBox="0 0 438 172" aria-labelledby="production-graph-title">
+        <svg role="img" viewBox="0 0 438 172" aria-labelledby="production-graph-title">
           <title id="production-graph-title">Example solar output from 6 am to 6 pm. At noon clean panels produce 4 kW and dusty panels produce 3.4 kW.</title>
           <defs>
             <linearGradient id="output-fill" x1="0" y1="0" x2="0" y2="1">
-              <stop stopColor="#f3702b" stopOpacity=".19" />
-              <stop offset="1" stopColor="#f3702b" stopOpacity="0" />
+              <stop stopColor="#f5c400" stopOpacity=".19" />
+              <stop offset="1" stopColor="#f5c400" stopOpacity="0" />
             </linearGradient>
           </defs>
           {[0, 1, 2, 3, 4].map(kw => (
@@ -88,16 +88,14 @@ export function SolarJourney() {
               <Link href="/solar-installation#request" className={styles.secondary}>Book a site visit <ArrowUpRight size={17} /></Link>
             </div>
           </div>
-          <Link className={styles.photo} href="/solar-installation#process">
+          <div className={styles.photo}>
             <Image src="/solar-tour/installation.jpg" alt="Installers mounting solar panels on a pitched roof" fill sizes="(max-width: 800px) 94vw, 48vw" />
-            <span>Installation guide <ArrowUpRight size={18} aria-hidden="true" /></span>
-          </Link>
+          </div>
         </section>
         <section className={styles.service} aria-labelledby="care-title">
-          <Link className={styles.photo} href="/panel-cleaning#process">
+          <div className={styles.photo}>
             <Image src="/solar-tour/maintenance.jpg" alt="Technician brushing a solar array from a raised platform" fill sizes="(max-width: 800px) 94vw, 48vw" />
-            <span>Cleaning guide <ArrowUpRight size={18} aria-hidden="true" /></span>
-          </Link>
+          </div>
           <div className={styles.copy}>
             <span className={styles.label}><Droplets size={17} /> Maintenance</span>
             <h2 id="care-title">Keep your panels working efficiently</h2>

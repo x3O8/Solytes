@@ -43,7 +43,7 @@ export function FooterNewsletter() {
           required maxLength={254} placeholder="Email address" readOnly={sending} />
         <button type="submit" disabled={sending}>{sending ? 'Saving…' : 'Subscribe'}</button>
       </div>
-      <output>{status}</output>
+      <span role="status">{status}</span>
     </form>
   );
 }

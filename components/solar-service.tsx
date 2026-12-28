@@ -1,6 +1,3 @@
-'use client';
-
-import { useEffect, useRef, useState } from 'react';
 import { ArrowDown, ArrowUpRight } from 'lucide-react';
 import { ContactForm } from '@/components/contact-form';
 import Image from '@/components/optimized-image';
@@ -12,14 +9,6 @@ const services = {
     label: 'Residential solar · EPC',
     title: 'Rooftop solar for your home',
     intro: 'How much solar does your home need? We’ll check your electricity bill and roof space, then design, install and test a system that fits.',
-    scenes: [
-      '/home-process-plan-system.png',
-      '/home-process-read-site.png',
-      '/solar-tour/rooftop-wide.webp',
-      '/home-process-plan-system.png',
-      '/home-process-deliver.png',
-      '/solar-tour/rooftop-wide.webp',
-    ],
     image: '/solar-tour/installation.jpg',
     alt: 'Installers mounting solar panels on a pitched roof',
     action: 'Request an assessment',
@@ -51,14 +40,6 @@ const services = {
     label: 'Rooftop care',
     title: 'Panel cleaning and maintenance',
     intro: 'Seeing lower output on sunny days? Dust and debris can block sunlight. Pin your roof on the map or enter your town for a service quote.',
-    scenes: [
-      '/solar-tour/cleaning.webp',
-      '/solar-tour/rooftop-wide.webp',
-      '/home-process-plan-system.png',
-      '/home-process-read-site.png',
-      '/solar-tour/brush.jpg',
-      '/solar-tour/panel-care-wide.webp',
-    ],
     image: '/solar-tour/maintenance.jpg',
     alt: 'Technician brushing a solar array from a raised platform',
     action: 'Request panel care',
@@ -87,84 +68,40 @@ const services = {
   },
 };
 
-function ProcessGuide({ details }: { details: typeof services[keyof typeof services] }) {
-  const list = useRef<HTMLOListElement>(null);
-  const [active, setActive] = useState(0);
-
-  useEffect(() => {
-    const steps = list.current;
-    if (!steps) return;
-    let frame = 0;
-    const update = () => {
-      frame = 0;
-      const focus = window.innerHeight * 0.54;
-      const next = Array.from(steps.children).findIndex(step => step.getBoundingClientRect().bottom > focus);
-      setActive(next === -1 ? steps.children.length - 1 : next);
-    };
-    const schedule = () => {
-      if (!frame) frame = requestAnimationFrame(update);
-    };
-    update();
-    window.addEventListener('scroll', schedule, { passive: true });
-    window.addEventListener('resize', schedule);
-    return () => {
-      cancelAnimationFrame(frame);
-      window.removeEventListener('scroll', schedule);
-      window.removeEventListener('resize', schedule);
-    };
-  }, []);
-
-  return (
-    <div className={styles.guide} id="process">
-      <h2>{details.guide}</h2>
-      <div className={styles.story}>
-        <div className={styles.visual} aria-hidden="true">
-          {details.scenes.map((src, index) => (
-            <Image key={details.steps[index][0]} data-active={index === active} src={src} alt="" fill
-              sizes="(max-width: 760px) 94vw, 46vw" />
-          ))}
-          <div className={styles.progress}>
-            <span>Step {active + 1} of {details.steps.length}</span>
-            <div>{details.steps.map(([title], index) => <i key={title} data-filled={index <= active} />)}</div>
-          </div>
-        </div>
-        <ol ref={list}>
-          {details.steps.map(([title, copy], index) => (
-            <li key={title} data-active={index === active}>
-              <h3>{title}</h3>
-              <p>{copy}</p>
-            </li>
-          ))}
-        </ol>
-      </div>
-    </div>
-  );
-}
-
 export function SolarService({ service }: { service: keyof typeof services }) {
   const details = services[service];
   return (
     <main className={`page-main contact-page ${styles.page}`}>
       <section className={`shell ${styles.intro}`}>
-        <div className={styles.overview} data-service={service}>
-          <Image src={details.image} alt={details.alt} fill priority sizes="(max-width: 900px) 100vw, 50vw" />
-          <span className={styles.label}>{details.label}</span>
+        <div className={styles.overview}>
+          <span className="kicker">{details.label}</span>
           <h1>{details.title}</h1>
           <p>{details.intro}</p>
           <div className={styles.links}>
-            <a href="#process">Step-by-step guide <ArrowDown size={15} /></a>
-            <a href="#costs">Costs and coverage <ArrowDown size={15} /></a>
+            <a href="#process">Step-by-step guide</a>
+            <a href="#costs">Costs and coverage</a>
           </div>
           <a href="#request" className={`button button-dark ${styles.jump}`}>
             {details.action} <ArrowDown size={17} aria-hidden="true" />
           </a>
+          <div className={styles.image}>
+            <Image src={details.image} alt={details.alt} fill priority sizes="(max-width: 900px) 100vw, 48vw" />
+          </div>
         </div>
         <div id="request" className={styles.request} tabIndex={-1}>
           <ContactForm service={service} />
         </div>
       </section>
       <section className={`shell section ${styles.process}`}>
-        <ProcessGuide details={details} />
+        <h2 id="process">{details.guide}</h2>
+        <ol>
+          {details.steps.map(([title, copy]) => (
+            <li key={title}>
+              <h3>{title}</h3>
+              <p>{copy}</p>
+            </li>
+          ))}
+        </ol>
         <div className={styles.costs} id="costs">
           <div>
             <h2>{details.costTitle}</h2>

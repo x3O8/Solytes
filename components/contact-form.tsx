@@ -5,7 +5,6 @@ import { useSearchParams } from 'next/navigation';
 import { type SyntheticEvent, useRef, useState } from 'react';
 import { buildWhatsAppHref } from '@/lib/contact';
 import { products } from '@/lib/products';
-import Image from './optimized-image';
 import { CleaningLocation } from '@/components/cleaning-location';
 import styles from './contact-form.module.css';
 
@@ -368,7 +367,6 @@ export function ContactSection({ landing = false }: { landing?: boolean }) {
   const Heading = landing ? 'h2' : 'h1';
   return (
     <section id="contact" className={`shell ${styles.section}`} aria-labelledby="contact-heading">
-      <Image src="/solytes-contact-forest-v2.png" alt="" fill className={styles.forest} />
       <div className={styles.copy}>
         <span className="kicker">Contact Solytes</span>
         <Heading id="contact-heading">Talk to a solar expert</Heading>

@@ -4,7 +4,6 @@ import Image from '@/components/optimized-image';
 import Link from '@/components/site-link';
 import { usePathname, useSearchParams } from 'next/navigation';
 import {
-  ArrowLeft,
   ArrowRight,
   Minus,
   Plus,
@@ -174,36 +173,7 @@ export function ProductCatalog({ products, home = false }: { products: Product[]
     return [...first, ...rest];
   }, [collection, installation, motionOnly, products, query, sort]);
 
-  const displayed = home ? visibleProducts.slice(0, 8) : visibleProducts;
-  const rail = useRef<HTMLDivElement>(null);
-  const [edges, setEdges] = useState({ start: true, end: false });
-
-  useEffect(() => {
-    const row = rail.current;
-    if (!home || !row) return;
-    const measure = () => {
-      const start = row.scrollLeft <= 1;
-      const end = row.scrollLeft + row.clientWidth >= row.scrollWidth - 1;
-      setEdges(previous => previous.start === start && previous.end === end ? previous : { start, end });
-    };
-    const observer = new ResizeObserver(measure);
-    observer.observe(row);
-    row.addEventListener('scroll', measure, { passive: true });
-    return () => {
-      observer.disconnect();
-      row.removeEventListener('scroll', measure);
-    };
-  }, [home]);
-
-  function moveRail(direction: number) {
-    const row = rail.current;
-    if (!row) return;
-    const [first, second] = row.children;
-    if (!second) return;
-    const step = second.getBoundingClientRect().left - first.getBoundingClientRect().left;
-    const count = Math.max(1, Math.floor((row.clientWidth + 16) / step));
-    row.scrollBy({ left: direction * step * count });
-  }
+  const displayed = home ? visibleProducts.slice(0, 4) : visibleProducts;
   const quoteItems = products
     .filter((product) => basket[product.slug])
     .map((product) => ({ product, quantity: basket[product.slug] }));
@@ -272,16 +242,6 @@ export function ProductCatalog({ products, home = false }: { products: Product[]
         <div className={styles.title}>
           <Heading id="catalog-title">Explore products</Heading>
         </div>
-        {home && (
-          <div className={styles.railControls}>
-            <button type="button" disabled={edges.start} onClick={() => moveRail(-1)} aria-label="Previous lights">
-              <ArrowLeft size={20} />
-            </button>
-            <button type="button" disabled={edges.end} onClick={() => moveRail(1)} aria-label="Next lights">
-              <ArrowRight size={20} />
-            </button>
-          </div>
-        )}
         {!home && (
           <>
             <search className={styles.search}>
@@ -527,7 +487,7 @@ export function ProductCatalog({ products, home = false }: { products: Product[]
             </div>
           )}
           {visibleProducts.length ? (
-            <div ref={rail} className={styles.grid}>
+            <div className={styles.grid}>
               {displayed.map((product, index) => (
                 <article className={styles.card} key={product.slug}>
                   <Link

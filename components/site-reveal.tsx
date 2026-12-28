@@ -45,31 +45,87 @@ export function SiteReveal() {
   const pathname = usePathname();
 
   useEffect(() => {
-    const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
-    if (motion.matches || !('IntersectionObserver' in window)) return;
+    let cancelled = false;
+    let observer: IntersectionObserver | undefined;
+    let raf1 = 0;
+    let raf2 = 0;
 
-    // Animate on entry without hiding content while a route is hydrating.
-    const observer = new IntersectionObserver(entries => {
-      let index = 0;
-      for (const { target, isIntersecting } of entries) {
-        if (!isIntersecting) continue;
-        observer.unobserve(target);
-        if (motion.matches || target.closest('[data-solar-hero], [data-reveal]')) continue;
-        const media = target.matches('figure, .home-faq-card, .product-detail-image');
-        target.animate([
-          { opacity: 0.2, translate: '0 24px', scale: media ? .96 : 1 },
-          { opacity: 1, translate: '0 0', scale: 1 },
-        ], {
-          duration: 680,
-          delay: Math.min(index++ * 60, 180),
-          easing: 'cubic-bezier(.2,.75,.2,1)',
-          fill: 'backwards',
+    // Defer DOM attribute mutations until React completes full page hydration.
+    const startTimer = window.setTimeout(() => {
+      if (cancelled) return;
+      const prefersReduced = window.matchMedia(
+        '(prefers-reduced-motion: reduce)',
+      ).matches;
+      const nodes = Array.from(
+        document.querySelectorAll<HTMLElement>(REVEAL_TARGETS),
+      ).filter((node) => !node.dataset.revealReady);
+
+      if (nodes.length === 0) return;
+
+      if (prefersReduced || !('IntersectionObserver' in window)) {
+        for (const node of nodes) {
+          node.dataset.revealReady = 'true';
+          node.dataset.revealState = 'visible';
+        }
+        return;
+      }
+
+      const viewportH = window.innerHeight || 800;
+      observer = new IntersectionObserver(
+        (entries) => {
+          let staggerIndex = 0;
+          for (const entry of entries) {
+            if (!entry.isIntersecting) continue;
+            const target = entry.target as HTMLElement;
+            const delay = Math.min(staggerIndex * 60, 240);
+            target.style.transitionDelay = `${delay}ms`;
+            target.dataset.revealState = 'visible';
+            staggerIndex += 1;
+            observer?.unobserve(target);
+          }
+        },
+        { threshold: 0.08, rootMargin: '0px 0px -36px 0px' },
+      );
+
+      const immediateQueue: HTMLElement[] = [];
+
+      for (const node of nodes) {
+        node.dataset.revealReady = 'true';
+        const isMediaOrCard =
+          node.matches(
+            'figure, .service-feature, .service-panel, .home-planning-visual, .home-faq-card, .home-product-carousel, .home-more-card, .contact-form, article, .about-image, .product-detail-image',
+          );
+        node.dataset.revealKind = isMediaOrCard ? 'media' : 'text';
+
+        const rect = node.getBoundingClientRect();
+        if (rect.top < viewportH * 0.94 && rect.bottom > 0) {
+          node.dataset.revealState = 'pending';
+          immediateQueue.push(node);
+        } else {
+          node.dataset.revealState = 'pending';
+          observer.observe(node);
+        }
+      }
+
+      if (immediateQueue.length > 0) {
+        raf1 = window.requestAnimationFrame(() => {
+          raf2 = window.requestAnimationFrame(() => {
+            immediateQueue.forEach((node, index) => {
+              node.style.transitionDelay = `${Math.min(index * 65, 260)}ms`;
+              node.dataset.revealState = 'visible';
+            });
+          });
         });
       }
-    }, { rootMargin: '0px 0px -24px' });
+    }, 60);
 
-    document.querySelectorAll(REVEAL_TARGETS).forEach(node => observer.observe(node));
-    return () => observer.disconnect();
+    return () => {
+      cancelled = true;
+      window.clearTimeout(startTimer);
+      window.cancelAnimationFrame(raf1);
+      window.cancelAnimationFrame(raf2);
+      observer?.disconnect();
+    };
   }, [pathname]);
 
   return null;

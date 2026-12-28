@@ -7,7 +7,6 @@ import { ArrowUpRight, Search, ShoppingBag, X } from 'lucide-react';
 import { type SyntheticEvent, useCallback, useEffect, useRef, useState } from 'react';
 import { QuoteBasket } from '@/components/quote-basket';
 import { products } from '@/lib/products';
-import styles from './site-header.module.css';
 import { useQuoteBasket } from '@/lib/quote-basket-store';
 
 const navItems = [
@@ -22,26 +21,23 @@ const serviceOptions = [
   { label: 'Solar calculator', href: '/calculator', keywords: 'bill savings estimate system size' },
 ];
 
-const destinations = [
-  { label: 'Solar lighting', href: '/products', image: '/solar-application-garden.png' },
-  { label: 'Home installation', href: '/solar-installation', image: '/solar-tour/installation.jpg' },
-  { label: 'Panel cleaning', href: '/panel-cleaning', image: '/solar-tour/maintenance.jpg' },
-  { label: 'EPC projects', href: '/projects', image: '/home-process-deliver.png' },
-  { label: 'Solar calculator', href: '/calculator', image: '/solar-landscape-continuum.png' },
-];
-
-const moreLinks = [
-  ['About us', '/about'],
-  ['Gallery', '/gallery'],
-  ['FAQs', '/#home-faq-title'],
-  ['Get in touch', '/contact'],
+const menuGroups = [
+  { title: 'Explore', links: [
+    ['Solar lighting', '/products'],
+    ['Home installation & EPC', '/solar-installation'],
+    ['Panel cleaning', '/panel-cleaning'],
+    ['EPC projects', '/projects'],
+    ['Solar calculator', '/calculator'],
+  ] },
+  { title: 'Company', links: [
+    ['Get in touch', '/contact'],
+  ] },
 ];
 
 export function SiteHeader() {
   const pathname = usePathname();
   const router = useRouter();
   const [open, setOpen] = useState(false);
-  const [preview, setPreview] = useState(destinations[0]);
   const [basketOpen, setBasketOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
@@ -75,23 +71,8 @@ export function SiteHeader() {
     [setBasket],
   );
 
-  function closeSearch() {
-    setSearchOpen(false);
-    setSearchQuery('');
-  }
-
   useEffect(() => {
-    if (!searchOpen) return;
-    searchInputRef.current?.focus();
-    const dismiss = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') {
-        event.preventDefault();
-        closeSearch();
-        searchButtonRef.current?.focus();
-      }
-    };
-    document.addEventListener('keydown', dismiss);
-    return () => document.removeEventListener('keydown', dismiss);
+    if (searchOpen) searchInputRef.current?.focus();
   }, [searchOpen]);
 
   const query = searchQuery.trim();
@@ -100,6 +81,11 @@ export function SiteHeader() {
   const services = serviceOptions.filter(item => matches(item.label + ' ' + item.keywords));
   const suggestions = products.filter(item => matches(item.name + ' ' + item.category + ' ' + item.summary)).slice(0, 4);
   const catalog = query ? `/products?q=${encodeURIComponent(query)}` : '/products';
+
+  function closeSearch() {
+    setSearchOpen(false);
+    setSearchQuery('');
+  }
 
   function handleSearch(event: SyntheticEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -122,22 +108,11 @@ export function SiteHeader() {
     return () => window.removeEventListener('scroll', update);
   }, []);
 
-  const openMenu = useCallback(() => {
-    setPreview(destinations.find(item => pathname.startsWith(item.href)) ?? destinations[0]);
-    setOpen(true);
-  }, [pathname]);
-
-  useEffect(() => {
-    window.addEventListener('solytes:open-menu', openMenu);
-    return () => window.removeEventListener('solytes:open-menu', openMenu);
-  }, [openMenu]);
-
   useEffect(() => {
     const dialog = dialogRef.current;
     if (!dialog) return;
     if (open) {
       dialog.showModal();
-      dialog.scrollTop = 0;
       const closeOnBackdrop = (event: PointerEvent) => {
         const rect = dialog.getBoundingClientRect();
         if (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom) setOpen(false);
@@ -172,6 +147,13 @@ export function SiteHeader() {
             <search className="cinematic-inline-search"
               onBlur={event => {
                 if (!event.currentTarget.contains(event.relatedTarget)) closeSearch();
+              }}
+              onKeyDown={event => {
+                if (event.key === 'Escape') {
+                  event.preventDefault();
+                  closeSearch();
+                  searchButtonRef.current?.focus();
+                }
               }}>
               <button type="button" className="cinematic-search-btn" aria-label="Search"
                 ref={searchButtonRef} aria-expanded={searchOpen}
@@ -217,9 +199,10 @@ export function SiteHeader() {
               {basketCount > 0 ? <b>{basketCount}</b> : null}
             </button>
             <Link href="/contact" className="cinematic-enquire">Enquire now</Link>
-            <button type="button" className={`cinematic-menu-button ${styles.trigger}`} aria-label="Open navigation"
-              aria-expanded={open} aria-haspopup="dialog" aria-controls="site-menu" onClick={openMenu}>
-              <span aria-hidden="true" />
+            <button type="button" className="cinematic-menu-button" aria-label="Open navigation" aria-expanded={open} aria-controls="site-navigation-menu" onClick={() => setOpen(true)}>
+              <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true">
+                {[5, 12, 19].flatMap((cx) => [5, 12, 19].map((cy) => <circle key={`${cx}-${cy}`} cx={cx} cy={cy} r="1.6" />))}
+              </svg>
             </button>
           </div>
         </div>
@@ -231,44 +214,23 @@ export function SiteHeader() {
         onQuantityChange={changeQuantity}
         onRemove={removeItem}
       />
-      <dialog ref={dialogRef} id="site-menu" className={styles.menu} aria-label="Site navigation"
-        onCancel={() => setOpen(false)} onClose={() => setOpen(false)}>
-        <div className={styles.bar}>
-          <button type="button" aria-label="Close navigation" onClick={() => setOpen(false)}>
-            Close <X size={19} aria-hidden="true" />
-          </button>
-          <Link href="/" aria-label="Solytes home" onClick={() => setOpen(false)}>
-            <Image src="/solytes_logo.png" alt="" width={1825} height={327} sizes="150px" />
-          </Link>
+      <dialog ref={dialogRef} id="site-navigation-menu" className="site-navigation-menu" aria-labelledby="site-menu-title" onCancel={() => setOpen(false)} onClose={() => setOpen(false)}>
+        <div className="site-menu-top">
+          <h2 id="site-menu-title">Menu</h2>
+          <button type="button" aria-label="Close navigation" onClick={() => setOpen(false)}><X size={22} /></button>
         </div>
-        <div className={styles.content}>
-          <nav aria-label="All navigation" className={styles.links}>
-            {destinations.map(item => (
-              <Link key={item.href} href={item.href} aria-current={pathname.startsWith(item.href) ? 'page' : undefined}
-                data-active={preview.href === item.href}
-                onPointerEnter={() => setPreview(item)} onFocus={() => setPreview(item)}
-                onClick={() => setOpen(false)}>
-                {item.label}<ArrowUpRight aria-hidden="true" />
-              </Link>
-            ))}
-          </nav>
-          <nav aria-label="Company" className={styles.secondary}>
-            {moreLinks.map(([label, href]) => (
-              <Link key={href} href={href} aria-current={pathname === href ? 'page' : undefined}
-                onClick={() => setOpen(false)}>{label}</Link>
-            ))}
-            <a href="mailto:info@solytes.com">info@solytes.com</a>
-          </nav>
-          <div className={styles.visual}>
-            {destinations.map(item => (
-              <Image key={item.href} src={item.image} fill alt="" sizes="(max-width: 700px) 90vw, 480px"
-                data-active={preview.href === item.href} />
-            ))}
-            <Link href="/contact" onClick={() => setOpen(false)}>
-              Plan your solar project <ArrowUpRight size={18} aria-hidden="true" />
-            </Link>
-          </div>
-        </div>
+        <Link href="/contact" className="button button-dark site-menu-cta" onClick={() => setOpen(false)}>Plan your solar project <ArrowUpRight size={18} /></Link>
+        <nav aria-label="All navigation">
+          {menuGroups.map((group) => (
+            <div className="site-menu-group" key={group.title}>
+              <h3>{group.title}</h3>
+              {group.links.map(([label, href]) => (
+                <Link key={href} href={href} aria-current={pathname.startsWith(href) ? 'page' : undefined} onClick={() => setOpen(false)}>{label}<ArrowUpRight size={17} /></Link>
+              ))}
+            </div>
+          ))}
+        </nav>
+        <a href="mailto:info@solytes.com" className="site-menu-email">info@solytes.com</a>
       </dialog>
     </>
   );
