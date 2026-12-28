@@ -179,7 +179,7 @@
   inset: 0;
   overflow: hidden;
   pointer-events: none;
-  background: linear-gradient(#5269d2, #5b73e8 15%);
+  background: linear-gradient(to bottom, #65bfff 0%, #b9e5ff 100%);
 }
 .sky canvas {
   display: block;
