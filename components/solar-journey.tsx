@@ -4,7 +4,6 @@ import { ArrowRight, ArrowUpRight, Calculator, SunMedium, Droplets } from 'lucid
 import { useState } from 'react';
 import Image from '@/components/optimized-image';
 import Link from '@/components/site-link';
-import { ServiceSky } from './service-sky';
 import { ProductShowcase } from '@/components/product-showcase';
 import styles from './solar-journey.module.css';
 
@@ -78,9 +77,8 @@ export function SolarJourney() {
   return (
     <div className={styles.journey}>
       <ProductShowcase home />
-      <div className={styles.services}>
-        <div className={styles.skyLayer}><ServiceSky /></div>
-        <section id="services" className={`shell ${styles.service}`} aria-labelledby="roof-title">
+      <div className={`shell ${styles.services}`}>
+        <section id="services" className={styles.service} aria-labelledby="roof-title">
           <div className={styles.copy}>
             <span className={styles.label}><SunMedium size={18} /> Rooftop installation</span>
             <h2 id="roof-title">Solar for <br />your home</h2>
@@ -94,7 +92,7 @@ export function SolarJourney() {
             <Image src="/solar-tour/installation.jpg" alt="Installers mounting solar panels on a pitched roof" fill sizes="(max-width: 800px) 94vw, 48vw" />
           </div>
         </section>
-        <section className={`shell ${styles.service}`} aria-labelledby="care-title">
+        <section className={styles.service} aria-labelledby="care-title">
           <div className={styles.photo}>
             <Image src="/solar-tour/maintenance.jpg" alt="Technician brushing a solar array from a raised platform" fill sizes="(max-width: 800px) 94vw, 48vw" />
           </div>
