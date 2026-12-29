@@ -2,7 +2,7 @@
 
 import Link from '@/components/site-link';
 import { usePathname } from 'next/navigation';
-import { MessageCircle, Phone } from 'lucide-react';
+import { FileText, MessageCircle, Phone } from 'lucide-react';
 
 import { PHONE_NUMBER, buildWhatsAppHref } from '@/lib/contact';
 
@@ -38,21 +38,22 @@ export function WhatsAppFab() {
       </a>
 
       <nav className="mobile-action-bar" aria-label="Quick contact actions">
-        <a href={`tel:${PHONE_NUMBER}`} className="mobile-action-call">
-          <Phone size={17} aria-hidden="true" />
-          <span>Call</span>
+        <a href={`tel:${PHONE_NUMBER}`} aria-label="Call">
+          <Phone size={21} strokeWidth={1.7} aria-hidden="true" />
         </a>
         <a
           href={href}
           target="_blank"
           rel="noopener noreferrer"
-          className="mobile-action-wa"
+          aria-label="WhatsApp"
         >
-          <MessageCircle size={17} aria-hidden="true" />
-          <span>WhatsApp</span>
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M3 21l1.3-4.6a9 9 0 1 1 3.3 3.3L3 21Z" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" />
+            <path fill="currentColor" d="M9 7.3c.4 0 .6.1.8.6l.9 2c.2.4-.1.7-.8 1.5.8 1.5 1.9 2.4 3.4 3l1-1.2c.2-.2.4-.2.7-.1l2 .9c.5.2.3 1.2-.1 1.8-.6.8-1.8 1.2-3.1.8-3.5-1.1-6.6-4.6-6.6-7 0-1.1.9-2.3 1.8-2.3Z" />
+          </svg>
         </a>
-        <Link href={service ? '#request' : '/contact'} className="mobile-action-quote">
-          <span>Get quote</span>
+        <Link href={service ? '#request' : '/contact'} aria-label="Get quote">
+          <FileText size={22} strokeWidth={1.7} aria-hidden="true" />
         </Link>
       </nav>
     </>

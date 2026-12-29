@@ -1,7 +1,6 @@
 'use client';
 
-import { ArrowUpRight } from 'lucide-react';
-import Image from '@/components/optimized-image';
+import { ArrowUpRight, Check, LampWallUp, House, Droplets } from 'lucide-react';
 import Link from '@/components/site-link';
 import { useEffect, useRef, useState } from 'react';
 import styles from './solar-hero.module.css';
@@ -16,16 +15,19 @@ const links = [
 
 const services = [
   {
-    title: 'Explore products', action: 'Shop now', image: '/solar-application-garden.png', href: '/products',
-    description: 'Find solar lights for garden paths, driveways and streets.',
+    title: 'Solar lighting', icon: LampWallUp, action: 'Browse lights', href: '/products',
+    description: 'Find outdoor lights that suit your space and the coverage you need.',
+    features: ['Garden and pathway lights', 'Driveway lighting', 'Solar street lights'],
   },
   {
-    title: 'Home installation', action: 'Learn More', image: '/solar-tour/installation.jpg', href: '/solar-installation',
-    description: 'We survey your roof, size your system and install your panels.',
+    title: 'Rooftop solar', icon: House, action: 'Plan installation', href: '/solar-installation',
+    description: 'We size your system around your electricity use and available roof space.',
+    features: ['Bill and roof assessment', 'Panel layout and quote', 'Installation and testing'],
   },
   {
-    title: 'Maintenance and cleaning', action: 'Learn More', image: '/solar-tour/maintenance.jpg', href: '/panel-cleaning',
-    description: 'Keep panels clean and track how much power they produce.',
+    title: 'Panel care', icon: Droplets, action: 'Request cleaning', href: '/panel-cleaning',
+    description: 'If output drops on sunny days, check for dust and arrange a panel wash.',
+    features: ['Output troubleshooting guide', 'Site access review', 'Cleaning quote for your roof'],
   },
 ];
 
@@ -171,26 +173,27 @@ export function SolarHero({ modelCount }: { modelCount: number }) {
           </div>
         </div>
         <div className={styles.heading}>
-          <h2 id="services-heading">How <em>we</em> bring solar power to your home</h2>
+          <h2 id="services-heading">Solar services for <em>your home</em></h2>
           <p>Choose outdoor lights, plan a rooftop installation or get help caring for the panels you already have.</p>
         </div>
-        <div className={styles.cards} aria-labelledby="services-heading" role="group">
-          {services.map(({ title, image, href, description, action }) => (
+        <nav className={styles.cards} aria-labelledby="services-heading">
+          {services.map(({ title, icon: Icon, href, description, action, features }) => (
             <Link className={styles.card} key={title} href={href}>
               <div className={styles.front} aria-hidden="true" />
               <div className={styles.back}>
-                <div className={styles.photo}>
-                  <Image src={image} alt="" fill sizes="(max-width: 760px) 40vw, 32vw" loading="eager" />
-                </div>
-                <div className={styles.copy}>
-                  <h3>{title}</h3>
-                  <p>{description}</p>
-                  <span className={styles.action}>{action}<ArrowUpRight size={17} aria-hidden="true" /></span>
-                </div>
+                <Icon className={styles.serviceIcon} strokeWidth={1.5} aria-hidden="true" />
+                <h3>{title}</h3>
+                <p>{description}</p>
+                <ul>
+                  {features.map(feature => (
+                    <li key={feature}><Check size={16} aria-hidden="true" />{feature}</li>
+                  ))}
+                </ul>
+                <span className={styles.action}>{action}<ArrowUpRight size={17} aria-hidden="true" /></span>
               </div>
             </Link>
           ))}
-        </div>
+        </nav>
       </div>
     </section>
   );
