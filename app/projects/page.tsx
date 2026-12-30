@@ -2,9 +2,8 @@ import type { Metadata } from 'next';
 import Image from '@/components/optimized-image';
 import Link from '@/components/site-link';
 import { ArrowRight } from 'lucide-react';
-import { InteriorReveal } from '@/components/interior-reveal';
-import { ApplicationExplorer } from '@/components/application-explorer';
-import styles from '@/components/interior-pages.module.css';
+import { Gallery } from './gallery';
+import styles from './projects.module.css';
 
 export const metadata: Metadata = {
   title: 'Solar EPC Projects',
@@ -35,74 +34,32 @@ const stages = [
 ];
 export default function ProjectsPage() {
   return (
-    <main className="page-main">
-      <InteriorReveal>
-        <section className={`shell ${styles.intro}`}>
-          <h1>Rooftop solar for homes and businesses.</h1>
-          <p>
-            Our team designs, sources and installs solar systems for homes, workplaces and campuses across Kerala.
-          </p>
-        </section>
-        <figure className={styles.heroMedia}>
-          <Image
-            src="/solar-application-home.png"
-            alt="Illustrative Kerala home with rooftop solar panels"
-            fill
-            priority
-            sizes="100vw"
-          />
-          <figcaption>Residential solar · Application illustration</figcaption>
-        </figure>
-        <ApplicationExplorer kind="projects" />
-        <section className={styles.journey}>
-          <div className={`shell ${styles.journeyGrid}`}>
-            <div className={styles.journeyIntro}>
-              <h2>From site survey to switch-on.</h2>
-              <p>
-                Here’s what happens at each stage of your solar project.
-              </p>
-              <Link href="/contact?service=epc" className="button button-dark">
-                Discuss your project <ArrowRight size={17} />
-              </Link>
-            </div>
-            <div className={styles.journeySteps}>
-              {stages.map((stage) => (
-                <article key={stage.title} data-reveal>
-                  <div className={styles.journeyPicture}>
-                    <Image
-                      src={stage.image}
-                      alt={`${stage.title} application illustration`}
-                      fill
-                      sizes="160px"
-                    />
-                  </div>
-                  <div>
-                    <h3>{stage.title}</h3>
-                    <p>{stage.text}</p>
-                  </div>
-                </article>
-              ))}
-            </div>
-          </div>
-        </section>
-        <section className={`shell ${styles.story}`} data-reveal>
-          <h2>What do we need for a quote?</h2>
-          <div>
-            <p>
-              Share a recent electricity bill, the site location and a few roof
-              photographs. Tell us how the property is used and whether your
-              energy needs are likely to change.
-            </p>
-            <p>
-              We will review usable roof area, connection details, shading and
-              equipment requirements before confirming an engineered proposal.
-            </p>
-            <Link href="/calculator" className="button button-dark">
-              Estimate solar capacity <ArrowRight size={17} />
-            </Link>
-          </div>
-        </section>
-      </InteriorReveal>
+    <main className={styles.page}>
+      <Gallery />
+      <section className={styles.process}>
+        <div>
+          <span className={styles.label}>Project delivery</span>
+          <h2>From survey to switch-on</h2>
+        </div>
+        <ol>
+          {stages.map((stage, index) => (
+            <li key={stage.title}>
+              <span>0{index + 1}</span>
+              <div>
+                <h3>{stage.title}</h3>
+                <p>{stage.text}</p>
+              </div>
+              <Image src={stage.image} alt="" width={136} height={104} />
+            </li>
+          ))}
+        </ol>
+      </section>
+      <section className={styles.quote}>
+        <h2>Tell us about your roof</h2>
+        <p>Share your location, a recent electricity bill and a few roof photos. Let us know when you use the most power and what might change in the next few years.</p>
+        <Link href="/contact?service=epc" className="button button-dark">Discuss your project <ArrowRight size={17} /></Link>
+        <Link href="/calculator" className="button button-light">Estimate capacity <ArrowRight size={17} /></Link>
+      </section>
     </main>
   );
 }

@@ -1,0 +1,98 @@
+.page {
+  --ink: #122e26;
+  --rule: 1px solid #16362a33;
+  color: var(--ink);
+  width: min(92%, 1640px);
+  margin: auto;
+  padding-block: 116px 80px;
+}
+.heading, .controls, .index button, .panel a {
+  display: flex;
+  align-items: center;
+}
+.heading { justify-content: space-between; align-items: baseline; margin-bottom: 32px; }
+.page :is(h1,h2,h3,p,figure,ol) { margin: 0; padding: 0; }
+.page :is(h1,h2,h3) { line-height: 1.04; color: inherit; text-wrap: balance; }
+.heading h1 { font-size: clamp(52px, 7vw, 114px); letter-spacing: -.065em !important; }
+.heading span, .label, .index span, .process li > span, .scene figcaption {
+  font: 500 12px/1.4 ui-monospace, monospace;
+  letter-spacing: .055em;
+  text-transform: uppercase;
+}
+.spread { display: grid; grid-template-columns: 1.8fr 1fr; gap: 4vw; }
+.scene { position: relative; overflow: hidden; background: #eaf0e9; min-height: clamp(510px, 62svh, 810px); }
+.scene img { object-fit: cover; }
+.scene img[aria-hidden=true] { opacity: 0; }
+.scene::after {
+  content: '';
+  position: absolute;
+  inset: 70% 0 0;
+  background: linear-gradient(transparent, #06171180);
+  pointer-events: none;
+}
+.scene figcaption, .controls { position: absolute; z-index: 1; color: white; }
+.scene figcaption { left: 24px; bottom: 28px; }
+.controls { right: 24px; bottom: 22px; gap: 10px; }
+.controls button {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  color: white;
+  border-radius: 50%;
+  border: 1px solid #ffffffaa;
+  background: #081d1933;
+  backdrop-filter: blur(10px);
+}
+.controls button:hover { background: var(--ink); }
+.panel { display: flex; flex-direction: column; justify-content: space-between; gap: 42px; border-top: var(--rule); padding-top: 24px; }
+.label { display: flex; align-items: center; gap: 10px; }
+.label::before { content:''; width: 9px; height: 9px; background: #f46a24; border-radius: 50%; }
+.page h2 { font-size: clamp(38px, 3.7vw, 70px); margin-block: 22px 16px; letter-spacing: -.055em !important; }
+.page p { font-size: clamp(15px, 1.13vw, 19px); line-height: 1.65; max-width: 48ch; color: #41554d; }
+.panel a { width: fit-content; gap: 12px; padding-bottom: 5px; margin-top: 24px; border-bottom: 1px solid; font-weight: 600; }
+.index button {
+  width: 100%;
+  padding: 12px 0;
+  background: transparent;
+  border: none;
+  border-top: var(--rule);
+  color: #57685e;
+  gap: 16px;
+  font-size: clamp(17px, 1.5vw, 26px);
+  letter-spacing: -.03em;
+}
+.index button:last-child { border-bottom: var(--rule); }
+.index span { margin-left: auto; }
+.index img, .process img { object-fit: cover; }
+.index img { width: 58px; height: 38px; }
+.index button[aria-pressed=true], .index button:hover { color: var(--ink); font-weight: 700; }
+.index button[aria-pressed=true] img { outline: 2px solid #f46a24; outline-offset: 2px; }
+.process { display: grid; grid-template-columns: 1fr 1.65fr; gap: 6vw; margin-block: 10vw; }
+.process ol { list-style: none; }
+.process li { border-top: var(--rule); padding-block: 26px; display: grid; grid-template-columns: auto 1fr 22%; gap: 2vw; }
+.process h3 { font-size: clamp(23px, 2vw, 36px); margin-bottom: 12px; }
+.process img { width: 100%; height: auto; aspect-ratio: 1.25; }
+.quote { background: #eff3ec; padding: clamp(24px,5vw,88px); }
+.quote p { margin-bottom: 18px; max-width: 64ch; }
+.quote a { margin: 8px 10px 0 0; }
+@media (prefers-reduced-motion: no-preference) {
+  .scene img { transition: opacity .55s ease, transform .95s cubic-bezier(.2,.7,.25,1); }
+  .scene img[aria-hidden=true] { transform: scale(1.055); }
+}
+@media (max-width: 800px) {
+  .page { padding-top: 96px; }
+  .heading { display: block; margin-bottom: 20px; }
+  .heading h1 { margin-bottom: 10px; font-size: 13vw; }
+  .heading span, .scene figcaption { font-size: 10px; }
+  .spread, .process { grid-template-columns: 1fr; gap: 24px; }
+  .scene { min-height: 0; aspect-ratio: 1.15; }
+  .controls { right: 14px; bottom: 14px; }
+  .scene figcaption { left: 14px; bottom: 20px; }
+  .panel { border: 0; padding: 0; gap: 28px; }
+  .page h2 { margin-block: 14px; }
+  .process { margin-block: 76px; }
+  .process li { gap: 12px; }
+  .process li > span { display: none; }
+  .process li { grid-template-columns: 1fr 24%; }
+}
