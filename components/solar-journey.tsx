@@ -82,10 +82,12 @@ export function SolarJourney() {
           <div className={styles.copy}>
             <span className={styles.label}><SunMedium size={18} /> Rooftop installation</span>
             <h2 id="roof-title">Solar for <br />your home</h2>
-            <p>How much solar does your home need? Use your electricity bill to estimate system size, roof space and yearly production.</p>
+            <p>Start with a recent electricity bill. We use your monthly power consumption to estimate the size of your system and how much roof space it needs.</p>
+            <p>On a site visit, we check shade, roof access and wiring routes. You can then compare the panel layout, expected output and installation costs before you decide.</p>
             <div className={styles.actions}>
-              <Link href="/calculator" className={styles.action}><Calculator size={18} /> Calculate my solar needs</Link>
+              <Link href="/calculator" className={styles.action}><Calculator size={18} /> Size my system</Link>
               <Link href="/solar-installation#request" className={styles.secondary}>Book a site visit <ArrowUpRight size={17} /></Link>
+              <Link href="/solar-installation#process" className={styles.secondary}>Installation guide <ArrowUpRight size={17} /></Link>
             </div>
           </div>
           <div className={styles.photo}>
@@ -99,9 +101,12 @@ export function SolarJourney() {
           <div className={styles.copy}>
             <span className={styles.label}><Droplets size={17} /> Maintenance</span>
             <h2 id="care-title">Keep your panels working efficiently</h2>
-            <p>Solar maintenance means checking how much power your system produces and removing dust and debris that block sunlight. Move along the graph to compare clean and dusty panels throughout the day.</p>
+            <p>Compare output on days with similar sunshine. A gradual drop can point to dust or new shade. A sudden drop or an inverter alert calls for a technician.</p>
             <ProductionChart />
-            <Link href="/panel-cleaning#request" className={styles.action}>Request panel cleaning <ArrowRight size={17} /></Link>
+            <div className={styles.actions}>
+              <Link href="/panel-cleaning#request" className={styles.action}>Request panel cleaning <ArrowRight size={17} /></Link>
+              <Link href="/panel-cleaning#costs" className={styles.secondary}>Estimate cleaning costs <ArrowUpRight size={17} /></Link>
+            </div>
           </div>
         </section>
       </div>
