@@ -176,7 +176,7 @@ export function SolarHero({ modelCount }: { modelCount: number }) {
           </div>
         </div>
         <div className={styles.heading}>
-          <h2 id="services-heading">Solar services for <em>your home</em></h2>
+          <h2 id="services-heading">Solar services for your home</h2>
           <p>Choose outdoor lights, plan a rooftop installation or get help caring for the panels you already have.</p>
         </div>
         <nav className={styles.cards} aria-labelledby="services-heading">
