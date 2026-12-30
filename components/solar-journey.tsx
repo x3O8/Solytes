@@ -105,7 +105,7 @@ export function SolarJourney() {
             <ProductionChart />
             <div className={styles.actions}>
               <Link href="/panel-cleaning#request" className={styles.action}>Request panel cleaning <ArrowRight size={17} /></Link>
-              <Link href="/panel-cleaning#costs" className={styles.secondary}>Estimate cleaning costs <ArrowUpRight size={17} /></Link>
+              <Link href="/panel-cleaning#process" className={styles.secondary}>How cleaning works <ArrowUpRight size={17} /></Link>
             </div>
           </div>
         </section>
