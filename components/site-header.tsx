@@ -1,5 +1,6 @@
 'use client';
 
+import { startPageTransition, usePageTransitionCommit } from './page-transition';
 import Image from '@/components/optimized-image';
 import Link from '@/components/site-link';
 import { usePathname, useRouter } from 'next/navigation';
@@ -36,6 +37,7 @@ const menuGroups = [
 
 export function SiteHeader() {
   const pathname = usePathname();
+  usePageTransitionCommit();
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [basketOpen, setBasketOpen] = useState(false);
@@ -92,7 +94,8 @@ export function SiteHeader() {
     const service = services.find(item => item.label.toLowerCase() === query.toLowerCase())
       ?? (services.length === 1 && !suggestions.length ? services[0] : undefined);
     closeSearch();
-    router.push(service?.href ?? catalog);
+    const href = service?.href ?? catalog;
+    if (!startPageTransition(href, () => router.push(href))) router.push(href);
   }
 
   useEffect(() => {

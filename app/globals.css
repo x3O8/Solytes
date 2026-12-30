@@ -8503,3 +8503,37 @@ body:has([data-solar-hero][data-in-view]) :is(.cinematic-header, .wa-fab, .mobil
 .footer-signup button:hover { background: #ff914f; }
 .footer-signup button:disabled { cursor: wait; }
 .footer-signup [role=status] { display: block; margin-top: 8px; font-size: 13px; color: #15362d; }
+
+/* The dark surface between the two page snapshots leads the incoming page. */
+@media (prefers-reduced-motion: no-preference) {
+  ::view-transition-group(root) {
+    animation: none;
+    background: #10151e;
+    overflow: hidden;
+  }
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    mix-blend-mode: normal;
+    animation-duration: 850ms;
+    animation-fill-mode: both;
+  }
+  ::view-transition-old(root) {
+    animation-name: page-recede;
+    animation-timing-function: ease-in-out;
+  }
+  ::view-transition-new(root) {
+    animation-name: page-rise;
+    animation-timing-function: cubic-bezier(.22,.72,.24,1);
+    animation-delay: 290ms;
+    animation-duration: 660ms;
+  }
+}
+@keyframes page-recede {
+  0% { opacity: 1; clip-path: polygon(0 0,100% 0,100% 110%,0 100%); }
+  32% { opacity: .32; clip-path: polygon(0 0,100% 0,100% 43%,0 36%); }
+  85%, 100% { opacity: .12; clip-path: polygon(0 0,100% 0,100% 0,0 0); }
+}
+@keyframes page-rise {
+  from { transform: translateY(100%); }
+  to { transform: translateY(0); }
+}
