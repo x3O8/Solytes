@@ -8537,3 +8537,32 @@ body:has([data-solar-hero][data-in-view]) :is(.cinematic-header, .wa-fab, .mobil
   from { transform: translateY(100%); }
   to { transform: translateY(0); }
 }
+
+@media (prefers-reduced-motion: no-preference) {
+  .cinematic-header { view-transition-name: site-nav; }
+  [data-solar-hero][data-in-view]:not([data-split]) nav[aria-label="Homepage"] {
+    view-transition-name: hero-nav;
+  }
+  ::view-transition-group(site-nav),
+  ::view-transition-group(hero-nav) {
+    z-index: 1;
+    animation: none;
+  }
+  ::view-transition-old(site-nav),
+  ::view-transition-old(hero-nav) {
+    animation: nav-retreat 210ms ease-in both;
+    mix-blend-mode: normal;
+  }
+  ::view-transition-new(site-nav),
+  ::view-transition-new(hero-nav) {
+    animation: nav-return 320ms cubic-bezier(.2,.8,.25,1) 910ms both;
+    mix-blend-mode: normal;
+  }
+}
+@keyframes nav-retreat {
+  to { transform: translateY(calc(-100% - 48px)); opacity: 0; }
+}
+@keyframes nav-return {
+  from { transform: translateY(calc(-100% - 48px)); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
