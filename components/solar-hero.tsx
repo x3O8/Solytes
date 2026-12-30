@@ -90,6 +90,7 @@ export function SolarHero({ modelCount }: { modelCount: number }) {
       element.toggleAttribute('data-split', progress >= .32);
       element.toggleAttribute('data-turning', progress >= .49);
       element.toggleAttribute('data-ready', progress >= .83);
+      element.toggleAttribute('data-settled', reduced.matches || progress >= .93);
       if (progress >= .32 && lastProgress < .32) setOpen(false);
     };
     const schedule = () => {

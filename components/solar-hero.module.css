@@ -257,9 +257,9 @@
   color: white;
   border-radius: calc(var(--radius) * var(--split));
 }
-.card:nth-child(1) { --turn: var(--turn-0); }
-.card:nth-child(2) { --turn: var(--turn-1); }
-.card:nth-child(3) { --turn: var(--turn-2); }
+.card:nth-child(1) { --turn: var(--turn-0); --accent: #ae4305; --light: #ff9632; --tint: #ffca625e; }
+.card:nth-child(2) { --turn: var(--turn-1); --accent: #174dc4; --light: #548eff; --tint: #8075ff45; }
+.card:nth-child(3) { --turn: var(--turn-2); --accent: #006856; --light: #0cb59d; --tint: #19f6bd50; }
 .front, .back {
   position: absolute;
   inset: 0;
@@ -284,18 +284,34 @@
   flex-direction: column;
   gap: min(2svh, 1.3vw);
   padding: min(4svh, 8%);
-  color: white;
-  background: linear-gradient(145deg, #ffffff24, transparent 40%, #ffffff12), #092d48a8;
-  border: 1px solid #ffffff80;
-  box-shadow: inset 0 1px 1px #ffffff55, 0 12px 34px #10355124;
-  -webkit-backdrop-filter: blur(18px) saturate(135%);
-  backdrop-filter: blur(18px) saturate(135%);
+  color: #082745;
+  background:
+    radial-gradient(ellipse at 0 0, var(--tint), transparent 58%),
+    linear-gradient(128deg, #ffffff96, #ffffff34 44%, #ffffff70);
+  border: 1px solid #ffffffa6;
+  border-top-color: white;
+  box-shadow: inset 1px 1px 2px #ffffffb3, inset -1px -1px 1px #ffffff61,
+    0 14px 32px -10px #17478042, 0 2px 5px #16528312;
+  -webkit-backdrop-filter: blur(12px) saturate(145%);
+  backdrop-filter: blur(12px) saturate(145%);
   font-size: clamp(13px, min(1.12vw, 2svh), 18px);
   line-height: 1.42;
 }
+/* Flatten the completed flip so the glass samples the moving sky directly. */
+.track[data-settled] .card, .track[data-settled] .back {
+  transform: none;
+  transform-style: flat;
+}
+.track[data-settled] .front { display: none; }
 .serviceIcon {
-  width: min(5svh, 40px);
-  height: min(5svh, 40px);
+  width: min(7svh, 60px);
+  height: min(7svh, 60px);
+  padding: min(1.45svh, 13px);
+  flex: none;
+  border-radius: 30%;
+  color: white;
+  background: linear-gradient(145deg, var(--light), var(--accent));
+  box-shadow: inset 0 1px 2px #ffffffbf, 0 5px 14px -6px var(--accent);
 }
 .back h3 {
   margin: 0;
@@ -312,21 +328,23 @@
   list-style: none;
   margin: 0;
   padding: 2svh 0 0;
-  border-top: 1px solid #ffffff42;
+  border-top: 1px solid #ffffffaa;
 }
 .back li, .action { display: flex; align-items: center; gap: .6em; }
-.back li svg { flex: none; color: #baf5ff; }
+.back li svg { flex: none; color: var(--accent); stroke-width: 3; }
 .action {
   margin-top: auto;
   justify-content: center;
   border-radius: 100px;
   padding: .85em .5em;
-  background: #07263c52;
-  border: 1px solid #ffffff40;
+  color: var(--accent);
+  background: #ffffffa8;
+  border: 1px solid #ffffffcc;
+  box-shadow: 0 3px 9px #17478012;
   font-weight: 600;
   transition: background .2s ease;
 }
-.card:is(:hover, :focus-visible) .action { background: #fff; color: #14374b; }
+.card:is(:hover, :focus-visible) .action { background: var(--accent); color: white; }
 .card:focus-visible { transform: rotateY(180deg); outline: 3px solid #ff792e; }
 .track[data-ready] .cards { overflow: visible; }
 @media (max-height: 680px), (max-width: 950px) {
@@ -372,7 +390,7 @@
     padding: 0 5%;
     font-size: clamp(12px, 3.5vw, 17px);
   }
-  .serviceIcon { width: 24px; height: 24px; }
+  .serviceIcon { width: 36px; height: 36px; padding: 7px; }
   .back h3 { font-size: clamp(18px, 5vw, 28px); }
   .back p { grid-column: 1 / -1; min-height: 0; }
   .back ul { display: none; }
@@ -390,5 +408,6 @@
   .track .hero { position: relative; height: 100svh; }
   .heading { position: relative; inset: auto; margin-inline: var(--edge); }
   .track .cards { position: relative; inset: auto; margin: 0 var(--edge) 6svh; height: 68svh; }
-  .card { transform: rotateY(180deg); }
+  .card, .back { transform: none; transform-style: flat; }
+  .front { display: none; }
 }
