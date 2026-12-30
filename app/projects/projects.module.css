@@ -104,12 +104,12 @@
   margin-top: clamp(48px, 7vw, 112px);
 }
 .study {
-  background: #123c32;
-  color: white;
+  background: linear-gradient(115deg, #f6f6e9, #e2f0e6);
+  color: var(--ink);
   padding: clamp(24px, 5vw, 80px);
 }
 .study h2 { max-width: 15ch; }
-.study p { color: #e1eee7; }
+.study p { color: #365449; }
 .study h3 { font-size: clamp(23px, 2vw, 32px); }
 .study ol { list-style: none; margin: 22px 0; }
 .study li {
@@ -117,10 +117,10 @@
   gap: 18px;
   padding: 16px 0;
   line-height: 1.55;
-  border-top: 1px solid #ffffff45;
+  border-top: 1px solid #b9d0c2;
 }
-.study li span { color: #ffb377; font-family: monospace; }
-.study strong { color: #ffb377; }
+.study li span { color: #a53f0c; font-family: monospace; }
+.study strong { color: #a53f0c; }
 .handover { margin-bottom: 8vw; }
 .detailPhoto { position: relative; min-height: 420px; }
 .detailPhoto img { object-fit: cover; object-position: 40% center; }
