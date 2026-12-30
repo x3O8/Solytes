@@ -33,15 +33,7 @@ const collections = [
   'Architectural',
 ] as const;
 const categoryIcons = [LayoutGrid, Lightbulb, Sun, ShieldCheck, Flower2, Sun];
-const installations = [
-  'All installations',
-  'Pole mounted',
-  'Wall mounted',
-  'Ground & landscape',
-  'Surface integrated',
-] as const;
 type Collection = (typeof collections)[number];
-type Installation = (typeof installations)[number];
 type SortOption =
   | 'featured'
   | 'name-asc'
@@ -60,7 +52,7 @@ function getCollection(product: Product): Collection {
   return 'Architectural';
 }
 
-function getInstallation(product: Product): Installation {
+function getInstallation(product: Product) {
   const value =
     product.specifications
       .find((spec) => spec.label === 'Installation')
@@ -81,7 +73,7 @@ function hasMotionSensor(product: Product) {
 
 export function ProductCatalog({ products, home = false }: { products: Product[]; home?: boolean }) {
   const Heading = home ? 'h2' : 'h1';
-  const CardHeading = home ? 'h3' : 'h2';
+  const [expanded, setExpanded] = useState<Collection[]>([]);
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const searchString = searchParams.toString();
@@ -108,19 +100,17 @@ export function ProductCatalog({ products, home = false }: { products: Product[]
   const filters = new URLSearchParams(home ? '' : localParams);
   const query = filters.get('q') ?? '';
   const collectionParam = filters.get('collection');
-  const installationParam = filters.get('installation');
   const sortParam = filters.get('sort');
   const collection: Collection = collections.includes(
     collectionParam as Collection,
   )
     ? (collectionParam as Collection)
     : 'All products';
-  const installation: Installation = installations.includes(
-    installationParam as Installation,
-  )
-    ? (installationParam as Installation)
-    : 'All installations';
-  const motionOnly = filters.get('motion') === '1';
+  const ceiling = Math.ceil(Math.max(...products.map(item => item.price), 100) / 100) * 100;
+  const requestedPrice = Number(filters.get('maxPrice'));
+  const maxPrice = Number.isFinite(requestedPrice) && requestedPrice > 0
+    ? Math.min(requestedPrice, ceiling)
+    : ceiling;
   const sort: SortOption =
     sortParam === 'name-asc' ||
     sortParam === 'name-desc' ||
@@ -128,12 +118,7 @@ export function ProductCatalog({ products, home = false }: { products: Product[]
     sortParam === 'price-desc'
       ? sortParam
       : 'featured';
-  const hasFilters = Boolean(
-    query ||
-      collection !== 'All products' ||
-      installation !== 'All installations' ||
-      motionOnly,
-  );
+  const hasFilters = Boolean(query || collection !== 'All products' || maxPrice < ceiling);
 
   const visibleProducts = useMemo(() => {
     const normalizedQuery = query.trim().toLocaleLowerCase('en-IN');
@@ -150,9 +135,7 @@ export function ProductCatalog({ products, home = false }: { products: Product[]
       return (
         (collection === 'All products' ||
           getCollection(product) === collection) &&
-        (installation === 'All installations' ||
-          getInstallation(product) === installation) &&
-        (!motionOnly || hasMotionSensor(product)) &&
+        product.price <= maxPrice &&
         (!normalizedQuery || text.includes(normalizedQuery))
       );
     });
@@ -164,16 +147,22 @@ export function ProductCatalog({ products, home = false }: { products: Product[]
       return [...filtered].sort((a, b) => a.price - b.price);
     if (sort === 'price-desc')
       return [...filtered].sort((a, b) => b.price - a.price);
-    // Lead with one model per light type, preserving catalog order within each type.
+    if (!home) return filtered;
+    // Keep a mix of categories in the compact homepage preview.
     const first = collections.slice(1).flatMap(type => {
       const match = filtered.find(product => getCollection(product) === type);
       return match ? [match] : [];
     });
     const rest = filtered.filter(product => !first.includes(product));
     return [...first, ...rest];
-  }, [collection, installation, motionOnly, products, query, sort]);
+  }, [collection, home, maxPrice, products, query, sort]);
 
-  const displayed = home ? visibleProducts.slice(0, 4) : visibleProducts;
+  const groups = home
+    ? [{ name: collections[0], items: visibleProducts.slice(0, 4) }]
+    : collections.slice(1).map(name => ({
+        name,
+        items: visibleProducts.filter(product => getCollection(product) === name),
+      })).filter(group => group.items.length);
   const quoteItems = products
     .filter((product) => basket[product.slug])
     .map((product) => ({ product, quantity: basket[product.slug] }));
@@ -201,6 +190,8 @@ export function ProductCatalog({ products, home = false }: { products: Product[]
 
   function updateParams(changes: Record<string, string | null>) {
     const params = new URLSearchParams(paramsRef.current);
+    params.delete('installation');
+    params.delete('motion');
     for (const [key, value] of Object.entries(changes)) {
       if (value) params.set(key, value);
       else params.delete(key);
@@ -218,8 +209,7 @@ export function ProductCatalog({ products, home = false }: { products: Product[]
     updateParams({
       q: null,
       collection: null,
-      installation: null,
-      motion: null,
+      maxPrice: null,
       sort: null,
     });
     searchRef.current?.focus();
@@ -240,7 +230,7 @@ export function ProductCatalog({ products, home = false }: { products: Product[]
     >
       <header className={styles.storeHeader}>
         <div className={styles.title}>
-          <Heading id="catalog-title">Explore products</Heading>
+          <Heading id="catalog-title">{home ? 'Featured lights' : 'Explore products'}</Heading>
         </div>
         {!home && (
           <>
@@ -374,45 +364,16 @@ export function ProductCatalog({ products, home = false }: { products: Product[]
                 </label>
               ))}
             </fieldset>
-            <fieldset>
-              <legend>Installation</legend>
-              {installations.map((item) => (
-                <label className={styles.radioLabel} key={item}>
-                  <input
-                    type="radio"
-                    name="product-installation"
-                    checked={installation === item}
-                    onChange={() =>
-                      updateParams({
-                        installation: item === 'All installations' ? null : item,
-                      })
-                    }
-                  />
-                  <span>{item}</span>
-                </label>
-              ))}
+            <fieldset className={styles.budget}>
+              <legend>Price per light</legend>
+              <label htmlFor="catalog-price">Up to <strong>{formatPrice(maxPrice)}</strong></label>
+              <input id="catalog-price" type="range" min={100} max={ceiling} step={100}
+                value={maxPrice} aria-label="Maximum price per light" aria-valuetext={formatPrice(maxPrice)}
+                onChange={event => updateParams({
+                  maxPrice: event.target.valueAsNumber === ceiling ? null : event.target.value,
+                })} />
+              <div><span>₹100</span><span>{formatPrice(ceiling)}</span></div>
             </fieldset>
-            <fieldset>
-              <legend>Features</legend>
-              <label className={styles.radioLabel}>
-                <input
-                  type="checkbox"
-                  checked={motionOnly}
-                  onChange={(event) =>
-                    updateParams({ motion: event.target.checked ? '1' : null })
-                  }
-                />
-                <span>Motion sensing</span>
-              </label>
-            </fieldset>
-            <div className={styles.helpCard}>
-              <Lightbulb size={22} strokeWidth={1.5} aria-hidden="true" />
-              <h2>Choosing for a project?</h2>
-              <p>We can help with product selection, placement and quantities.</p>
-              <Link href="/contact">
-                Talk to our team <ArrowRight size={14} aria-hidden="true" />
-              </Link>
-            </div>
           </aside>
         )}
 
@@ -466,85 +427,94 @@ export function ProductCatalog({ products, home = false }: { products: Product[]
                   <span className="sr-only">Remove category filter</span>
                 </button>
               )}
-              {installation !== 'All installations' && (
-                <button
-                  type="button"
-                  onClick={() => updateParams({ installation: null })}
-                >
-                  {installation} <X size={12} aria-hidden="true" />
-                  <span className="sr-only">Remove installation filter</span>
-                </button>
-              )}
-              {motionOnly && (
-                <button
-                  type="button"
-                  onClick={() => updateParams({ motion: null })}
-                >
-                  Motion sensing <X size={12} aria-hidden="true" />
-                  <span className="sr-only">Remove motion filter</span>
+              {maxPrice < ceiling && (
+                <button type="button" onClick={() => updateParams({ maxPrice: null })}>
+                  Up to {formatPrice(maxPrice)} <X size={12} aria-hidden="true" />
+                  <span className="sr-only">Remove price filter</span>
                 </button>
               )}
             </div>
           )}
           {visibleProducts.length ? (
-            <div className={styles.grid}>
-              {displayed.map((product, index) => (
-                <article className={styles.card} key={product.slug}>
-                  <Link
-                    href={`/products/${product.slug}`}
-                    className={styles.image}
-                    aria-label={`View ${product.name}`}
-                  >
-                    <Image
-                      src={product.image}
-                      alt={product.name}
-                      fill
-                      priority={!home && index < 3}
-                      sizes="(max-width: 600px) 50vw, (max-width: 1000px) 45vw, 25vw"
-                    />
-                  </Link>
-                  <div className={styles.cardBody}>
-                    <span className={styles.productCategory}>
-                      {product.category}
-                    </span>
-                    <CardHeading>
-                      <Link href={`/products/${product.slug}`}>
-                        {product.name}
-                      </Link>
-                    </CardHeading>
-                    <div className={styles.spec}>
-                      <span>{getInstallation(product)}</span>
-                      {hasMotionSensor(product) && <span>Motion sensing</span>}
-                    </div>
-                    <p className={styles.price}>{formatPrice(product.price)}</p>
-                    {basket[product.slug] ? (
-                      <div className={styles.stepper}>
-                        <button type="button" aria-label={`Decrease ${product.name}`}
-                          onClick={() => basket[product.slug] === 1
-                            ? removeItem(product.slug)
-                            : changeQuantity(product.slug, basket[product.slug] - 1)}>
-                          <Minus size={16} />
-                        </button>
-                        <button type="button" onClick={() => setBasketOpen(true)}
-                          aria-label={`Review quote basket, ${basket[product.slug]} of ${product.name}`}>
-                          <span aria-live="polite">{basket[product.slug]} in cart</span>
-                        </button>
-                        <button type="button" aria-label={`Increase ${product.name}`}
-                          disabled={basket[product.slug] >= 999}
-                          onClick={() => changeQuantity(product.slug, basket[product.slug] + 1)}>
-                          <Plus size={16} />
-                        </button>
-                      </div>
-                    ) : (
-                      <button type="button" className={styles.addButton}
-                        onClick={() => addToQuote(product)} aria-label={`Add ${product.name} to cart`}>
-                        <ShoppingBag size={15} aria-hidden="true" /> Add to cart
-                      </button>
-                    )}
+            groups.map(({ name, items }, groupIndex) => {
+              const open = expanded.includes(name);
+              const collapsible = !home && collection === 'All products' && !query;
+              const gridId = `catalog-${collections.indexOf(name)}`;
+              return (
+                <div key={name} className={home ? undefined : styles.group}>
+                  {!home && <h2>{name} <span>{items.length}</span></h2>}
+                  <div id={gridId} className={styles.grid} data-collapsed={collapsible && !open}>
+                    {items.map((product, index) => (
+                      <article className={styles.card} key={product.slug}>
+                        <Link
+                          href={`/products/${product.slug}`}
+                          className={styles.image}
+                          aria-label={`View ${product.name}`}
+                        >
+                          <Image
+                            src={product.image}
+                            alt={product.name}
+                            fill
+                            priority={!home && groupIndex === 0 && index < 3}
+                            sizes="(max-width: 600px) 50vw, (max-width: 1000px) 45vw, 25vw"
+                          />
+                        </Link>
+                        <div className={styles.cardBody}>
+                          <span className={styles.productCategory}>
+                            {product.category}
+                          </span>
+                          <h3>
+                            <Link href={`/products/${product.slug}`}>
+                              {product.name}
+                            </Link>
+                          </h3>
+                          <div className={styles.spec}>
+                            <span>{getInstallation(product)}</span>
+                            {hasMotionSensor(product) && <span>Motion sensing</span>}
+                          </div>
+                          <p className={styles.price}>{formatPrice(product.price)}</p>
+                          {basket[product.slug] ? (
+                            <div className={styles.stepper}>
+                              <button type="button" aria-label={`Decrease ${product.name}`}
+                                onClick={() => basket[product.slug] === 1
+                                  ? removeItem(product.slug)
+                                  : changeQuantity(product.slug, basket[product.slug] - 1)}>
+                                <Minus size={16} />
+                              </button>
+                              <button type="button" onClick={() => setBasketOpen(true)}
+                                aria-label={`Review quote basket, ${basket[product.slug]} of ${product.name}`}>
+                                <span aria-live="polite">{basket[product.slug]} in cart</span>
+                              </button>
+                              <button type="button" aria-label={`Increase ${product.name}`}
+                                disabled={basket[product.slug] >= 999}
+                                onClick={() => changeQuantity(product.slug, basket[product.slug] + 1)}>
+                                <Plus size={16} />
+                              </button>
+                            </div>
+                          ) : (
+                            <button type="button" className={styles.addButton}
+                              onClick={() => addToQuote(product)} aria-label={`Add ${product.name} to cart`}>
+                              <ShoppingBag size={15} aria-hidden="true" /> Add to cart
+                            </button>
+                          )}
+                        </div>
+                      </article>
+                    ))}
                   </div>
-                </article>
-              ))}
-            </div>
+                  {collapsible && (
+                    <button type="button" className={styles.showMore}
+                      aria-expanded={open} aria-controls={gridId}
+                      onClick={event => {
+                        if (open) event.currentTarget.parentElement?.scrollIntoView({ block: 'start' });
+                        setExpanded(prev => open ? prev.filter(item => item !== name) : [...prev, name]);
+                      }}>
+                      {open ? 'Show fewer' : `View all ${items.length}`} {name.toLowerCase()} products
+                      {open ? <Minus size={16} /> : <Plus size={16} />}
+                    </button>
+                  )}
+                </div>
+              );
+            })
           ) : (
             <div className={styles.empty}>
               <Search size={32} strokeWidth={1.5} aria-hidden="true" />
