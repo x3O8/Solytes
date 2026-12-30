@@ -3,7 +3,6 @@ import { ContactForm } from '@/components/contact-form';
 import Image from '@/components/optimized-image';
 import Link from '@/components/site-link';
 import { ServiceGuide } from './service-guide';
-import { InstallationEstimate } from './service-planner';
 import styles from './solar-service.module.css';
 
 export function SolarService({ service }: { service: 'installation' | 'cleaning' }) {
@@ -18,7 +17,7 @@ export function SolarService({ service }: { service: 'installation' | 'cleaning'
             ? 'Use your electricity bill to plan a system that fits your roof. Follow the six steps below or arrange a visit with our team.'
             : 'Seeing lower output on sunny days? See when cleaning can help and book a single visit for your roof.'}</p>
           <a href="#request" className={styles.visit}>{home ? 'Request a visit' : 'Book a wash'} <ArrowDown size={15} /></a>
-          <a className={styles.costLink} href={home ? '#costs' : '#process'}>{home ? 'Estimate cost' : 'How it works'}</a>
+          <a className={styles.costLink} href="#process">How it works</a>
         </div>
         <div className={styles.image}>
           <Image src={home ? '/solar-tour/installation.jpg' : '/solar-tour/maintenance.jpg'}
@@ -27,19 +26,10 @@ export function SolarService({ service }: { service: 'installation' | 'cleaning'
       </section>
       <div className={`shell ${styles.process}`}>
         <ServiceGuide home={home} />
-        {home ? (
-          <>
-            <InstallationEstimate />
-            <section className={styles.coverage} id="subsidy">
-              <h2>How the subsidy works</h2>
-              <p>The 2024 PM Surya Ghar schedule for eligible Kerala homes allows ₹30,000 per kW for the first 2 kW and ₹18,000 for the third. For a 3 kW system, the full ₹78,000 would bring the example above to ₹1,58,000 before utility fees.</p>
-              <p>Check current eligibility, equipment rules and registration on the <a href="https://www.pmsuryaghar.gov.in/">PM Surya Ghar portal</a> before paying a deposit. Budget for the full invoice until inspection, commissioning and subsidy payment are complete.</p>
-            </section>
-          </>
-        ) : (
-          <section className={styles.coverage} id="costs">
-            <h2>One visit, priced for your roof</h2>
-            <p>We base the price on your panel count and confirm any extra access or travel costs before you book. Each booking covers one visit.</p>
+        {home && (
+          <section className={styles.coverage} id="subsidy">
+            <h2>Applying for a subsidy?</h2>
+            <p>Check current eligibility, equipment rules and registration on the <a href="https://www.pmsuryaghar.gov.in/">PM Surya Ghar portal</a> before paying a deposit. Keep your application reference handy for inspection and commissioning.</p>
           </section>
         )}
         <section className={styles.finalStep}>

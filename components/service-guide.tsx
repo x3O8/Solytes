@@ -1,87 +1,139 @@
+'use client';
+
+import { useEffect, useRef, useState } from 'react';
+import { ChartNoAxesCombined, MapPinned, SprayCan } from 'lucide-react';
 import Image from '@/components/optimized-image';
 import styles from './solar-service.module.css';
 
 const installation = [
   {
-    title: 'Read your electricity bill',
-    body: 'Find the units consumed, marked kWh, on your KSEB bill. If the bill covers two months, divide by two. For example, 600 units over two months means an average of 300 units per month.',
-    detail: 'Bring a year of bills if you can. We check seasonal changes, when you use power and whether you plan to add an air conditioner or charge a vehicle at home.',
+    title: 'Understand your electricity use',
+    image: '/solar-tour/bill.webp',
+    body: 'Find the units marked kWh on your KSEB bill. Divide a two-month reading by two to get your monthly average.',
+    detail: 'Bring a year of bills if possible. We’ll check seasonal changes and factor in new appliances or an electric vehicle.',
   },
   {
-    title: 'Measure the usable roof',
-    body: 'During the visit, we check the roof surface, its condition and the shadows cast by trees, tanks and nearby walls. We leave space for drainage, access and future cleaning.',
-    detail: 'A first estimate is about 270 sq ft for 3 kW or 450 sq ft for 5 kW. The actual panel dimensions, spacing and shade determine what fits.',
+    title: 'Survey the roof',
+    image: '/home-process-read-site.png',
+    body: 'We measure clear roof space and check how shadows from trees, tanks and nearby buildings move through the day.',
+    detail: 'The survey also covers roof condition, drainage, cable routes and safe access for cleaning.',
   },
   {
-    title: 'Review the layout and price',
-    body: 'We map panel positions, the inverter location and the cable route to your distribution board. Compare the estimated annual generation with your yearly electricity use.',
-    detail: 'Check the panel and inverter models, warranties, mounting, taxes and utility charges in the quote. If you need backup during a power cut, ask about a hybrid inverter and battery. Standard grid-connected solar shuts down during an outage.',
+    title: 'Review your system design',
+    image: '/home-process-plan-system.png',
+    body: 'Compare the proposed panel layout and yearly generation with your electricity use. Check the inverter model, warranties and what the quote covers.',
+    detail: 'If you need backup during outages, ask about a hybrid inverter and battery. Standard grid-connected solar shuts down during a power cut.',
   },
   {
-    title: 'Arrange approvals before work',
-    body: 'Check the consumer number and account name on your bill. If you want a residential subsidy, review the current PM Surya Ghar rules and complete the required registration before installation.',
-    detail: 'Agree in writing who files the KSEB application, follows up on feasibility approval and arranges the meter. Confirm which approvals must be in place before the crew starts.',
+    title: 'Arrange approvals',
+    image: '/solar-tour/approvals.webp',
+    body: 'Check the account name and consumer number on your bill. Agree on who will submit the KSEB application and arrange metering.',
+    detail: 'If you plan to apply for a subsidy, check eligibility and complete the required registration before work begins.',
   },
   {
-    title: 'Install and test the equipment',
-    body: 'The crew secures the mounting structure, fits the modules and connects the inverter. They route and protect the cables, install the safety devices and check the earthing.',
-    detail: 'Expect an agreed power shutdown for the connection. The installer tests the wiring and inverter. Export starts only after the required inspection, metering and utility permission.',
+    title: 'Install and test the system',
+    image: '/home-process-deliver.png',
+    body: 'The crew secures the mounts, fits the panels and connects the inverter. They test the wiring, earthing and safety devices during an agreed shutdown.',
+    detail: 'Export to the grid begins after the required inspection, metering and utility permission.',
   },
   {
-    title: 'Check your first solar bill',
-    body: 'At handover, ask for a walkthrough of the monitoring app. It shows total generation. The meter shows electricity imported from the grid and surplus power exported after your home has used what it needs.',
-    detail: 'Compare the import and export readings with your first bill. Keep the commissioning certificate, invoice, system drawings, serial numbers and warranty contacts together.',
+    title: 'Track your first month',
+    image: '/solytes-residence.png',
+    body: 'At handover, we’ll show you how to read the monitoring app. It shows total generation. Your meter records imports and the surplus you send to the grid.',
+    detail: 'Compare those readings with your first bill. Keep your system drawings, commissioning certificate and warranties together.',
   },
 ];
 
+function InstallationGuide() {
+  const [active, setActive] = useState(0);
+  const steps = useRef<HTMLDivElement>(null);
+  const photos = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    const list = steps.current;
+    const media = photos.current;
+    if (!list || !media) return;
+
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      const photo = media.getBoundingClientRect();
+      // On phones the image sits above the text, so read below its lower edge.
+      const line = photo.right <= list.getBoundingClientRect().left
+        ? window.innerHeight * .5
+        : Math.max(photo.bottom + 80, window.innerHeight * .58);
+      let index = 0;
+      for (const [i, item] of Array.from(list.children).entries()) {
+        if (item.getBoundingClientRect().top > line) break;
+        index = i;
+      }
+      setActive(index);
+    };
+    const schedule = () => {
+      if (!frame) frame = requestAnimationFrame(update);
+    };
+    const resize = new ResizeObserver(schedule);
+    resize.observe(list);
+    resize.observe(media);
+    window.addEventListener('scroll', schedule, { passive: true });
+    window.addEventListener('resize', schedule);
+    update();
+    return () => {
+      resize.disconnect();
+      window.removeEventListener('scroll', schedule);
+      window.removeEventListener('resize', schedule);
+      cancelAnimationFrame(frame);
+    };
+  }, []);
+
+  return (
+    <section className={styles.guide} id="process" aria-labelledby="guide-title">
+      <h2 id="guide-title">From your first bill to switch-on</h2>
+      <div className={styles.story}>
+        <figure ref={photos} className={styles.photos} aria-hidden="true">
+          {installation.map(({ image }, index) => (
+            <Image key={image} src={image} alt="" fill data-active={index === active}
+              sizes="(max-width: 800px) 95vw, 44vw" />
+          ))}
+          <figcaption>Step {active + 1} / {installation.length}</figcaption>
+        </figure>
+        <div ref={steps}>
+          {installation.map(({ title, body, detail }, index) => (
+            <article key={title} className={styles.step} aria-current={active === index ? 'step' : undefined}>
+              <span>Step 0{index + 1}</span>
+              <h3>{title}</h3>
+              <p>{body}</p>
+              <p>{detail}</p>
+            </article>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
 const cleaning = [
-  {
-    title: 'Check the change in output',
-    body: 'Compare several clear days in your inverter app. Dust can cause a gradual decline. New shade and seasonal weather can also affect generation.',
-    detail: 'For a sudden drop or an inverter warning, select a maintenance check when you book.',
-  },
-  {
-    title: 'Share your panel count',
-    body: 'Pin your location on the map or enter your town. Tell us how many panels you have, the roof height and whether there is a safe access route and a water supply.',
-    detail: 'Use your installation records if you cannot see the panels from the ground. Stay off the roof.',
-  },
-  {
-    title: 'Prepare for the visit',
-    body: 'We confirm a suitable time, check access and agree on the scope of the visit. Please keep the access route clear and children and pets away from the work area.',
-    detail: 'The crew checks conditions on arrival. A slippery roof or hot modules may mean waiting for safer conditions.',
-  },
-  {
-    title: 'Wash and check the panels',
-    body: 'The team removes loose debris and cleans the glass using water and tools suited to the module manufacturer’s instructions. They look for visible damage to the glass, mounts and cables.',
-    detail: 'If an issue needs electrical testing or repairs, we discuss it with you before any additional work.',
-  },
-  {
-    title: 'Compare the next clear days',
-    body: 'Check generation against days with similar sunshine before the wash. Keep the readings so a technician can investigate if performance stays low.',
-    detail: 'Rainfall, dust and surrounding trees affect how quickly panels need attention again.',
-  },
+  { icon: MapPinned, title: 'Before the visit', body: 'Share your location, panel count and roof access. We’ll confirm a time and price for one visit.' },
+  { icon: SprayCan, title: 'On the roof', body: 'The crew checks access, gently washes the glass and flags visible damage to panels, mounts or cables.' },
+  { icon: ChartNoAxesCombined, title: 'After the wash', body: 'Compare output on similar sunny days. If production stays low or the inverter shows a fault, ask for a maintenance check.' },
 ];
 
 export function ServiceGuide({ home }: { home: boolean }) {
-  const steps = home ? installation : cleaning;
+  if (home) return <InstallationGuide />;
   return (
-    <section className={styles.guide} id="process" aria-labelledby="guide-title">
-      <header>
-        <span className="kicker">{home ? 'Home solar' : 'One visit'}</span>
-        <h2 id="guide-title">{home ? 'From your first bill to switch-on' : 'How panel cleaning works'}</h2>
-        <Image src={home ? '/home-process-plan-system.png' : '/solar-tour/brush.jpg'}
-          alt="" width={480} height={330} sizes="(max-width: 900px) 90vw, 35vw" />
-      </header>
-      <ol>
-        {steps.map(({ title, body, detail }, index) => (
-          <li key={title}>
-            <span aria-hidden="true">0{index + 1}</span>
-            <h3>{title}</h3>
-            <p>{body}</p>
-            <p>{detail}</p>
-          </li>
+    <section className={styles.care} id="process" aria-labelledby="guide-title">
+      <div className={styles.cleanPhoto}>
+        <Image src="/solar-tour/brush.jpg" alt="Solar panel cleaning brush" fill sizes="(max-width: 800px) 95vw, 44vw" />
+      </div>
+      <div>
+        <h2 id="guide-title">How panel cleaning works</h2>
+        {cleaning.map(({ icon: Icon, title, body }) => (
+          <div key={title} className={styles.phase}>
+            <Icon size={25} strokeWidth={1.6} aria-hidden="true" />
+            <div><h3>{title}</h3><p>{body}</p></div>
+          </div>
         ))}
-      </ol>
+      </div>
     </section>
   );
 }
