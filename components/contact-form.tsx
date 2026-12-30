@@ -6,6 +6,7 @@ import { type SyntheticEvent, useRef, useState } from 'react';
 import { buildWhatsAppHref } from '@/lib/contact';
 import { products } from '@/lib/products';
 import { CleaningLocation } from '@/components/cleaning-location';
+import { FooterNewsletter } from './footer-newsletter';
 import styles from './contact-form.module.css';
 
 const TOPICS = [
@@ -377,6 +378,7 @@ export function ContactSection({ landing = false }: { landing?: boolean }) {
         </div>
       </div>
       <ContactForm landing={landing} />
+      <FooterNewsletter />
     </section>
   );
 }

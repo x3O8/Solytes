@@ -8491,27 +8491,32 @@ body:has([data-solar-hero][data-in-view]) :is(.cinematic-header, .wa-fab, .mobil
   }
 }
 
-.newsletter-meadow {
-  margin-block: clamp(40px, 6vw, 90px);
-  padding: clamp(36px, 6vw, 100px) clamp(20px, 5vw, 86px);
-  border-radius: 32px;
-  background: linear-gradient(90deg, #effaffd9, transparent 85%),
-    url('/optimized/solar-meadow-newsletter-b36002780af6-1440.webp') center 65% / cover;
+.footer-signup {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: 1fr minmax(320px, .9fr);
+  gap: 0 24px;
+  align-items: center;
+  padding: clamp(20px, 2.4vw, 36px);
+  color: #102e31;
+  background: #ffffffba;
+  border: 1px solid #ffffffda;
+  border-radius: 20px;
+  backdrop-filter: blur(14px);
 }
-.footer-signup { max-width: 600px; color: #102e31; }
-.footer-signup label { display: block; font-size: clamp(34px, 4vw, 64px); line-height: 1.04; letter-spacing: -.05em; }
-.footer-signup p { max-width: 40ch; margin: 16px 0 26px; line-height: 1.55; }
-.footer-signup > div { display: flex; max-width: 470px; padding: 6px; background: #ffffffc9; backdrop-filter: blur(15px); border: 1px solid white; border-radius: 36px; }
-@media (max-width: 650px) {
-  .newsletter-meadow {
-    padding-bottom: 116px;
-    background-image: linear-gradient(#e5f5ffef, #faffffbf 60%, transparent 90%),
-      url('/optimized/solar-meadow-newsletter-b36002780af6-960.webp');
-    background-position: 75% center;
-  }
+.footer-signup label { display: block; font-size: clamp(22px, 2.2vw, 34px); line-height: 1.1; letter-spacing: -.04em; }
+.footer-signup p { font-size: 15px; margin: 8px 0 0; line-height: 1.5; }
+.signup-fields { display: flex; padding: 5px; background: white; border-radius: 36px; }
+.signup-fields:focus-within { outline: 2px solid #315b51; }
+.footer-signup output { grid-column: -2 / -1; }
+.footer-signup output:empty { display: none; }
+@media (max-width: 860px) {
+  .footer-signup { grid-template-columns: minmax(0,1fr); row-gap: 16px; padding: 18px 14px; }
 }
-.footer-field-card .footer-columns a[href="/products"] { color: #ad3905; font-weight: 700; }
-.footer-signup > div:focus-within { outline: 2px solid #315b51; }
+@media (max-width: 370px) {
+  .signup-fields { display: grid; padding: 0; gap: 10px; background: transparent; }
+  .footer-signup .signup-fields input { background: white; border-radius: 24px; height: 44px; }
+}
 .footer-signup input { flex: 1; min-width: 0; border: 0; outline: none; padding: 0 10px; font-size: 16px; background: transparent; }
 .footer-signup button { background: #ff792e; color: #15281e; font-size: 13px; font-weight: 650; border-radius: 24px; padding: 12px 15px; cursor: pointer; }
 .footer-signup button:hover { background: #ff914f; }

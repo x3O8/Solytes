@@ -1,15 +1,12 @@
 main.page { padding-top: 88px; }
 section.section {
   display: grid;
-  grid-template-columns: minmax(0, .85fr) minmax(390px, 1.15fr);
+  grid-template-columns: minmax(0, 1fr) minmax(390px, .95fr);
   align-items: center;
-  gap: clamp(24px, 5vw, 80px);
+  gap: 24px clamp(24px, 5vw, 80px);
   margin-bottom: 36px;
   padding: clamp(20px, 3.5svh, 44px) clamp(24px, 4vw, 64px);
-  background:
-    radial-gradient(ellipse at 85% 18%, #ffe3bfaa, transparent 42%),
-    radial-gradient(ellipse at 54% 110%, #c4dfd5, transparent 54%),
-    linear-gradient(125deg, #f6f9f5, #e6efe4);
+  background: #e1f0f7 url('/solar-meadow-newsletter.png') center bottom / cover no-repeat;
   color: var(--foreground);
   border-radius: 26px;
   border: 1px solid var(--border);
@@ -157,4 +154,17 @@ section.section {
 }
 @media (max-width: 359px) {
   .row { grid-template-columns: minmax(0, 1fr); }
+}
+
+.section .copy { align-self: start; margin-top: 3vw; }
+.section .form { background: #ffffffba; }
+@media (max-width: 860px) {
+  section.section {
+    background-image: linear-gradient(#d7ebf6, transparent 22%), url("/solar-meadow-newsletter.png");
+    background-size: 100% 620px, auto 620px;
+    padding-bottom: 72px;
+    background-position: 64% bottom;
+    background-color: #d7ebf6;
+  }
+  .section .copy { margin: 0; }
 }

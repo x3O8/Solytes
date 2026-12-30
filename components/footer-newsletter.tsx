@@ -35,17 +35,17 @@ export function FooterNewsletter() {
   }
 
   return (
-    <section className="shell newsletter-meadow" aria-label="Solytes newsletter">
-      <form className="footer-signup" onSubmit={submit}>
-        <label htmlFor="footer-email">The Solytes newsletter</label>
-        <p>Get seasonal panel care tips, lighting ideas and new product announcements.</p>
-        <div>
-          <input id="footer-email" name="email" type="email" autoComplete="email"
-            required maxLength={254} placeholder="Email address" readOnly={sending} />
-          <button type="submit" disabled={sending}>{sending ? 'Saving…' : 'Subscribe'}</button>
-        </div>
-        <output>{status}</output>
-      </form>
-    </section>
+    <form className="footer-signup" onSubmit={submit} aria-labelledby="newsletter-title">
+      <div>
+        <label id="newsletter-title" htmlFor="footer-email">Subscribe to our newsletter</label>
+        <p>Solar care tips, lighting ideas and new products in your inbox.</p>
+      </div>
+      <div className="signup-fields">
+        <input id="footer-email" name="email" type="email" autoComplete="email"
+          required maxLength={254} placeholder="Email address" readOnly={sending} />
+        <button type="submit" disabled={sending}>{sending ? 'Saving…' : 'Subscribe'}</button>
+      </div>
+      <output>{status}</output>
+    </form>
   );
 }
