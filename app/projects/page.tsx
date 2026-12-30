@@ -14,22 +14,22 @@ const stages = [
   {
     image: '/home-process-read-site.png',
     title: 'Survey the site',
-    text: 'We start with consumption, roof condition, shade and access. The aim is to understand what the site can support before deciding capacity.',
+    text: 'Bring a year of electricity bills and mark any planned changes in demand. We measure usable roof area, check shade and identify where equipment can be lifted safely.',
   },
   {
     image: '/home-process-plan-system.png',
     title: 'Plan the system',
-    text: 'Module layout, inverter selection, mounting and electrical design come together in a proposal with clear assumptions and scope.',
+    text: 'Review the panel layout and inverter size alongside the generation forecast. Ask for separate figures for equipment, roof work and utility charges so you can compare proposals.',
   },
   {
     image: '/home-process-deliver.png',
     title: 'Install the equipment',
-    text: 'We coordinate delivery and installation around your working hours and access to the site.',
+    text: 'Agree on delivery access and electrical shutdowns before the crew arrives. The team secures mounts, installs panels and connects the inverter, earthing and protection devices.',
   },
   {
     image: '/solytes-residence.png',
     title: 'Test and hand over',
-    text: 'We test your system, show you how to track its output and give you the project documents.',
+    text: 'After electrical testing and the required utility checks, walk through the monitoring app with the installer. Record the first generation reading so you have a reference for future checks.',
   },
 ];
 export default function ProjectsPage() {
@@ -53,6 +53,25 @@ export default function ProjectsPage() {
             </li>
           ))}
         </ol>
+      </section>
+      <section className={styles.handover}>
+        <div className={styles.detailPhoto}>
+          <Image src="/solar-tour/installation.jpg" fill sizes="(max-width: 800px) 92vw, 48vw" alt="Technicians fitting a rooftop panel array" />
+        </div>
+        <div>
+          <span className={styles.label}>Owner’s checklist</span>
+          <h2>Before you sign off</h2>
+          <p>Keep these records together so the next person servicing your system can see exactly what was installed.</p>
+          <dl>
+            <dt>System drawings</dt>
+            <dd>The final panel layout, wiring diagram and location of the isolation switches.</dd>
+            <dt>Approvals and warranties</dt>
+            <dd>Commissioning records, meter paperwork, invoices and the serial numbers for panels and inverters.</dd>
+            <dt>Monitoring and maintenance</dt>
+            <dd>Your own monitoring login, the service contact and a written list of included maintenance visits.</dd>
+          </dl>
+          <Link href="/panel-cleaning">Plan panel care <ArrowRight size={17} /></Link>
+        </div>
       </section>
       <section className={styles.quote}>
         <h2>Tell us about your roof</h2>
