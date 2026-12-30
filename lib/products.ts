@@ -870,3 +870,46 @@ const rupees = new Intl.NumberFormat('en-IN', {
 export function formatPrice(price: number) {
   return rupees.format(price);
 }
+
+export const collections = [
+  'All products',
+  'Street lighting',
+  'Flood lighting',
+  'Wall & security',
+  'Garden & landscape',
+  'Architectural',
+] as const;
+export type Collection = (typeof collections)[number];
+
+export function getCollection(product: Product): Collection {
+  const text = `${product.name} ${product.category}`.toLowerCase();
+  if (text.includes('street')) return 'Street lighting';
+  if (text.includes('flood')) return 'Flood lighting';
+  if (text.includes('wall') || text.includes('security'))
+    return 'Wall & security';
+  if (text.includes('garden') || text.includes('landscape'))
+    return 'Garden & landscape';
+  return 'Architectural';
+}
+
+export function recommendedProducts(product: Product) {
+  const group = getCollection(product);
+  const uses = new Set(product.applications.map(use => use.toLowerCase()));
+  return products
+    .filter(item => item.slug !== product.slug)
+    .map(item => ({
+      item,
+      sameGroup: getCollection(item) === group,
+      sameCategory: item.category === product.category,
+      sharedUses: item.applications.filter(use => uses.has(use.toLowerCase())).length,
+      distance: Math.abs(product.price - item.price),
+    }))
+    .sort((a, b) =>
+      Number(b.sameGroup) - Number(a.sameGroup) ||
+      b.sharedUses - a.sharedUses ||
+      Number(b.sameCategory) - Number(a.sameCategory) ||
+      a.distance - b.distance
+    )
+    .slice(0, 3)
+    .map(match => match.item);
+}

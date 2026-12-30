@@ -1561,6 +1561,8 @@ textarea:focus-visible {
   padding: clamp(32px, 5vw, 72px);
 }
 .product-detail-copy {
+  min-width: 0;
+  overflow-wrap: anywhere;
   display: flex;
   justify-content: center;
   flex-direction: column;
@@ -1597,8 +1599,14 @@ textarea:focus-visible {
 .product-info-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 90px;
-  padding-block: 120px;
+  gap: clamp(32px, 6vw, 90px);
+  padding-block: clamp(44px, 6vw, 90px);
+  align-items: start;
+}
+@media (max-width: 800px) {
+  .product-info-grid { grid-template-columns: minmax(0,1fr); }
+  .product-detail-copy { padding: 12px 0; }
+  .product-info-grid .spec-card { padding: 22px; }
 }
 .product-info-grid h2 {
   max-width: 530px;
@@ -1652,7 +1660,8 @@ textarea:focus-visible {
   line-height: 1.6;
 }
 .applications {
-  padding-bottom: 120px;
+  margin-top: 32px;
+  padding-top: 24px;
 }
 .applications > div {
   display: flex;
@@ -3826,7 +3835,7 @@ h3 {
   border-top: 1px solid var(--border);
 }
 .applications {
-  border-block: 1px solid var(--border);
+  border-top: 1px solid var(--border);
 }
 .contact-layout {
   gap: clamp(44px, 9vw, 130px);
@@ -8123,7 +8132,8 @@ body::after {
   text-underline-offset: 3px;
 }
 .product-similar {
-  padding-top: 48px;
+  border-top: 1px solid var(--border);
+  padding-block: 40px 72px;
 }
 .product-similar header {
   margin-bottom: 20px;

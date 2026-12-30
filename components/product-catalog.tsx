@@ -18,39 +18,18 @@ import {
   X,
 } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import type { Product } from '@/lib/products';
-import { formatPrice } from '@/lib/products';
+import { type Product, type Collection, collections, formatPrice, getCollection } from '@/lib/products';
 import { QuoteBasket } from '@/components/quote-basket';
 import { useQuoteBasket } from '@/lib/quote-basket-store';
 import styles from './product-catalog.module.css';
 
-const collections = [
-  'All products',
-  'Street lighting',
-  'Flood lighting',
-  'Wall & security',
-  'Garden & landscape',
-  'Architectural',
-] as const;
 const categoryIcons = [LayoutGrid, Lightbulb, Sun, ShieldCheck, Flower2, Sun];
-type Collection = (typeof collections)[number];
 type SortOption =
   | 'featured'
   | 'name-asc'
   | 'name-desc'
   | 'price-asc'
   | 'price-desc';
-
-function getCollection(product: Product): Collection {
-  const text = `${product.name} ${product.category}`.toLowerCase();
-  if (text.includes('street')) return 'Street lighting';
-  if (text.includes('flood')) return 'Flood lighting';
-  if (text.includes('wall') || text.includes('security'))
-    return 'Wall & security';
-  if (text.includes('garden') || text.includes('landscape'))
-    return 'Garden & landscape';
-  return 'Architectural';
-}
 
 function getInstallation(product: Product) {
   const value =
@@ -446,19 +425,15 @@ export function ProductCatalog({ products, home = false }: { products: Product[]
                   <div id={gridId} className={styles.grid} data-collapsed={collapsible && !open}>
                     {items.map((product, index) => (
                       <article className={styles.card} key={product.slug}>
-                        <Link
-                          href={`/products/${product.slug}`}
-                          className={styles.image}
-                          aria-label={`View ${product.name}`}
-                        >
+                        <div className={styles.image}>
                           <Image
                             src={product.image}
-                            alt={product.name}
+                            alt=""
                             fill
                             priority={!home && groupIndex === 0 && index < 3}
                             sizes="(max-width: 600px) 50vw, (max-width: 1000px) 45vw, 25vw"
                           />
-                        </Link>
+                        </div>
                         <div className={styles.cardBody}>
                           <span className={styles.productCategory}>
                             {product.category}

@@ -3,7 +3,7 @@ import Image from '@/components/optimized-image';
 import Link from '@/components/site-link';
 import { ArrowLeft, ArrowUpRight, Check, FileCheck2, MessageCircle, PackageCheck, ShieldCheck, Wrench } from 'lucide-react';
 import { notFound } from 'next/navigation';
-import { formatPrice, getProduct, products } from '@/lib/products';
+import { formatPrice, getProduct, products, recommendedProducts } from '@/lib/products';
 import { ProductPurchase } from '@/components/product-purchase';
 import { buildWhatsAppHref } from '@/lib/contact';
 
@@ -68,22 +68,6 @@ export default async function ProductDetailPage({
   const waHref = buildWhatsAppHref(
     `Hi Solytes, I'm interested in the ${product.name} (${formatPrice(product.price)}). Please share availability and delivery details.`,
   );
-  const similarProducts = products
-    .filter(
-      (item) => item.slug !== product.slug && item.category === product.category,
-    )
-    .slice(0, 3);
-  const fallbackSimilar =
-    similarProducts.length >= 3
-      ? similarProducts
-      : [
-          ...similarProducts,
-          ...products.filter(
-            (item) =>
-              item.slug !== product.slug &&
-              !similarProducts.some((other) => other.slug === item.slug),
-          ),
-        ].slice(0, 3);
   return (
     <main className="page-main product-detail">
       <script
@@ -167,9 +151,17 @@ export default async function ProductDetailPage({
               </li>
             ))}
           </ul>
+          <section className="applications">
+            <span className="kicker">Ideal applications</span>
+            <div>
+              {product.applications.map((item) => (
+                <span key={item}>{item}</span>
+              ))}
+            </div>
+          </section>
         </div>
         <div className="spec-card">
-          <span className="kicker">Planning specification</span>
+          <span className="kicker">Product specifications</span>
           {product.specifications.map((spec) => (
             <div key={spec.label}>
               <span>{spec.label}</span>
@@ -177,9 +169,9 @@ export default async function ProductDetailPage({
             </div>
           ))}
           <p>
-            Not sure if this suits your road or compound?{' '}
+            Not sure which model fits?{' '}
             <a href={waHref} target="_blank" rel="noopener noreferrer">
-              Send us the road width or pole height on WhatsApp
+              Share a photo of your space on WhatsApp
             </a>{' '}
             and we&apos;ll help confirm the right model.
           </p>
@@ -187,11 +179,11 @@ export default async function ProductDetailPage({
       </section>
       <section className="shell product-similar">
         <header>
-          <span className="kicker">Compare similar</span>
-          <h2>Other models worth considering</h2>
+          <span className="kicker">Recommended for you</span>
+          <h2>Similar models</h2>
         </header>
         <div className="product-similar-grid">
-          {fallbackSimilar.map((item) => (
+          {recommendedProducts(product).map((item) => (
             <Link
               key={item.slug}
               href={`/products/${item.slug}`}
@@ -216,14 +208,6 @@ export default async function ProductDetailPage({
                 </div>
               </div>
             </Link>
-          ))}
-        </div>
-      </section>
-      <section className="shell applications">
-        <span className="kicker">Ideal applications</span>
-        <div>
-          {product.applications.map((item) => (
-            <span key={item}>{item}</span>
           ))}
         </div>
       </section>
