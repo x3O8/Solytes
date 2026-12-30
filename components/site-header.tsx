@@ -43,7 +43,6 @@ export function SiteHeader() {
   const [basketOpen, setBasketOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
-  const [scrolled, setScrolled] = useState(false);
   const dialogRef = useRef<HTMLDialogElement>(null);
   const searchButtonRef = useRef<HTMLButtonElement>(null);
   const searchInputRef = useRef<HTMLInputElement>(null);
@@ -99,19 +98,6 @@ export function SiteHeader() {
   }
 
   useEffect(() => {
-    let previous: boolean | undefined;
-    const update = () => {
-      const next = window.scrollY > 50;
-      if (next === previous) return;
-      previous = next;
-      setScrolled(next);
-    };
-    update();
-    window.addEventListener('scroll', update, { passive: true });
-    return () => window.removeEventListener('scroll', update);
-  }, []);
-
-  useEffect(() => {
     const dialog = dialogRef.current;
     if (!dialog) return;
     if (open) {
@@ -134,7 +120,7 @@ export function SiteHeader() {
 
   return (
     <>
-      <header className={`cinematic-header ${scrolled ? 'is-scrolled' : ''}`}>
+      <header className="cinematic-header is-scrolled">
         <div className="cinematic-header-inner">
           <nav className="cinematic-links" aria-label="Main navigation">
             {navItems.map(([label, href]) => (

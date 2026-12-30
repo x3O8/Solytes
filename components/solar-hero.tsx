@@ -1,6 +1,6 @@
 'use client';
 
-import { ArrowDown, ArrowUpRight, Check, LampWallUp, House, Droplets } from 'lucide-react';
+import { ArrowUpRight, Check, LampWallUp, House, Droplets } from 'lucide-react';
 import Link from '@/components/site-link';
 import { useEffect, useRef, useState } from 'react';
 import { ServiceSky } from './service-sky';
@@ -164,7 +164,7 @@ export function SolarHero({ modelCount }: { modelCount: number }) {
           <div className={styles.bottom}>
             <p className={styles.headline}>Your one stop for<br />everything solar.</p>
             <a href="#solar-options" className={styles.down} aria-label="Explore solar services">
-              <ArrowDown size={25} strokeWidth={1.7} aria-hidden="true" />
+              <span aria-hidden="true" />
             </a>
             <div className={styles.facts}>
               <Link href="/about"><strong>2018</strong>Founded in<br />Calicut</Link>

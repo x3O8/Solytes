@@ -1,5 +1,6 @@
 'use client';
 
+import { useEffect, useState } from 'react';
 import Link from '@/components/site-link';
 import { usePathname } from 'next/navigation';
 import { FileText, MessageCircle, Phone } from 'lucide-react';
@@ -8,6 +9,16 @@ import { PHONE_NUMBER, buildWhatsAppHref } from '@/lib/contact';
 
 export function WhatsAppFab() {
   const pathname = usePathname();
+  const [footerVisible, setFooterVisible] = useState(false);
+  useEffect(() => {
+    const bar = document.querySelector('.footer-meta');
+    if (!bar) return;
+    const observer = new IntersectionObserver(([entry]) => setFooterVisible(entry.isIntersecting));
+    observer.observe(bar);
+    return () => observer.disconnect();
+  }, []);
+  if (footerVisible) return null;
+
   const isProduct = pathname.startsWith('/products/') && pathname !== '/products';
   const slugLabel = isProduct
     ? pathname.replace('/products/', '').replaceAll('-', ' ')
