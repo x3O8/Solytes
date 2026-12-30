@@ -98,7 +98,7 @@ export function SolarHero({ modelCount }: { modelCount: number }) {
     };
     const measure = () => {
       top = element.getBoundingClientRect().top + window.scrollY;
-      distance = element.offsetHeight - stage.offsetHeight;
+      distance = element.querySelector<HTMLElement>("#solar-options")!.offsetTop;
       schedule();
     };
     const size = new ResizeObserver(measure);

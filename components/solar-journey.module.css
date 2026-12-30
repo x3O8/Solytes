@@ -1,4 +1,12 @@
 .journey { color: #172b24; background: white; }
+@media (prefers-reduced-motion: no-preference) {
+  .journey {
+    position: relative;
+    border-radius: clamp(28px, 3.2vw, 52px) clamp(28px, 3.2vw, 52px) 0 0;
+    overflow: clip;
+    box-shadow: 0 -14px 36px #143b601f;
+  }
+}
 .services {
   display: grid;
   gap: clamp(72px, 8vw, 124px);

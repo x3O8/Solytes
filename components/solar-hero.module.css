@@ -164,10 +164,13 @@
   --fade: 0;
   --split: 0;
   --heading: 0;
-  --radius: clamp(16px, 1.7vw, 28px);
+  --radius: clamp(28px, 3.2vw, 52px);
   --edge: max(9%, (100% - 1320px) / 2);
   position: relative;
-  height: 245svh;
+  /* Reserve one extra viewport for the products to cover the sticky stage. */
+  --reveal-distance: 145svh;
+  height: calc(var(--reveal-distance) + 200svh);
+  margin-bottom: -100svh;
 }
 .stage {
   position: sticky;
@@ -193,7 +196,7 @@
   }
   @keyframes drift { to { transform: translateX(-2.8%); } }
 }
-.target { position: absolute; bottom: 100svh; }
+.target { position: absolute; top: var(--reveal-distance); }
 .track .hero, .cards {
   position: absolute;
   inset: calc(12% * var(--shrink)) calc(5% * var(--shrink));
@@ -403,7 +406,8 @@
   .heading p { font-size: 12px; line-height: 1.25; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .track { height: auto; --split: 1; --heading: 1; }
+  .target { top: 100svh; }
+  .track { height: auto; margin-bottom: 0; --split: 1; --heading: 1; }
   .stage { position: relative; height: auto; }
   .track .hero { position: relative; height: 100svh; }
   .heading { position: relative; inset: auto; margin-inline: var(--edge); }
