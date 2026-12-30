@@ -70,32 +70,49 @@ const services = {
 
 export function SolarService({ service }: { service: keyof typeof services }) {
   const details = services[service];
+  const installation = service === 'installation';
+  const request = (
+    <div id="request" className={styles.request} tabIndex={-1}>
+      <ContactForm service={service} />
+    </div>
+  );
   return (
-    <main className={`page-main contact-page ${styles.page}`}>
+    <main className={`page-main contact-page ${styles.page} ${installation ? styles.installation : ''}`}>
       <section className={`shell ${styles.intro}`}>
         <div className={styles.overview}>
           <span className="kicker">{details.label}</span>
           <h1>{details.title}</h1>
           <p>{details.intro}</p>
+          {installation && (
+            <a href="#request" className={styles.visit}>Request a visit <ArrowDown size={15} /></a>
+          )}
           <div className={styles.links}>
-            <a href="#process">Step-by-step guide</a>
-            <a href="#costs">Costs and coverage</a>
+            <a href="#process">{installation ? 'Installation steps' : 'Step-by-step guide'}</a>
+            <a href="#costs">{installation ? 'Sample quote' : 'Costs and coverage'}</a>
+            {installation && <a href="#subsidy">Subsidy</a>}
           </div>
-          <a href="#request" className={`button button-dark ${styles.jump}`}>
-            {details.action} <ArrowDown size={17} aria-hidden="true" />
-          </a>
+          {!installation && (
+            <a href="#request" className={`button button-dark ${styles.jump}`}>
+              {details.action} <ArrowDown size={17} aria-hidden="true" />
+            </a>
+          )}
           <div className={styles.image}>
             <Image src={details.image} alt={details.alt} fill priority sizes="(max-width: 900px) 100vw, 48vw" />
           </div>
         </div>
-        <div id="request" className={styles.request} tabIndex={-1}>
-          <ContactForm service={service} />
-        </div>
+        {!installation && request}
       </section>
       <section className={`shell section ${styles.process}`}>
         <h2 id="process">{details.guide}</h2>
         <ol>
-          {details.steps.map(([title, copy]) => (
+          {details.steps.map(([title, copy], index) => installation ? (
+            <li key={title}>
+              <details open={index === 0}>
+                <summary><span>0{index + 1}</span>{title}</summary>
+                <p>{copy}</p>
+              </details>
+            </li>
+          ) : (
             <li key={title}>
               <h3>{title}</h3>
               <p>{copy}</p>
@@ -117,7 +134,7 @@ export function SolarService({ service }: { service: keyof typeof services }) {
             </tbody>
           </table>
         </div>
-        <div className={styles.coverage}>
+        <div className={styles.coverage} id="subsidy">
           <h3>{details.relatedTitle}</h3>
           <p>{details.relatedCopy}</p>
           {service === 'installation' ? (
@@ -126,10 +143,25 @@ export function SolarService({ service }: { service: keyof typeof services }) {
             <p>For an annual maintenance contract, compare the number of scheduled washes, inspection scope, breakdown visits and parts exclusions. At the example price, four separate visits would cost ₹4,400. Compare that total with the annual fee for the same work.</p>
           )}
         </div>
-        <a className="button button-dark" href="#request">{details.action} <ArrowUpRight size={17} /></a>{' '}
-        <Link className="button button-light" href={details.href}>
-          {details.related} <ArrowUpRight size={17} aria-hidden="true" />
-        </Link>
+        {installation ? (
+          <div className={styles.finalStep}>
+            <div>
+              <h2>Plan a roof visit</h2>
+              <p>Have a recent electricity bill handy. Your monthly usage helps us estimate how many panels your roof needs.</p>
+              <Link className={styles.visit} href={details.href}>
+                {details.related} <ArrowUpRight size={16} />
+              </Link>
+            </div>
+            {request}
+          </div>
+        ) : (
+          <>
+            <a className="button button-dark" href="#request">{details.action} <ArrowUpRight size={17} /></a>{' '}
+            <Link className="button button-light" href={details.href}>
+              {details.related} <ArrowUpRight size={17} aria-hidden="true" />
+            </Link>
+          </>
+        )}
       </section>
     </main>
   );

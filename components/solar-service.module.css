@@ -91,3 +91,54 @@ main.page {
   .costs { padding-inline: 10px; }
   .costs :is(th, td) { padding-inline: 2px; font-size: 12px; }
 }
+
+.installation .intro { display: block; padding: clamp(20px, 4vw, 64px); }
+.installation .overview { position: relative; padding-right: 52%; padding-block: 2vw; }
+.installation .image { position: absolute; inset: 0 0 0 52%; margin: 0; max-height: none; aspect-ratio: auto; }
+.visit {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 11px 18px;
+  margin-top: 22px;
+  background: #143c30;
+  color: white;
+  border-radius: 40px;
+  font-size: 14px;
+  font-weight: 600;
+}
+.visit:hover { background: #256450; }
+.installation .links { font-size: 14px; gap: 12px 20px; }
+.installation .process { max-width: 1180px; }
+.installation .process ol { display: block; }
+.installation li { padding: 0; }
+.installation summary {
+  display: flex;
+  align-items: center;
+  gap: 1em;
+  padding: 22px 0;
+  font-size: clamp(18px, 2vw, 26px);
+  letter-spacing: -.03em;
+  cursor: pointer;
+}
+.installation summary::-webkit-details-marker { display: none; }
+.installation summary span { color: #487263; font-size: 14px; }
+.installation summary::after { content: '+'; margin-left: auto; }
+.installation details[open] summary::after { content: '−'; }
+.installation details p { max-width: 68ch; margin: 0 0 24px 2.6em; }
+.installation .coverage { scroll-margin-top: 100px; margin: 48px auto; }
+.installation .process p { font-size: 16px; }
+.finalStep {
+  display: grid;
+  grid-template-columns: 2fr 3fr;
+  gap: 4vw;
+  border-top: 1px solid var(--border);
+  padding-block: 48px;
+}
+.finalStep h2 { font-size: clamp(30px, 3vw, 44px); }
+@media (max-width: 900px) {
+  .installation .overview { padding: 0; }
+  .installation .image { position: relative; inset: auto; aspect-ratio: 2; margin-top: 20px; }
+  .installation details p { margin-left: 0; }
+  .finalStep { grid-template-columns: minmax(0, 1fr); gap: 28px; }
+}
