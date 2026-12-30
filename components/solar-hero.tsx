@@ -1,17 +1,15 @@
 'use client';
 
-import { ArrowUpRight, Check, LampWallUp, House, Droplets } from 'lucide-react';
+import { ArrowDown, ArrowUpRight, Check, LampWallUp, House, Droplets } from 'lucide-react';
 import Link from '@/components/site-link';
 import { useEffect, useRef, useState } from 'react';
 import { ServiceSky } from './service-sky';
 import styles from './solar-hero.module.css';
 
 const links = [
-  ['Products', '#featured'],
   ['Services', '#solar-options'],
   ['Projects', '/projects'],
   ['Calculator', '/calculator'],
-  ['Resources', '#home-faq-title'],
 ];
 
 const services = [
@@ -166,7 +164,7 @@ export function SolarHero({ modelCount }: { modelCount: number }) {
           <div className={styles.bottom}>
             <p className={styles.headline}>Your one stop for<br />everything solar.</p>
             <a href="#solar-options" className={styles.down} aria-label="Explore solar services">
-              <span aria-hidden="true" />
+              <ArrowDown size={25} strokeWidth={1.7} aria-hidden="true" />
             </a>
             <div className={styles.facts}>
               <Link href="/about"><strong>2018</strong>Founded in<br />Calicut</Link>
@@ -176,7 +174,7 @@ export function SolarHero({ modelCount }: { modelCount: number }) {
           </div>
         </div>
         <div className={styles.heading}>
-          <h2 id="services-heading">Solar services for your home</h2>
+          <h2 id="services-heading">Solar services for <em>your home</em></h2>
           <p>Choose outdoor lights, plan a rooftop installation or get help caring for the panels you already have.</p>
         </div>
         <nav className={styles.cards} aria-labelledby="services-heading">
