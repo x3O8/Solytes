@@ -7463,7 +7463,7 @@ body::after {
 .home-offer-copy {
   position: relative;
   z-index: 2;
-  max-width: 470px;
+  width: min(48%, 470px);
   padding: 24px 0;
   color: #141c16;
 }
@@ -7479,6 +7479,13 @@ body::after {
   font-weight: 700;
   letter-spacing: 0.05em;
   text-transform: uppercase;
+}
+.home-offer-copy :is(h2,p) {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  height: 2lh;
 }
 .home-offer-copy h2 {
   margin: 0;
@@ -7676,7 +7683,7 @@ body::after {
   }
   .home-offer-copy {
     padding: 20px 0 64px;
-    max-width: 100%;
+    width: 100%;
   }
   .home-offer-scrim {
     background: linear-gradient(
@@ -8400,6 +8407,10 @@ body:has(.home-wireframe) { overflow-x: clip; }
 .home-page.home-wireframe { background: white; }
 .home-wireframe .home-offer-banner { height: auto; min-height: clamp(340px, 38svh, 460px); }
 .home-wireframe .home-offer-inner { height: auto; }
+@media (max-width: 480px) {
+  .home-offer-badge { font-size: 10px; }
+  .home-offer-cta-row :is(.home-offer-cta,.home-offer-wa) { padding-inline: 10px; font-size: 12px; }
+}
 @media (max-width: 760px) {
   .home-wireframe #featured { scroll-margin-top: 66px; }
   .home-wireframe .home-offer-banner { min-height: 390px; }

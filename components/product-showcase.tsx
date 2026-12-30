@@ -17,6 +17,15 @@ import { useEffect, useRef, useState } from 'react';
 import { buildWhatsAppHref } from '@/lib/contact';
 import { formatPrice, products } from '@/lib/products';
 
+function featuredProduct(slug: string, badge: string, image: string) {
+  const product = products.find(item => item.slug === slug);
+  if (!product) throw new Error(`Unknown featured product: ${slug}`);
+  return {
+    name: product.name, price: product.price, description: product.summary,
+    badge: `Featured · ${badge}`, image, objectPosition: '76% 50%', href: `/products/${slug}`,
+  };
+}
+
 const featuredBannerProducts = [
   {
     name: 'Solytes 120W Multi-Window Solar Street Light',
@@ -29,6 +38,7 @@ const featuredBannerProducts = [
     objectPosition: '68% 30%',
     href: '/products/solytes-multi-window-street-light-120w',
   },
+  featuredProduct('halo-garden-light', 'Garden lighting', '/banner-halo.webp'),
   {
     name: 'Solytes 200W Aluminium Solar Flood Light',
     category: 'Flood lighting',
@@ -51,6 +61,7 @@ const featuredBannerProducts = [
     objectPosition: '68% 34%',
     href: '/products/solytes-5050-lens-street-light-300w',
   },
+  featuredProduct('shield-motion-wall-light', 'Motion sensor', '/banner-shield.webp'),
   {
     name: 'Solytes 100W Solar Flood Light',
     category: 'Flood lighting',
@@ -151,7 +162,7 @@ export function ProductBanner() {
           <div className="home-offer-inner">
             <div className="home-offer-copy" aria-live="polite">
               <span className="home-offer-badge">{offer.badge}</span>
-              <h2>{offer.name}</h2>
+              <h2 title={offer.name}>{offer.name}</h2>
               <p>{offer.description}</p>
               <div className="home-offer-pricing">
                 <strong>{formatPrice(offer.price)}</strong>
