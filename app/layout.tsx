@@ -1,3 +1,4 @@
+import { FooterNewsletter } from '@/components/footer-newsletter';
 import type { Metadata } from 'next';
 import { Bodoni_Moda, Manrope, Roboto, Space_Grotesk } from 'next/font/google';
 import { SpeedInsights } from '@vercel/speed-insights/next';
@@ -77,6 +78,7 @@ export default function RootLayout({
         </a>
         <SiteHeader />
         <div id="main-content">{children}</div>
+        <FooterNewsletter />
         <SiteFooter />
         <WhatsAppFab />
         <SiteReveal />

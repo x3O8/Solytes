@@ -1,4 +1,3 @@
-import { FooterNewsletter } from "./footer-newsletter";
 import Image from '@/components/optimized-image';
 import Link from '@/components/site-link';
 import { Camera, Mail, MessageCircle, Phone } from 'lucide-react';
@@ -26,12 +25,9 @@ export function SiteFooter() {
           </div>
         </div>
         <div className="shell footer-columns">
-          <div className="footer-brand">
-            <FooterNewsletter />
-          </div>
           <nav aria-label="Explore Solytes">
             <span>Explore</span>
-            <Link href="/products">Products</Link>
+            <Link href="/products">Solar lights</Link>
             <Link href="/solar-installation">Home installation</Link>
             <Link href="/panel-cleaning">Panel cleaning</Link>
             <Link href="/projects">EPC projects</Link>
@@ -41,6 +37,7 @@ export function SiteFooter() {
           <nav aria-label="Company">
             <span>Company</span>
             <Link href="/about">About us</Link>
+            {/* oxlint-disable-next-line next/no-html-link-for-pages -- Static text asset. */}
             <a href="/photo-credits.txt">Photo credits</a>
             <Link href="/#home-faq-title">FAQ</Link>
             <Link href="/contact">Contact</Link>
