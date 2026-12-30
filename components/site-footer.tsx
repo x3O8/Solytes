@@ -13,7 +13,7 @@ export function SiteFooter() {
             src="/solytes-footer-solar-field-user.png"
             alt=""
             fill
-            sizes="(max-width: 920px) 920px, 100vw"
+            sizes="100vw"
           />
           <div className="footer-sky">
             <svg viewBox="0 0 1000 330" focusable="false">
@@ -25,6 +25,13 @@ export function SiteFooter() {
           </div>
         </div>
         <div className="shell footer-columns">
+          <div className="footer-brand">
+            <Link href="/" aria-label="Solytes home">
+              <Image src="/solytes_logo.png" alt="Solytes" width={160} height={29} />
+            </Link>
+            <p>Solar lighting, rooftop installation and panel care across Kerala.</p>
+            <Link href="/contact#newsletter-title">Subscribe to our newsletter ↗</Link>
+          </div>
           <nav aria-label="Explore Solytes">
             <span>Explore</span>
             <Link href="/products">Solar lights</Link>
@@ -58,7 +65,7 @@ export function SiteFooter() {
             <a href="tel:+918547368348">+91 85473 68348</a>
           </nav>
         </div>
-        <div className="footer-meta">
+        <div className="shell footer-meta">
           <span>© 2026 Solytes. All rights reserved.</span>
           <div className="footer-socials" aria-label="Solytes contact links">
             <a
