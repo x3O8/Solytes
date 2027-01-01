@@ -35,6 +35,18 @@
   max-width: 47ch;
 }
 .intro strong { color: #145742; white-space: nowrap; }
+.actions { display: flex; align-items: center; flex-wrap: wrap; gap: 10px 22px; margin-top: 26px; }
+.portal {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  color: #125740;
+  font-size: 14px;
+  font-weight: 650;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
 .apply {
   display: inline-flex;
   gap: 10px;
@@ -43,7 +55,6 @@
   background: #c9430b;
   color: white;
   padding: 15px 23px;
-  margin-top: 26px;
   font-size: 15px;
   font-weight: 650;
   text-decoration: none;

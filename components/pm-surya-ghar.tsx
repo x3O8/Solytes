@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { ArrowUpRight, ClipboardList, House, Landmark, SunMedium } from 'lucide-react';
+import Link from '@/components/site-link';
 import styles from './pm-surya-ghar.module.css';
 
 const tiers = [
@@ -12,7 +13,7 @@ const tiers = [
 
 const steps = [
   { Icon: ClipboardList, title: 'Register your home', copy: 'On the national portal, select Kerala and your electricity provider. Enter the consumer number from your bill.' },
-  { Icon: House, title: 'Choose an installer', copy: 'Follow the portal’s approval steps. Choose a registered vendor and confirm the equipment meets scheme rules before installation.' },
+  { Icon: House, title: 'Select Solytes', copy: 'Choose Solytes as your registered vendor on the portal. After approval, our team installs and tests your rooftop system.' },
   { Icon: Landmark, title: 'Claim the subsidy', copy: 'Complete metering, inspection and commissioning with your provider. Verify your bank or loan details on the portal and submit your claim.' },
 ];
 
@@ -27,10 +28,15 @@ export function PMSuryaGhar() {
           <span className={styles.label}><SunMedium size={19} aria-hidden="true" /> Residential solar subsidy</span>
           <h2 id="scheme-title">PM Surya Ghar<br />Muft Bijli Yojana</h2>
           <p>Eligible households in Kerala can get <strong>up to ₹78,000</strong> in central support for a new grid-connected rooftop solar system.</p>
-          <p>Start with a residential electricity connection and a suitable roof. Check eligibility on the national portal before you buy.</p>
-          <a className={styles.apply} href="https://pmsuryaghar.gov.in/#/" target="_blank" rel="noopener noreferrer">
-            Apply on the official portal <ArrowUpRight size={18} aria-hidden="true" />
-          </a>
+          <p>Solytes is a registered vendor under PM Surya Ghar. We’ll assess your roof, review your electricity bill and recommend a system size for your home.</p>
+          <div className={styles.actions}>
+            <Link className={styles.apply} href="/solar-installation#request">
+              Book a site visit with Solytes
+            </Link>
+            <a className={styles.portal} href="https://pmsuryaghar.gov.in/#/" target="_blank" rel="noopener noreferrer">
+              Apply on the official portal <ArrowUpRight size={16} aria-hidden="true" />
+            </a>
+          </div>
         </div>
         <figure className={styles.chart}>
           <figcaption>Subsidy by system size</figcaption>
