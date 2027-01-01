@@ -5,6 +5,7 @@ import { useState } from 'react';
 import Image from '@/components/optimized-image';
 import Link from '@/components/site-link';
 import { ProductShowcase } from '@/components/product-showcase';
+import { PMSuryaGhar } from './pm-surya-ghar';
 import styles from './solar-journey.module.css';
 
 // An illustrative clear day sampled every 15 minutes, from 06:00 to 18:00.
@@ -78,6 +79,7 @@ export function SolarJourney() {
     <div className={styles.journey}>
       <ProductShowcase home />
       <div className={`shell ${styles.services}`}>
+        <PMSuryaGhar />
         <section id="services" className={styles.service} aria-labelledby="roof-title">
           <div className={styles.copy}>
             <span className={styles.label}><SunMedium size={18} /> Rooftop installation</span>
