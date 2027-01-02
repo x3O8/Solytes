@@ -250,7 +250,7 @@ export const products: Product[] = [
       '150-LED integrated solar street light with 5V-7.5W Monoperc panel, radar sensing and IP66 housing.',
     description:
       'Compact single-window all-in-one solar street light engineered with a high-efficiency Monoperc solar panel (22%), LiFePO4 battery, NMOS charging and 15m radar motion sensing. Includes light control and full-function remote controller.',
-    image: '/catalog-product-1.jpeg',
+    image: '/street-lights/multi-window-30w.avif',
     applications: [
       'Residential lanes',
       'Compound walls',
@@ -286,7 +286,7 @@ export const products: Product[] = [
       '300-LED dual-window integrated solar street light with 12000mAh LiFePO4 battery and radar control.',
     description:
       'Dual-window integrated solar street light balancing wide outdoor illumination with reliable autonomy. Powered by a 5V-12W Monoperc panel, NMOS charging circuit and intelligent radar dimming modes via included remote.',
-    image: '/catalog-product-3.jpeg',
+    image: '/street-lights/multi-window-60w.avif',
     applications: [
       'Internal roads',
       'Residential compounds',
@@ -322,7 +322,7 @@ export const products: Product[] = [
       '450-LED three-window integrated solar street light with 18000mAh LiFePO4 battery for wider roads.',
     description:
       'Three-window integrated solar street light offering strong 6500K illumination across broader driveways, apartment roads and campus perimeters. Built with a 5V-17W Monoperc panel, NMOS charging and IP66 weather protection.',
-    image: '/catalog-product-2.jpeg',
+    image: '/street-lights/multi-window-90w.avif',
     applications: [
       'Apartment roads',
       'Perimeter routes',
@@ -358,7 +358,7 @@ export const products: Product[] = [
       '600-LED four-window integrated solar street light with 20000mAh LiFePO4 battery and 5V-20W panel.',
     description:
       'High-output four-window integrated solar street light built for demanding roads, yards and shared outdoor spaces. Features NMOS charging, 15m radar motion sensing and full remote control including 3H/5H/8H/12H modes.',
-    image: '/catalog-product-2.jpeg',
+    image: '/street-lights/multi-window-120w.png',
     applications: [
       'Wide internal roads',
       'Industrial yards',
@@ -396,7 +396,7 @@ export const products: Product[] = [
       '66 high-efficiency 5050 lens LEDs with 150° wide beam angle, Monoperc panel and 15m radar sensing.',
     description:
       'Engineered with 5050 high-efficiency optical lens LED beads for wider 150° road distribution. Combines a 5V-11W Monoperc solar panel, 6000mAh LiFePO4 battery, NMOS charging and IP66 weather protection.',
-    image: '/product-street-light.png',
+    image: '/street-lights/5050-lens-50w.avif',
     applications: [
       'Society roads',
       'Pathways & gates',
@@ -432,7 +432,7 @@ export const products: Product[] = [
       '169 high-efficiency 5050 lens LEDs with 5V-22W Monoperc panel and 18000mAh LiFePO4 battery.',
     description:
       'High-output optical lens solar street light designed for wide-angle 150° road lighting. Features a 5V-22W Monoperc solar panel, 18000mAh LiFePO4 battery, NMOS fast charging and intelligent 15m radar control.',
-    image: '/product-street-light.png',
+    image: '/street-lights/5050-lens-200w.avif',
     applications: [
       'Main campus roads',
       'Commercial estates',
@@ -468,7 +468,7 @@ export const products: Product[] = [
       'Flagship 244 lens-LED solar street light with 5V-38W Monoperc panel and 30000mAh LiFePO4 battery.',
     description:
       'Heavy-duty 300W optical lens solar street light built for highways, large yards and commercial zones. Pairs 244 high-efficiency 5050 lens LEDs with a 5V-38W Monoperc panel and a massive 30000mAh LiFePO4 battery.',
-    image: '/product-street-light.png',
+    image: '/street-lights/5050-lens-300w.avif',
     applications: [
       'Wide highways & lanes',
       'Logistics yards',
@@ -506,7 +506,7 @@ export const products: Product[] = [
       '480-LED multi-array solar street light with 5V-18W Monoperc panel and 15000mAh LiFePO4 battery.',
     description:
       'Deep-body multi-array solar street light engineered for high lumen density and reliable dusk-to-dawn operation. Features 480 LEDs, NMOS charging, 10m radar motion sensing and full-function remote control.',
-    image: '/home-product-nova-v2.png',
+    image: '/street-lights/multi-array-180w.avif',
     applications: [
       'Industrial parks',
       'Campus drives',
@@ -542,7 +542,7 @@ export const products: Product[] = [
       '800-LED multi-array high-output street light with 5V-30W Monoperc panel and 25000mAh battery.',
     description:
       'High-intensity 800-LED multi-array luminaire designed for expansive outdoor areas demanding maximum brightness. Built with a 5V-30W Monoperc solar panel, 25000mAh LiFePO4 battery, NMOS charging and IP66 protection.',
-    image: '/home-product-nova-v2.png',
+    image: '/street-lights/multi-array-300w.avif',
     applications: [
       'Sports grounds & courts',
       'Warehousing yards',
