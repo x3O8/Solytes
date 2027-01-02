@@ -43,7 +43,7 @@ const lighting = [
       'Identify shaded stretches and critical crossings.',
       'Confirm nightly runtime before choosing output.',
     ],
-    href: '/products/nova-integrated-street-light',
+    href: '/products?collection=Street%20lighting',
     action: 'Explore street lighting',
   },
 ];

@@ -47,7 +47,7 @@ const scenes = [
     title: 'Beyond the garden gate',
     category: 'Outdoor lighting',
     text: 'Solar street lighting in a road and infrastructure application.',
-    href: '/products/nova-integrated-street-light',
+    href: '/products?collection=Street%20lighting',
   },
   {
     image: '/solytes-hero-night.png',
