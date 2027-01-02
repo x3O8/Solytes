@@ -573,7 +573,7 @@ export const products: Product[] = [
   // --- Series 4: ABS Solar Flood Lights (Polycrystalline Panel) ---
   {
     slug: 'solytes-abs-solar-flood-light-25w',
-    name: 'Solytes 25W Solar Flood Light',
+    name: 'Solytes 25W ABS Solar Flood Light',
     price: 2047.5,
     category: 'Flood lighting',
     summary:
@@ -598,6 +598,7 @@ export const products: Product[] = [
       { label: 'Power / LEDs', value: '25W / 56 PCS SMD5730' },
       { label: 'Lamp size', value: '170 × 150 × 55 mm' },
       { label: 'Solar panel', value: '12W Polycrystalline' },
+      { label: 'Battery', value: 'Custom LiFePO4' },
       { label: 'Body material', value: 'ABS plastic & tempered glass' },
       { label: 'Color temperature', value: '3000K–6500K' },
       { label: 'Charging time', value: '6–8 hours' },
@@ -609,7 +610,7 @@ export const products: Product[] = [
   },
   {
     slug: 'solytes-abs-solar-flood-light-40w',
-    name: 'Solytes 40W Solar Flood Light',
+    name: 'Solytes 40W ABS Solar Flood Light',
     price: 2730,
     category: 'Flood lighting',
     summary:
@@ -634,6 +635,7 @@ export const products: Product[] = [
       { label: 'Power / LEDs', value: '40W / 90 PCS SMD5730' },
       { label: 'Lamp size', value: '220 × 190 × 65 mm' },
       { label: 'Solar panel', value: '15W Polycrystalline' },
+      { label: 'Battery', value: 'Custom LiFePO4' },
       { label: 'Body material', value: 'ABS plastic & tempered glass' },
       { label: 'Color temperature', value: '3000K–6500K' },
       { label: 'Charging time', value: '6–8 hours' },
@@ -645,7 +647,7 @@ export const products: Product[] = [
   },
   {
     slug: 'solytes-abs-solar-flood-light-60w',
-    name: 'Solytes 60W Solar Flood Light',
+    name: 'Solytes 60W ABS Solar Flood Light',
     price: 3675,
     category: 'Flood lighting',
     summary:
@@ -670,6 +672,7 @@ export const products: Product[] = [
       { label: 'Power / LEDs', value: '60W / 132 PCS SMD5730' },
       { label: 'Lamp size', value: '240 × 210 × 75 mm' },
       { label: 'Solar panel', value: '18W Polycrystalline' },
+      { label: 'Battery', value: 'Custom LiFePO4' },
       { label: 'Body material', value: 'ABS plastic & tempered glass' },
       { label: 'Color temperature', value: '3000K–6500K' },
       { label: 'Charging time', value: '6–8 hours' },
@@ -681,7 +684,7 @@ export const products: Product[] = [
   },
   {
     slug: 'solytes-abs-solar-flood-light-100w',
-    name: 'Solytes 100W Solar Flood Light',
+    name: 'Solytes 100W ABS Solar Flood Light',
     price: 3990,
     category: 'Flood lighting',
     summary:
@@ -706,6 +709,7 @@ export const products: Product[] = [
       { label: 'Power / LEDs', value: '100W / 196 PCS SMD5730' },
       { label: 'Lamp size', value: '290 × 250 × 85 mm' },
       { label: 'Solar panel', value: '36W Polycrystalline' },
+      { label: 'Battery', value: 'Custom LiFePO4' },
       { label: 'Body material', value: 'ABS plastic & tempered glass' },
       { label: 'Color temperature', value: '3000K–6500K' },
       { label: 'Charging time', value: '6–8 hours' },
@@ -717,7 +721,7 @@ export const products: Product[] = [
   },
   {
     slug: 'solytes-abs-solar-flood-light-200w',
-    name: 'Solytes 200W Solar Flood Light',
+    name: 'Solytes 200W ABS Solar Flood Light',
     price: 5040,
     category: 'Flood lighting',
     summary:
@@ -742,6 +746,7 @@ export const products: Product[] = [
       { label: 'Power / LEDs', value: '200W / 300 PCS SMD5730' },
       { label: 'Lamp size', value: '365 × 295 × 95 mm' },
       { label: 'Solar panel', value: '40W Polycrystalline' },
+      { label: 'Battery', value: 'Custom LiFePO4' },
       { label: 'Body material', value: 'ABS plastic & tempered glass' },
       { label: 'Color temperature', value: '3000K–6500K' },
       { label: 'Charging time', value: '6–8 hours' },
@@ -753,7 +758,7 @@ export const products: Product[] = [
   },
   {
     slug: 'solytes-abs-solar-flood-light-300w',
-    name: 'Solytes 300W Solar Flood Light',
+    name: 'Solytes 300W ABS Solar Flood Light',
     price: 6090,
     category: 'Flood lighting',
     summary:
@@ -864,11 +869,14 @@ export function getProduct(slug: string) {
 const rupees = new Intl.NumberFormat('en-IN', {
   style: 'currency',
   currency: 'INR',
-  maximumFractionDigits: 0,
+  minimumFractionDigits: 0,
+  maximumFractionDigits: 2,
 });
 
+const rupeesWithPaise = new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR' });
+
 export function formatPrice(price: number) {
-  return rupees.format(price);
+  return (Number.isInteger(price) ? rupees : rupeesWithPaise).format(price);
 }
 
 export const collections = [
@@ -912,4 +920,19 @@ export function recommendedProducts(product: Product) {
     )
     .slice(0, 3)
     .map(match => match.item);
+}
+
+export function matchesProductSearch(product: Product, query: string) {
+  const normalize = (value: string) => value.toLowerCase()
+    .replace(/(\d)[\s-]*(leds?|w)\b/g, '$1$2');
+  const text = normalize([
+    product.name,
+    product.category,
+    product.summary,
+    ...product.applications,
+    ...product.highlights,
+    ...product.specifications.map(spec => spec.value),
+  ].join(' '));
+
+  return normalize(query.trim()).split(/\s+/).every(term => text.includes(term));
 }

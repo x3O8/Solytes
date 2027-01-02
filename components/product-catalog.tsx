@@ -18,7 +18,7 @@ import {
   X,
 } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { type Product, type Collection, collections, formatPrice, getCollection } from '@/lib/products';
+import { type Product, type Collection, collections, formatPrice, getCollection, matchesProductSearch } from '@/lib/products';
 import { QuoteBasket } from '@/components/quote-basket';
 import { useQuoteBasket } from '@/lib/quote-basket-store';
 import styles from './product-catalog.module.css';
@@ -100,22 +100,12 @@ export function ProductCatalog({ products, home = false }: { products: Product[]
   const hasFilters = Boolean(query || collection !== 'All products' || maxPrice < ceiling);
 
   const visibleProducts = useMemo(() => {
-    const normalizedQuery = query.trim().toLocaleLowerCase('en-IN');
     const filtered = products.filter((product) => {
-      const text = [
-        product.name,
-        product.category,
-        product.summary,
-        ...product.applications,
-        ...product.highlights,
-      ]
-        .join(' ')
-        .toLocaleLowerCase('en-IN');
       return (
         (collection === 'All products' ||
           getCollection(product) === collection) &&
         product.price <= maxPrice &&
-        (!normalizedQuery || text.includes(normalizedQuery))
+        (!query || matchesProductSearch(product, query))
       );
     });
     if (sort === 'name-asc')
