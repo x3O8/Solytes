@@ -28,15 +28,11 @@ function featuredProduct(slug: string, badge: string, image: string) {
 
 const featuredBannerProducts = [
   {
-    name: 'Solytes 120W Multi-Window Solar Street Light',
+    ...featuredProduct('solytes-multi-window-street-light-120w', '120W Multi-Window', '/banner-offer-120w-street.jpg'),
     category: 'Street lighting',
     description:
       '600 LEDs, 20000mAh LiFePO4 battery and 15m radar motion sensing in a weatherproof IP66 housing.',
-    price: 3675,
-    badge: 'Featured · 120W Multi-Window',
-    image: '/banner-offer-120w-street.jpg',
     objectPosition: '68% 30%',
-    href: '/products/solytes-multi-window-street-light-120w',
   },
   featuredProduct('halo-garden-light', 'Garden lighting', '/banner-halo.webp'),
   {

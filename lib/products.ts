@@ -352,7 +352,7 @@ export const products: Product[] = [
   {
     slug: 'solytes-multi-window-street-light-120w',
     name: 'Solytes 120W Multi-Window Solar Street Light',
-    price: 3675,
+    price: 3870,
     category: 'High-output street lighting',
     summary:
       '600-LED four-window integrated solar street light with 20000mAh LiFePO4 battery and 5V-20W panel.',
